@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AbsloCV — Free CV Maker with Templates | No Sign-up, No Watermark</title>
+<meta name="description" content="Make a professional CV free online. 6 templates, live preview, photo option, ATS-friendly layout and PDF download. No sign-up, no watermark, your data stays in your browser.">
+<link rel="canonical" href="https://cv.abslorank.top/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#071c49">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AbsloCV">
+<meta property="og:title" content="AbsloCV — Free CV Maker with Templates">
+<meta property="og:description" content="6 professional CV templates, live preview and free PDF download. No sign-up, no watermark.">
+<meta property="og:url" content="https://cv.abslorank.top/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"AbsloCV — Free CV Maker","url":"https://cv.abslorank.top/","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free online CV maker with 6 templates, live A4 preview, ATS-friendly layout and PDF download. No sign-up and no watermark; data stays in the user's browser.","publisher":{"@type":"Organization","name":"ABSLORANK","url":"https://abslorank.top/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is AbsloCV really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. All 6 templates and the PDF download are free, with no sign-up and no watermark on your CV."}},
+{"@type":"Question","name":"Which CV template is best for Rozee, Indeed or LinkedIn?","acceptedAnswer":{"@type":"Answer","text":"Use the ATS Classic template. Job portals and applicant tracking systems read its simple single-column layout most reliably."}},
+{"@type":"Question","name":"Is my personal data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. AbsloCV runs entirely in your browser. Your details auto-save on your own device only and are never sent to a server."}},
+{"@type":"Question","name":"How do I download my CV as a PDF?","acceptedAnswer":{"@type":"Answer","text":"Click Download PDF, then in the print window choose Save as PDF, A4 paper, margins None, and turn Background graphics ON so colours print correctly."}}
+]}
+</script>
+<style>
+:root{
+  --ink:#14213d; --muted:#5b6b82; --line:#dbe3ee; --bg:#eef2f7; --card:#fff;
+  --navy:#071c49; --royal:#1264b5; --sky:#0082f6; --ok:#0e7c4a; --warn:#b45309;
+  --radius:14px; --shadow:0 10px 30px rgba(7,28,73,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--royal)}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--sky);outline-offset:1px;border-color:transparent}
+textarea{resize:vertical;min-height:74px}
+label{font-size:.82rem;font-weight:600;color:var(--muted);display:block;margin:0 0 5px}
+.field{margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+
+/* ---------- Top bar ---------- */
+.topbar{background:linear-gradient(120deg,var(--navy),var(--royal));color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:11px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:1.15rem;letter-spacing:-.5px}
+.brand h1{font-size:1.25rem;line-height:1.15}
+.brand p{font-size:.82rem;opacity:.85}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.92rem;background:#fff;color:var(--navy);transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--sky);color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.btn.soft{background:#e8f1fb;color:var(--royal)}
+.btn.danger-soft{background:#fdecec;color:#b3261e}
+.btn.small{padding:7px 12px;font-size:.85rem}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.strip{background:#fff;border-bottom:1px solid var(--line);padding:9px 20px;font-size:.86rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 22px}
+.strip b{color:var(--ok)}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(360px,520px) 1fr;gap:20px;max-width:1500px;margin:0 auto;padding:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr;padding:14px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{font-size:1.02rem;margin-bottom:4px}
+.panel .hint{font-size:.84rem;color:var(--muted);margin-bottom:14px}
+details.panel{padding:0;overflow:hidden}
+details.panel summary{cursor:pointer;font-weight:700;padding:16px 18px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::after{content:"+";font-size:1.2rem;color:var(--royal)}
+details.panel[open] summary::after{content:"–"}
+details .body{padding:0 18px 18px}
+
+/* templates */
+.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:480px){.tpl-grid{grid-template-columns:repeat(2,1fr)}}
+.tpl{border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;text-align:left;transition:.15s}
+.tpl:hover{border-color:var(--sky)}
+.tpl.active{border-color:var(--royal);box-shadow:0 0 0 3px rgba(0,130,246,.18)}
+.tpl .thumb{display:block;height:86px;border-radius:8px;overflow:hidden;margin-bottom:7px;border:1px solid var(--line);background:#fff;position:relative}
+.tpl .name{font-size:.84rem;font-weight:700}
+.tpl .tag{font-size:.72rem;color:var(--muted)}
+.thumb i{display:block}
+.th-modern i:first-child{height:26px;background:#1264b5}
+.th-modern i:nth-child(2){height:6px;margin:8px 10px 0;background:#c9d8ea;border-radius:3px}
+.th-modern i:nth-child(3){height:6px;margin:5px 10px 0;width:65%;background:#e2ebf5;border-radius:3px}
+.th-modern i:nth-child(4){height:6px;margin:12px 10px 0;width:45%;background:#1264b5;border-radius:3px}
+.th-ats i{height:6px;margin:9px 12px 0;background:#d7dde6;border-radius:3px}
+.th-ats i:first-child{height:10px;width:55%;margin:12px auto 0;background:#333}
+.th-ats i:nth-child(2){width:70%;margin:7px auto 0}
+.th-minimal i:first-child{height:12px;width:60%;margin:14px 12px 0;background:#222;border-radius:3px}
+.th-minimal i:nth-child(2){height:5px;width:38%;margin:6px 12px 0;background:#b9c2cf;border-radius:3px}
+.th-minimal i:nth-child(3){height:1px;margin:14px 12px 0;background:#222}
+.th-minimal i:nth-child(4){height:5px;margin:10px 12px 0;background:#dde3ec;border-radius:3px}
+.th-sidebar i:first-child{position:absolute;left:0;top:0;bottom:0;width:34%;background:#0f766e}
+.th-sidebar i:nth-child(2){height:9px;margin:14px 10px 0 42%;background:#173f3a;border-radius:3px}
+.th-sidebar i:nth-child(3){height:5px;margin:8px 10px 0 42%;background:#cfdcd9;border-radius:3px}
+.th-sidebar i:nth-child(4){height:5px;margin:5px 10px 0 42%;width:45%;background:#e4eeec;border-radius:3px}
+.th-executive i:first-child{height:34px;background:#111827}
+.th-executive i:nth-child(2){height:6px;margin:10px 12px 0;background:#d6b25e;border-radius:3px}
+.th-executive i:nth-child(3){height:6px;margin:6px 12px 0;width:70%;background:#e5e7eb;border-radius:3px}
+.th-executive i:nth-child(4){height:6px;margin:12px 12px 0;width:40%;background:#111827;border-radius:3px}
+.th-fresh i:first-child{height:8px;background:#16a34a}
+.th-fresh i:nth-child(2){height:11px;width:58%;margin:12px 12px 0;background:#14532d;border-radius:3px}
+.th-fresh i:nth-child(3){height:5px;margin:8px 12px 0;background:#d9ecd9;border-radius:3px}
+.th-fresh i:nth-child(4){height:5px;margin:5px 12px 0;width:66%;background:#e8f4e8;border-radius:3px}
+
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.swatch{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
+.swatch.active{box-shadow:0 0 0 3px var(--sky)}
+input[type=color]{width:44px;height:36px;padding:2px;border-radius:10px}
+input[type=range]{padding:0;border:none;accent-color:var(--royal)}
+
+/* dynamic cards */
+.item-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fbfcfe}
+.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.item-head b{font-size:.9rem}
+.icon-btn{border:none;background:#fdecec;color:#b3261e;border-radius:8px;padding:5px 10px;font-weight:700;font-size:.8rem}
+.add-btn{width:100%;border:2px dashed var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:700;color:var(--royal)}
+.add-btn:hover{border-color:var(--sky);background:#f2f8ff}
+.photo-row{display:flex;gap:14px;align-items:center}
+.photo-preview{width:74px;height:74px;border-radius:50%;background:#e8f1fb;display:grid;place-items:center;color:var(--royal);font-weight:800;overflow:hidden;flex:none}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.check{display:flex;gap:8px;align-items:center;font-size:.9rem;font-weight:600;color:var(--ink)}
+.check input{width:auto}
+
+/* ATS meter */
+.meter{height:10px;background:#e6edf5;border-radius:99px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--ok));border-radius:99px;transition:width .3s}
+.ats-list{list-style:none;font-size:.88rem;display:grid;gap:5px}
+.ats-list li::before{content:"○ ";color:var(--warn);font-weight:800}
+.ats-list li.done::before{content:"✓ ";color:var(--ok)}
+.ats-list li.done{color:var(--muted)}
+
+/* ---------- Preview ---------- */
+.preview-col{position:sticky;top:16px}
+@media(max-width:980px){.preview-col{position:static}}
+.preview-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.preview-bar h2{font-size:1.05rem}
+.page-note{font-size:.82rem;color:var(--muted)}
+#cvScaleWrap{overflow:hidden;margin:0 auto}
+#cvScaler{transform-origin:top left}
+
+/* ---------- The CV (A4) ---------- */
+.cv{width:794px;min-height:1123px;background:#fff;color:#1c2733;font-size:14.5px;line-height:1.55;box-shadow:0 18px 50px rgba(7,28,73,.18);--accent:#1264b5;--accent-dark:#071c49}
+.cv .cv-head{padding:38px 46px 24px}
+.cv .head-flex{display:flex;gap:22px;align-items:center}
+.cv .photo{width:104px;height:104px;border-radius:50%;object-fit:cover;flex:none;border:4px solid rgba(255,255,255,.35)}
+.cv .photo-fallback{width:104px;height:104px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:2rem;font-weight:800;background:rgba(255,255,255,.18);color:#fff}
+.cv h1.name{font-size:2.15rem;line-height:1.12;letter-spacing:-.4px}
+.cv .role{font-size:1.05rem;font-weight:700;margin-top:3px}
+.cv .contact{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:.88rem}
+.cv .cv-body{padding:4px 46px 34px}
+.cv section{margin-top:18px}
+.cv h2.sec{font-size:.86rem;letter-spacing:.14em;text-transform:uppercase;padding-bottom:6px;margin-bottom:12px;border-bottom:2px solid var(--accent);color:var(--accent-dark)}
+.cv .summary{color:#37475a}
+.cv .entry{margin-bottom:13px;page-break-inside:avoid}
+.cv .entry-top{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.cv .entry h3{font-size:1rem}
+.cv .entry .org{font-weight:700;color:var(--accent)}
+.cv .entry .dates{font-size:.84rem;color:#6b7a8d;white-space:nowrap;font-weight:600}
+.cv .entry p{color:#37475a;margin-top:3px;white-space:pre-line}
+.cv .chips{display:flex;flex-wrap:wrap;gap:7px}
+.cv .chip{background:#eef4fb;color:var(--accent-dark);border:1px solid #d7e6f5;padding:4px 11px;border-radius:99px;font-size:.86rem;font-weight:600}
+.cv ul.plain{list-style:none}
+.cv ul.plain li{padding:3px 0;color:#37475a}
+.cv ul.plain li::before{content:"• ";color:var(--accent);font-weight:800}
+.cv .empty{color:#93a4b8;font-style:italic}
+
+/* Template: Modern */
+.cv.t-modern .cv-head{background:linear-gradient(120deg,var(--accent-dark),var(--accent));color:#fff}
+.cv.t-modern .role{color:#cfe8ff}
+.cv.t-modern .contact{color:#e6f2ff}
+.cv.t-modern .cols{display:grid;grid-template-columns:1fr 240px;gap:34px}
+.cv.t-modern aside section:first-child{margin-top:22px}
+
+/* Template: ATS Classic (single column, safest for job portals) */
+.cv.t-ats{font-family:Georgia,"Times New Roman",serif}
+.cv.t-ats .cv-head{text-align:center;padding-bottom:14px;border-bottom:3px double #333}
+.cv.t-ats .head-flex{flex-direction:column;gap:8px}
+.cv.t-ats .photo,.cv.t-ats .photo-fallback{display:none}
+.cv.t-ats .role{color:#444;font-style:italic}
+.cv.t-ats .contact{justify-content:center;color:#333}
+.cv.t-ats h2.sec{color:#111;border-bottom:1px solid #111;letter-spacing:.2em}
+.cv.t-ats .entry .org{color:#333}
+.cv.t-ats .chip{background:none;border:none;padding:0;border-radius:0}
+.cv.t-ats .chip::after{content:" ·"}
+.cv.t-ats .chip:last-child::after{content:""}
+
+/* Template: Minimal */
+.cv.t-minimal .cv-head{padding-bottom:0}
+.cv.t-minimal h1.name{font-weight:300;font-size:2.5rem;letter-spacing:-1px}
+.cv.t-minimal .role{color:var(--accent);text-transform:uppercase;letter-spacing:.18em;font-size:.85rem}
+.cv.t-minimal .contact{color:#6b7a8d;border-top:1px solid #111;padding-top:12px;margin-top:18px}
+.cv.t-minimal .photo,.cv.t-minimal .photo-fallback{display:none}
+.cv.t-minimal h2.sec{border-bottom:1px solid #d5dce6;color:#111}
+.cv.t-minimal .chip{background:#f4f6f9;border-color:#e3e9f0}
+
+/* Template: Sidebar */
+.cv.t-sidebar{display:grid;grid-template-columns:262px 1fr;padding:0}
+.cv.t-sidebar .cv-head{background:var(--accent-dark);color:#fff;padding:40px 28px;grid-row:1}
+.cv.t-sidebar .head-flex{flex-direction:column;align-items:flex-start;gap:16px}
+.cv.t-sidebar h1.name{font-size:1.75rem}
+.cv.t-sidebar .role{color:#bfe3ff}
+.cv.t-sidebar .contact{flex-direction:column;gap:7px;color:#e6f2ff;word-break:break-word}
+.cv.t-sidebar .cv-body{padding:26px 36px 42px}
+.cv.t-sidebar .cv-head aside section{margin-top:26px}
+.cv.t-sidebar .cv-head h2.sec{color:#fff;border-bottom-color:rgba(255,255,255,.45)}
+.cv.t-sidebar .cv-head ul.plain li{color:#e6f2ff}
+.cv.t-sidebar .chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+
+/* Template: Executive */
+.cv.t-executive .cv-head{background:#111827;color:#fff;text-align:center;padding:26px 46px 20px}
+.cv.t-executive .head-flex{flex-direction:column;gap:8px}
+.cv.t-executive .photo,.cv.t-executive .photo-fallback{width:76px;height:76px;font-size:1.5rem}
+.cv.t-executive .photo{border-color:#d6b25e}
+.cv.t-executive .photo-fallback{background:#1f2937;color:#d6b25e}
+.cv.t-executive .role{color:#d6b25e;letter-spacing:.22em;text-transform:uppercase;font-size:.85rem}
+.cv.t-executive .contact{justify-content:center;color:#d1d5db}
+.cv.t-executive h2.sec{color:#111827;border-bottom:2px solid #d6b25e}
+.cv.t-executive .entry .org{color:#92700c}
+.cv.t-executive .chip{background:#faf6ea;border-color:#eadfbc;color:#5c4a08}
+
+/* Template: Fresh */
+.cv.t-fresh{border-top:10px solid var(--accent)}
+.cv.t-fresh .cv-head{padding-bottom:6px}
+.cv.t-fresh h1.name{color:var(--accent-dark)}
+.cv.t-fresh .role{color:var(--accent)}
+.cv.t-fresh .contact{color:#5b6b82}
+.cv.t-fresh .photo-fallback{background:#e7f6ec;color:var(--accent-dark)}
+.cv.t-fresh h2.sec{border-bottom:none;background:#eef8f0;padding:7px 12px;border-radius:8px}
+.cv.t-fresh .cols{display:grid;grid-template-columns:1fr 240px;gap:34px}
+.cv.t-fresh .chip{background:#eef8f0;border-color:#cdeeda}
+
+footer.site{max-width:1500px;margin:0 auto;padding:6px 20px 34px;color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.help{max-width:1100px;margin:0 auto;padding:10px 20px 30px}
+.help .panel{margin-bottom:16px}
+.help h2{font-size:1.3rem;margin-bottom:10px}
+.help h3{font-size:1rem;margin:16px 0 6px}
+.help p,.help li{color:#37475a}
+.help ol,.help ul{padding-left:22px;display:grid;gap:6px}
+.help details{border-top:1px solid var(--line);padding:12px 0}
+.help details summary{cursor:pointer;font-weight:700}
+.help details p{margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;box-shadow:var(--shadow);transition:.3s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* mobile tabs */
+.tabs{display:none;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:11px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:700}
+.tabs button.active{background:var(--royal);color:#fff;border-color:var(--royal)}
+@media(max-width:980px){
+  .tabs{display:flex}
+  .layout[data-view="edit"] .preview-col{display:none}
+  .layout[data-view="preview"] .editor-col{display:none}
+}
+
+/* ---------- Print / PDF ---------- */
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .topbar,.strip,.editor-col,.preview-bar,.preview-col .page-note,.help,footer.site,.toast,.tabs{display:none!important}
+  .layout{display:block;padding:0;max-width:none}
+  .layout .preview-col{display:block!important;position:static}
+  #cvScaleWrap{overflow:visible!important;height:auto!important;width:auto!important}
+  #cvScaler{transform:none!important}
+  .cv{box-shadow:none;width:210mm;min-height:296mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">CV</div>
+    <div>
+      <h1>AbsloCV — Free CV Maker</h1>
+      <p>6 templates · Live preview · PDF download</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost" id="btnSample" type="button">Load sample</button>
+    <button class="btn ghost" id="btnClear" type="button">Clear all</button>
+    <button class="btn primary" id="btnPdf" type="button">⬇ Download PDF</button>
+  </div>
+</header>
+
+<div class="strip">
+  <span><b>100% free</b> — no sign-up</span>
+  <span><b>No watermark</b> on your CV</span>
+  <span><b>Private</b> — data stays in your browser, nothing is uploaded</span>
+  <span><b>Auto-save</b> — your work is saved on this device</span>
+</div>
+
+<div class="layout" id="layout" data-view="edit">
+  <!-- ================= EDITOR ================= -->
+  <div class="editor-col">
+    <div class="tabs">
+      <button type="button" id="tabEdit" class="active">✎ Edit details</button>
+      <button type="button" id="tabPreview">👁 Preview</button>
+    </div>
+
+    <section class="panel">
+      <h2>1. Choose a template</h2>
+      <p class="hint">Applying on job portals (Rozee, Indeed, LinkedIn)? Pick <b>ATS Classic</b> — portals read it best. For direct email or print, any design works.</p>
+      <div class="tpl-grid" id="tplGrid"></div>
+      <div class="field" style="margin-top:14px">
+        <label>Accent colour</label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fontSize">Text size</label>
+          <input type="range" id="fontSize" min="13" max="16.5" step="0.5" value="14.5">
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <label class="check"><input type="checkbox" id="showPhoto" checked> Show photo (where template allows)</label>
+        </div>
+      </div>
+    </section>
+
+    <details class="panel" open>
+      <summary>2. Personal details</summary>
+      <div class="body">
+        <div class="photo-row field">
+          <div class="photo-preview" id="photoPreview">?</div>
+          <div style="flex:1">
+            <label for="photoInput">Photo (optional)</label>
+            <input type="file" id="photoInput" accept="image/*">
+            <button class="btn small danger-soft" id="btnRemovePhoto" type="button" style="margin-top:8px;display:none">Remove photo</button>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f_name">Full name *</label><input id="f_name" placeholder="e.g. Muhammad Abdullah"></div>
+          <div class="field"><label for="f_title">Job title *</label><input id="f_title" placeholder="e.g. SEO Specialist"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f_email">Email</label><input id="f_email" type="email" placeholder="you@example.com"></div>
+          <div class="field"><label for="f_phone">Phone / WhatsApp</label><input id="f_phone" placeholder="+92 300 1234567"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f_city">City, Country</label><input id="f_city" placeholder="Faisalabad, Pakistan"></div>
+          <div class="field"><label for="f_link">LinkedIn / Website</label><input id="f_link" placeholder="linkedin.com/in/yourname"></div>
+        </div>
+        <div class="field">
+          <label for="f_summary">Professional summary (2–4 lines)</label>
+          <textarea id="f_summary" placeholder="What you do, your experience, and your strongest result. Example: SEO specialist with 3 years of experience helping local businesses rank on Google and get more calls from search."></textarea>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel" open>
+      <summary>3. Work experience</summary>
+      <div class="body">
+        <p class="hint">Newest job first. In the description, write one achievement per line — numbers help (e.g. “Increased website traffic by 60% in 6 months”).</p>
+        <div id="expList"></div>
+        <button class="add-btn" id="btnAddExp" type="button">+ Add job</button>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>4. Education</summary>
+      <div class="body">
+        <div id="eduList"></div>
+        <button class="add-btn" id="btnAddEdu" type="button">+ Add education</button>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>5. Skills, languages &amp; certificates</summary>
+      <div class="body">
+        <div class="field">
+          <label for="f_skills">Skills (one per line, or comma separated)</label>
+          <textarea id="f_skills" placeholder="SEO&#10;Google Business Profile&#10;Content Writing&#10;WordPress"></textarea>
+        </div>
+        <div class="field">
+          <label for="f_languages">Languages (one per line)</label>
+          <textarea id="f_languages" style="min-height:56px" placeholder="Urdu — Native&#10;English — Professional"></textarea>
+        </div>
+        <div class="field">
+          <label for="f_certs">Certificates / Courses (one per line)</label>
+          <textarea id="f_certs" style="min-height:56px" placeholder="Google Digital Marketing Certificate — 2025"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>6. Projects (optional)</summary>
+      <div class="body">
+        <p class="hint">Good for fresh graduates and freelancers — show work even without a job.</p>
+        <div id="projList"></div>
+        <button class="add-btn" id="btnAddProj" type="button">+ Add project</button>
+      </div>
+    </details>
+
+    <section class="panel">
+      <h2>CV strength check</h2>
+      <p class="hint">A quick checklist recruiters and ATS software look for. Aim for 80%+ before sending.</p>
+      <div class="meter"><i id="atsBar" style="width:0%"></i></div>
+      <p style="font-weight:800;margin-bottom:8px"><span id="atsScore">0%</span> complete</p>
+      <ul class="ats-list" id="atsList"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Save / backup your CV data</h2>
+      <p class="hint">Your CV auto-saves in this browser. Export a backup file to move it to another device, or import one you saved earlier.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn soft" id="btnExport" type="button">Export backup (.json)</button>
+        <label class="btn soft" style="margin:0;display:inline-block">Import backup<input type="file" id="importInput" accept=".json,application/json" hidden></label>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= PREVIEW ================= -->
+  <div class="preview-col">
+    <div class="preview-bar">
+      <div>
+        <h2>Live preview</h2>
+        <p class="page-note" id="pageNote">A4 page · updates as you type</p>
+      </div>
+      <button class="btn primary" id="btnPdf2" type="button">⬇ Download PDF</button>
+    </div>
+    <div id="cvScaleWrap"><div id="cvScaler"><div class="cv t-modern" id="cv"></div></div></div>
+    <p class="page-note" style="margin-top:12px">PDF tip: in the print window choose <b>“Save as PDF”</b>, paper <b>A4</b>, margins <b>None</b>, and turn <b>Background graphics ON</b> so colours print correctly.</p>
+  </div>
+</div>
+
+<section class="help">
+  <div class="panel">
+    <h2>How to make a CV free online — in 4 steps</h2>
+    <ol>
+      <li><b>Choose a template.</b> Modern Blue suits most jobs. For Rozee, Indeed and LinkedIn applications, pick <b>ATS Classic</b> — job portals read its simple layout best. Fresh Green is made for fresh graduates, Executive for senior roles.</li>
+      <li><b>Fill in your details.</b> Name, job title, contact, a 2–4 line summary, work experience, education and skills. The preview updates live as you type, and the page counter warns you if your CV grows past 2 pages.</li>
+      <li><b>Check the strength meter.</b> It flags what recruiters and ATS software look for — a summary with substance, achievements with numbers, at least 6 skills.</li>
+      <li><b>Download the PDF.</b> Click Download PDF and choose “Save as PDF” with A4 paper, margins None and Background graphics ON. No sign-up, no watermark, nothing to pay.</li>
+    </ol>
+    <h3>CV tips that actually help</h3>
+    <ul>
+      <li>Write achievements, not just duties: “Increased sales by 30% in 6 months” beats “Responsible for sales”.</li>
+      <li>Match skills to the job ad — use the same words the employer used, honestly.</li>
+      <li>Keep it to 1 page if you have under 5 years of experience, 2 pages maximum after that.</li>
+      <li>Fresh graduate with no job yet? Use the Projects section — coursework, freelance work and personal projects count.</li>
+      <li>Your data never leaves your device: AbsloCV runs fully in your browser and auto-saves only on your own phone or computer.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h2>Frequently asked questions</h2>
+    <details><summary>Is AbsloCV really free?</summary>
+      <p>Yes — all 6 templates and the PDF download are free, with no sign-up and no watermark on your CV.</p></details>
+    <details><summary>Which template is best for Rozee, Indeed or LinkedIn?</summary>
+      <p>The ATS Classic template. Its single-column layout is what applicant tracking systems parse most reliably. Designed templates like Modern Blue are better for emailing a person directly or printing.</p></details>
+    <details><summary>Is my personal data uploaded anywhere?</summary>
+      <p>No. Everything runs in your browser. Your CV auto-saves on your own device, and you can export a backup file to move it to another device.</p></details>
+    <details><summary>How do I download my CV as a PDF?</summary>
+      <p>Click Download PDF, then choose “Save as PDF”, A4 paper, margins None, and turn Background graphics ON so the colours print correctly.</p></details>
+    <details><summary>Should I add a photo to my CV?</summary>
+      <p>In Pakistan, a professional photo is commonly expected for many roles, so the option is there. For international or portal applications, ATS Classic hides the photo automatically — many employers abroad prefer CVs without one.</p></details>
+  </div>
+</section>
+
+<footer class="site">
+  <span>AbsloCV by <a href="https://abslorank.top/" target="_blank" rel="noopener">ABSLORANK</a> — free tools, no sign-up.</span>
+  <span>More free tools: <a href="https://pix.abslorank.top/" target="_blank" rel="noopener">AbsloPix</a> · <a href="https://vid.abslorank.top/" target="_blank" rel="noopener">AbsloVid</a> · <a href="https://check.abslorank.top/" target="_blank" rel="noopener">AbsloCheck</a></span>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines = s => String(s || "").split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+
+const TEMPLATES = [
+  {id:"modern",    name:"Modern Blue",  tag:"Most popular",        accent:"#1264b5", dark:"#071c49"},
+  {id:"ats",       name:"ATS Classic",  tag:"Best for job portals",accent:"#333333", dark:"#111111"},
+  {id:"minimal",   name:"Minimal",      tag:"Clean & simple",      accent:"#111827", dark:"#111827"},
+  {id:"sidebar",   name:"Sidebar Teal", tag:"Photo friendly",      accent:"#0f766e", dark:"#0b3b36"},
+  {id:"executive", name:"Executive",    tag:"Senior roles",        accent:"#92700c", dark:"#111827"},
+  {id:"fresh",     name:"Fresh Green",  tag:"Fresh graduates",     accent:"#16a34a", dark:"#14532d"},
+];
+const SWATCHES = ["#1264b5","#0f766e","#16a34a","#7c3aed","#db2777","#ea580c","#111827","#92700c"];
+
+const SAMPLE = {
+  template:"modern", accent:"#1264b5", dark:"#071c49", fontSize:14.5, showPhoto:true, photo:"",
+  name:"Muhammad Abdullah", title:"SEO Specialist",
+  email:"info@abslorank.top", phone:"+92 303 6253428", city:"Faisalabad, Pakistan",
+  link:"abslorank.top",
+  summary:"SEO and local SEO specialist helping small businesses get found on Google and turn searches into calls and customers. Experienced with Google Business Profile, on-page SEO, content writing and free browser-based marketing tools.",
+  skills:"Local SEO\nGoogle Business Profile\nKeyword Research\nOn-Page SEO\nContent Writing\nWordPress\nGoogle Search Console\nGoogle Analytics",
+  languages:"Urdu — Native\nEnglish — Professional\nPunjabi — Native",
+  certs:"",
+  experience:[
+    {role:"SEO Specialist & Founder", org:"ABSLORANK", dates:"2025 — Present",
+     desc:"Built and optimised business websites for Google search and Google Maps.\nCreated free online tools used by visitors for image, video and writing tasks.\nManaged social media and Google Business Profile posting for brand growth."},
+    {role:"Partner", org:"RankersClub", dates:"Nov 2025 — Present",
+     desc:"Worked with the team on SEO and digital marketing projects for local clients."}
+  ],
+  education:[
+    {degree:"Your Degree (e.g. BS Computer Science)", org:"Your University / College", dates:"2021 — 2025", desc:""}
+  ],
+  projects:[
+    {name:"AbsloPix — Free Image & PDF Tools", link:"pix.abslorank.top", desc:"50 free browser tools for compressing, converting and editing images and PDFs. No sign-up, no watermark."},
+    {name:"AbsloVid — Free Video Tools", link:"vid.abslorank.top", desc:"Browser-based video compressor and editor tools that run fully on the user's device."}
+  ]
+};
+const BLANK = JSON.parse(JSON.stringify(SAMPLE));
+Object.assign(BLANK,{name:"",title:"",email:"",phone:"",city:"",link:"",summary:"",skills:"",languages:"",certs:"",photo:"",
+  experience:[{role:"",org:"",dates:"",desc:""}],education:[{degree:"",org:"",dates:"",desc:""}],projects:[]});
+
+let state;
+try{
+  const saved = localStorage.getItem("abslocv-v1");
+  state = saved ? Object.assign(JSON.parse(JSON.stringify(SAMPLE)), JSON.parse(saved)) : JSON.parse(JSON.stringify(SAMPLE));
+}catch(e){ state = JSON.parse(JSON.stringify(SAMPLE)); }
+
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3400);
+}
+function save(){
+  try{ localStorage.setItem("abslocv-v1", JSON.stringify(state)); }
+  catch(e){ /* photo too large for storage — keep working in memory */ }
+}
+
+/* ---------- template picker ---------- */
+function renderTplGrid(){
+  $("tplGrid").innerHTML = TEMPLATES.map(t => `
+    <button type="button" class="tpl ${state.template===t.id?"active":""}" data-tpl="${t.id}" aria-pressed="${state.template===t.id}">
+      <span class="thumb th-${t.id}"><i></i><i></i><i></i><i></i></span>
+      <span class="name">${t.name}</span><br><span class="tag">${t.tag}</span>
+    </button>`).join("");
+  document.querySelectorAll("[data-tpl]").forEach(b => b.onclick = () => {
+    const t = TEMPLATES.find(x => x.id === b.dataset.tpl);
+    state.template = t.id; state.accent = t.accent; state.dark = t.dark;
+    renderTplGrid(); renderSwatches(); renderCV(); save();
+  });
+}
+function renderSwatches(){
+  $("swatches").innerHTML =
+    SWATCHES.map(c => `<button type="button" class="swatch ${state.accent===c?"active":""}" data-color="${c}" style="background:${c}" aria-label="Accent colour ${c}"></button>`).join("") +
+    `<input type="color" id="customColor" value="${state.accent}" title="Custom colour">`;
+  document.querySelectorAll("[data-color]").forEach(b => b.onclick = () => {
+    state.accent = b.dataset.color; renderSwatches(); renderCV(); save();
+  });
+  $("customColor").oninput = e => { state.accent = e.target.value; renderCV(); save(); };
+}
+
+/* ---------- dynamic list editors ---------- */
+const LIST_DEFS = {
+  experience:{el:"expList", label:"Job", fields:[
+    ["role","Job title","e.g. Sales Executive"],["org","Company","e.g. ABC Traders"],
+    ["dates","Dates","e.g. Jan 2023 — Present"],["desc","Achievements (one per line)","textarea"]]},
+  education:{el:"eduList", label:"Education", fields:[
+    ["degree","Degree / Qualification","e.g. BS Computer Science"],["org","Institute","e.g. GC University Faisalabad"],
+    ["dates","Years","e.g. 2021 — 2025"],["desc","Notes (optional)","textarea"]]},
+  projects:{el:"projList", label:"Project", fields:[
+    ["name","Project name","e.g. Online Store Website"],["link","Link (optional)","e.g. example.com"],
+    ["desc","Description","textarea"]]}
+};
+function renderList(key){
+  const def = LIST_DEFS[key];
+  $(def.el).innerHTML = state[key].map((item,i) => `
+    <div class="item-card">
+      <div class="item-head"><b>${def.label} ${i+1}</b>
+        <button type="button" class="icon-btn" data-del="${key}:${i}">Remove</button></div>
+      ${def.fields.map(([f,label,ph]) => ph === "textarea"
+        ? `<div class="field"><label>${label}</label><textarea data-bind="${key}:${i}:${f}" placeholder="Write one point per line">${esc(item[f])}</textarea></div>`
+        : `<div class="field"><label>${label}</label><input data-bind="${key}:${i}:${f}" value="${esc(item[f])}" placeholder="${ph}"></div>`
+      ).join("")}
+    </div>`).join("") || `<p class="hint">Nothing added yet.</p>`;
+  document.querySelectorAll(`[data-bind^="${key}:"]`).forEach(inp => {
+    inp.oninput = () => {
+      const [,i,f] = inp.dataset.bind.split(":");
+      state[key][+i][f] = inp.value; renderCV(); save();
+    };
+  });
+  document.querySelectorAll(`[data-del^="${key}:"]`).forEach(b => {
+    b.onclick = () => {
+      state[key].splice(+b.dataset.del.split(":")[1],1);
+      renderList(key); renderCV(); save();
+    };
+  });
+}
+
+/* ---------- CV rendering ---------- */
+function initials(name){
+  return name.trim().split(/\s+/).slice(0,2).map(w => w[0] || "").join("").toUpperCase() || "?";
+}
+function section(title, inner){
+  return inner ? `<section><h2 class="sec">${title}</h2>${inner}</section>` : "";
+}
+function renderCV(){
+  const s = state, cv = $("cv");
+  cv.className = "cv t-" + s.template;
+  cv.style.setProperty("--accent", s.accent);
+  cv.style.setProperty("--accent-dark", s.dark);
+  cv.style.fontSize = s.fontSize + "px";
+
+  const contact = [s.email, s.phone, s.city, s.link].filter(x => x && x.trim())
+    .map(x => `<span>${esc(x.trim())}</span>`).join("");
+  const photo = s.showPhoto
+    ? (s.photo ? `<img class="photo" src="${s.photo}" alt="">`
+               : `<div class="photo-fallback">${esc(initials(s.name || "?"))}</div>`)
+    : "";
+
+  const exp = s.experience.filter(e => e.role || e.org).map(e => `
+    <div class="entry">
+      <div class="entry-top"><h3>${esc(e.role)}${e.org ? ` · <span class="org">${esc(e.org)}</span>` : ""}</h3>
+      ${e.dates ? `<span class="dates">${esc(e.dates)}</span>` : ""}</div>
+      ${e.desc ? `<p>${esc(e.desc)}</p>` : ""}
+    </div>`).join("");
+  const edu = s.education.filter(e => e.degree || e.org).map(e => `
+    <div class="entry">
+      <div class="entry-top"><h3>${esc(e.degree)}${e.org ? ` · <span class="org">${esc(e.org)}</span>` : ""}</h3>
+      ${e.dates ? `<span class="dates">${esc(e.dates)}</span>` : ""}</div>
+      ${e.desc ? `<p>${esc(e.desc)}</p>` : ""}
+    </div>`).join("");
+  const proj = s.projects.filter(p => p.name).map(p => `
+    <div class="entry">
+      <div class="entry-top"><h3>${esc(p.name)}</h3>${p.link ? `<span class="dates">${esc(p.link)}</span>` : ""}</div>
+      ${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+    </div>`).join("");
+
+  const skills = lines(s.skills), langs = lines(s.languages), certs = lines(s.certs);
+  const aside =
+    section("Skills", skills.length ? `<div class="chips">${skills.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>` : "") +
+    section("Languages", langs.length ? `<ul class="plain">${langs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+    section("Certificates", certs.length ? `<ul class="plain">${certs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "");
+  const main =
+    section("Professional Summary", s.summary.trim() ? `<p class="summary">${esc(s.summary.trim())}</p>` : "") +
+    section("Work Experience", exp) +
+    section("Projects", proj) +
+    section("Education", edu);
+
+  const mainHtml = main || `<section><p class="empty">Fill in your details on the left — your CV will appear here.</p></section>`;
+  cv.innerHTML = `
+    <div class="cv-head"><div class="head-flex">${photo}
+      <div>
+        <h1 class="name">${esc(s.name.trim() || "Your Name")}</h1>
+        ${s.title.trim() ? `<div class="role">${esc(s.title.trim())}</div>` : ""}
+        ${contact ? `<div class="contact">${contact}</div>` : ""}
+      </div>
+    </div>${s.template === "sidebar" ? `<aside>${aside}</aside>` : ""}</div>
+    <div class="cv-body"><div class="cols"><main>${mainHtml}</main>${s.template === "sidebar" ? "" : `<aside>${aside}</aside>`}</div></div>`;
+
+  /* photo preview in editor */
+  $("photoPreview").innerHTML = s.photo ? `<img src="${s.photo}" alt="">` : esc(initials(s.name || "?"));
+  $("btnRemovePhoto").style.display = s.photo ? "" : "none";
+
+  renderATS(skills);
+  fitPreview();
+}
+
+/* ---------- ATS checklist ---------- */
+function renderATS(skills){
+  const s = state;
+  const checks = [
+    ["Name and job title added", !!(s.name.trim() && s.title.trim())],
+    ["Email and phone added", !!(s.email.trim() && s.phone.trim())],
+    ["Summary is 30+ words", s.summary.trim().split(/\s+/).filter(Boolean).length >= 30],
+    ["At least 1 job with achievements", s.experience.some(e => e.role && e.desc.trim().length > 40)],
+    ["Achievements include numbers/results", s.experience.some(e => /\d/.test(e.desc))],
+    ["Education added", s.education.some(e => e.degree.trim())],
+    ["6 or more skills listed", skills.length >= 6],
+    ["Languages added", lines(s.languages).length > 0],
+  ];
+  const done = checks.filter(c => c[1]).length;
+  const pct = Math.round(done / checks.length * 100);
+  $("atsBar").style.width = pct + "%";
+  $("atsScore").textContent = pct + "%";
+  $("atsList").innerHTML = checks.map(([label,ok]) => `<li class="${ok?"done":""}">${label}</li>`).join("");
+}
+
+/* ---------- preview scaling ---------- */
+function fitPreview(){
+  const wrap = $("cvScaleWrap"), scaler = $("cvScaler"), cv = $("cv");
+  const avail = wrap.parentElement.clientWidth;
+  const scale = Math.min(1, avail / 794);
+  scaler.style.transform = `scale(${scale})`;
+  wrap.style.width = (794 * scale) + "px";
+  wrap.style.height = (cv.offsetHeight * scale) + "px";
+  const pages = Math.max(1, Math.ceil(cv.offsetHeight / 1123));
+  $("pageNote").textContent = pages === 1
+    ? "A4 page · fits on 1 page ✓ · updates as you type"
+    : `A4 · currently ${pages} pages — 1–2 pages is ideal, trim text or reduce text size`;
+}
+window.addEventListener("resize", fitPreview);
+
+/* ---------- form binding ---------- */
+const FIELDS = ["name","title","email","phone","city","link","summary","skills","languages","certs"];
+function syncForm(){
+  FIELDS.forEach(f => $("f_" + f).value = state[f] || "");
+  $("fontSize").value = state.fontSize;
+  $("showPhoto").checked = !!state.showPhoto;
+}
+FIELDS.forEach(f => $("f_" + f).addEventListener("input", e => { state[f] = e.target.value; renderCV(); save(); }));
+$("fontSize").addEventListener("input", e => { state.fontSize = +e.target.value; renderCV(); save(); });
+$("showPhoto").addEventListener("change", e => { state.showPhoto = e.target.checked; renderCV(); save(); });
+
+$("photoInput").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    const size = Math.min(img.width, img.height, 480);
+    c.width = c.height = size;
+    const sx = (img.width - Math.min(img.width,img.height)) / 2;
+    const sy = (img.height - Math.min(img.width,img.height)) / 2;
+    c.getContext("2d").drawImage(img, sx, sy, Math.min(img.width,img.height), Math.min(img.width,img.height), 0, 0, size, size);
+    state.photo = c.toDataURL("image/jpeg", 0.85);
+    URL.revokeObjectURL(img.src);
+    renderCV(); save(); toast("Photo added ✓");
+  };
+  img.onerror = () => toast("That image could not be read. Try a JPG or PNG.");
+  img.src = URL.createObjectURL(file);
+});
+$("btnRemovePhoto").onclick = () => { state.photo = ""; $("photoInput").value = ""; renderCV(); save(); };
+
+$("btnAddExp").onclick  = () => { state.experience.push({role:"",org:"",dates:"",desc:""}); renderList("experience"); };
+$("btnAddEdu").onclick  = () => { state.education.push({degree:"",org:"",dates:"",desc:""}); renderList("education"); };
+$("btnAddProj").onclick = () => { state.projects.push({name:"",link:"",desc:""}); renderList("projects"); };
+
+function loadState(next, msg){
+  state = JSON.parse(JSON.stringify(next));
+  syncForm(); renderTplGrid(); renderSwatches();
+  renderList("experience"); renderList("education"); renderList("projects");
+  renderCV(); save(); if (msg) toast(msg);
+}
+$("btnSample").onclick = () => loadState(SAMPLE, "Sample CV loaded — now edit it with your details");
+$("btnClear").onclick = () => {
+  if (confirm("Clear everything and start with a blank CV?")) loadState(BLANK, "Blank CV ready");
+};
+
+/* ---------- PDF / backup ---------- */
+function downloadPDF(){
+  if (!state.name.trim()){ toast("Pehle apna naam likho — phir PDF download hoga."); $("f_name").focus(); return; }
+  const old = document.title;
+  document.title = state.name.trim().replace(/[^\w\- ]/g,"") + " - CV";
+  toast("Print window mein “Save as PDF” choose karo, margins None, Background graphics ON");
+  setTimeout(() => { window.print(); document.title = old; }, 450);
+}
+$("btnPdf").onclick = downloadPDF;
+$("btnPdf2").onclick = downloadPDF;
+
+$("btnExport").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.name.trim() || "my") .replace(/[^\w\- ]/g,"") + "-cv-backup.json";
+  a.click(); URL.revokeObjectURL(a.href);
+  toast("Backup downloaded ✓");
+};
+$("importInput").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  file.text().then(txt => {
+    const data = JSON.parse(txt);
+    if (!data || typeof data !== "object" || !("name" in data)) throw new Error("bad file");
+    loadState(Object.assign(JSON.parse(JSON.stringify(SAMPLE)), data), "Backup imported ✓");
+  }).catch(() => toast("Ye backup file sahi nahi hai. AbsloCV ki export ki hui .json file choose karo."));
+  e.target.value = "";
+});
+
+/* ---------- mobile tabs ---------- */
+$("tabEdit").onclick = () => { $("layout").dataset.view = "edit"; $("tabEdit").classList.add("active"); $("tabPreview").classList.remove("active"); };
+$("tabPreview").onclick = () => { $("layout").dataset.view = "preview"; $("tabPreview").classList.add("active"); $("tabEdit").classList.remove("active"); fitPreview(); };
+
+/* ---------- init ---------- */
+syncForm(); renderTplGrid(); renderSwatches();
+renderList("experience"); renderList("education"); renderList("projects");
+renderCV();
+</script>
+</body>
+</html>
