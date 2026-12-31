@@ -43,7 +43,7 @@
   /* ---- Home: 3 real previews + filterable strip ---- */
   const hero = document.getElementById("heroPreviews");
   if (hero) {
-    const picks = ["modern", "ats", "gulf"].map(id => C.TEMPLATES.find(t => t.id === id));
+    const picks = ["ats"].map(id => C.TEMPLATES.find(t => t.id === id));
     hero.innerHTML = picks.map((t, i) =>
       `<a class="hero-preview hp-${i}" href="/builder/?template=${t.id}"
          aria-label="Use the ${esc(t.name)} template">

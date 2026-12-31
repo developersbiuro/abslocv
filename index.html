@@ -7,8 +7,8 @@
 <meta name="description" content="Make a professional CV free online with 16 templates, live preview and ATS-friendly layouts. Download PDF or DOCX. No sign-up, no watermark.">
 <link rel="canonical" href="https://cv.abslorank.top/">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0F1B33">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#0B6B4F">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:type" content="website">
@@ -18,18 +18,17 @@
 <meta property="og:url" content="https://cv.abslorank.top/">
 <meta property="og:image" content="https://cv.abslorank.top/og-image.svg">
 <meta name="twitter:card" content="summary">
-<script src="/assets/theme-init.js?v=2.2.0"></script>
-<link rel="stylesheet" href="/assets/app.css?v=2.2.0">
+<script src="/assets/theme-init.js?v=2.3.0"></script>
+<link rel="stylesheet" href="/assets/app.css?v=2.3.0">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "AbsloCV — Free CV Maker", "url": "https://cv.abslorank.top/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free online CV maker with 16 templates, live preview, ATS-friendly layouts, PDF and DOCX download. No sign-up, no watermark.", "publisher": {"@type": "Organization", "name": "ABSLORANK", "url": "https://abslorank.top/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is AbsloCV really free, with no watermark?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Build, check and download your CV free, with no watermark, no sign-up and no card asked for."}}, {"@type": "Question", "name": "Where is my CV data stored?", "acceptedAnswer": {"@type": "Answer", "text": "Only in your browser on your device. Your CV and photo are not uploaded to an AbsloCV server. Optional AI help sends only scrubbed job-related text, never your personal details."}}, {"@type": "Question", "name": "Which template is best for Rozee, Indeed or LinkedIn?", "acceptedAnswer": {"@type": "Answer", "text": "Use ATS Classic for online portals. Its plain single-column layout is easy for applicant tracking software to read. Designed templates suit direct email or printed applications."}}, {"@type": "Question", "name": "Should I add a photo?", "acceptedAnswer": {"@type": "Answer", "text": "A neat photo is common for Pakistan and Gulf applications, especially customer-facing roles. For most international and remote roles, leave it out. You can keep both versions."}}]}]</script>
 </head>
 <body>
 <header class="site-head">
   <div class="bar">
-    <a class="logo" href="/"><svg class="mark" viewBox="0 0 48 48" role="img" aria-label="AbsloCV logo"><path d="M12 4h17l9 9v31H12z" fill="#FFFFFF"/><path d="M29 4v9h9" fill="none" stroke="#0F1B33" stroke-width="2.4"/><path d="M18 22h14M18 28h14" stroke="#0F1B33" stroke-width="2.6" stroke-linecap="round"/><path d="M18 35h9" stroke="#1D4ED8" stroke-width="3.2" stroke-linecap="round"/></svg>
-      <span>AbsloCV<small>by ABSLORANK</small></span></a>
-    <nav class="main-nav" id="mainNav" aria-label="Main"><a href="/templates/">Templates</a><a href="/builder/">Builder</a><a href="/cover-letter/">Cover Letter</a><a href="/cv-checker/">CV Checker</a></nav>
+    <a class="logo" href="/">Abslo<span class="logo-cv">CV</span></a>
+    <nav class="main-nav" id="mainNav" aria-label="Main"><a href="/templates/">Templates</a><a href="/builder/">Builder</a><a href="/faq/">FAQ</a></nav>
     <div class="head-tools">
-      <button type="button" class="icon-btn" id="themeToggle" aria-label="Switch theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg></button>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch theme">Dark mode</button>
       <button type="button" class="icon-btn menu-btn" id="menuToggle"
         aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -39,20 +38,21 @@
 
 <section class="hero wrap">
   <div class="hero-copy">
-    <h1>Make a professional CV, free.</h1>
-    <p class="lede">16 templates, live preview, PDF and DOCX download — no sign-up,
-    no watermark. Your CV stays in your browser; optional AI help only sends
-    scrubbed job text to improve wording.</p>
+    <h1>A CV that gets read.</h1>
+    <p class="lede">Pick a template, add your details, download. Free, with no
+    sign-up and no watermark.</p>
     <div class="cta-row">
-      <a class="btn primary big" href="/builder/">Make my CV</a>
+      <a class="btn primary big" href="/builder/">Create my CV</a>
+      <a class="btn big" href="#templates">View templates</a>
     </div>
-    <p class="note">Free on phone and computer. Import an old PDF/DOCX CV and fix it up.</p>
+    <p class="note">16 templates. Your CV stays in your browser; optional AI help
+    only sends scrubbed job text to improve wording.</p>
   </div>
   <div class="hero-previews" id="heroPreviews" aria-label="Template previews"></div>
 </section>
 
-<section class="block wrap">
-  <h2>Pick a template</h2>
+<section class="block wrap" id="templates">
+  <h2>Choose a template</h2>
   <div class="filter-row" role="group" aria-label="Filter templates">
     <button type="button" class="active" data-home-filter="all">All</button>
     <button type="button" data-home-filter="ats">ATS</button>
@@ -65,19 +65,16 @@
 </section>
 
 <section class="block wrap">
-  <h2>How it works</h2>
+  <h2 class="sr-only">How it works</h2>
   <div class="steps steps-3">
-    <div class="step"><h3>Fill it in</h3><p>One step at a time — personal, experience,
-      education, skills. It auto-saves on your device.</p></div>
-    <div class="step"><h3>Improve and check</h3><p>Optional AI improves wording without
-      inventing facts. The checker flags real mistakes, with no fake score.</p></div>
-    <div class="step"><h3>Download free</h3><p>PDF with selectable text, editable DOCX,
-      or plain TXT. No watermark, ever.</p></div>
+    <div class="step"><h3>Pick a design</h3><p>Change it any time. Your details stay.</p></div>
+    <div class="step"><h3>Fill in your details</h3><p>One step at a time, with a live preview.</p></div>
+    <div class="step"><h3>Download</h3><p>PDF or Word, ready to send.</p></div>
   </div>
 </section>
 
-<section class="block wrap">
-  <h2>Frequently asked questions</h2>
+<section class="block wrap faq-block" id="faq">
+  <h2>Questions</h2>
   <div class="faq"><details><summary>Is AbsloCV really free, with no watermark?</summary><p>Yes. Build, check and download your CV free, with no watermark, no sign-up and no card asked for.</p></details><details><summary>Where is my CV data stored?</summary><p>Only in your browser on your device. Your CV and photo are not uploaded to an AbsloCV server. Optional AI help sends only scrubbed job-related text, never your personal details.</p></details><details><summary>Which template is best for Rozee, Indeed or LinkedIn?</summary><p>Use ATS Classic for online portals. Its plain single-column layout is easy for applicant tracking software to read. Designed templates suit direct email or printed applications.</p></details><details><summary>Should I add a photo?</summary><p>A neat photo is common for Pakistan and Gulf applications, especially customer-facing roles. For most international and remote roles, leave it out. You can keep both versions.</p></details></div>
   <p class="note"><a href="/faq/">More answers on the FAQ page</a> ·
   <a href="/cv-examples/">CV examples</a> · <a href="/blog/">CV guides</a></p>
@@ -122,8 +119,8 @@
     <a href="/disclaimer/" style="display:inline;padding:0">Disclaimer</a>
   </div>
 </footer>
-<script src="/assets/config.js?v=2.2.0"></script>
-<script src="/assets/app.js?v=2.2.0" defer></script>
-<script src="/assets/cv-core.js?v=2.2.0" defer></script><script src="/assets/pages.js?v=2.2.0" defer></script>
+<script src="/assets/config.js?v=2.3.0"></script>
+<script src="/assets/app.js?v=2.3.0" defer></script>
+<script src="/assets/cv-core.js?v=2.3.0" defer></script><script src="/assets/pages.js?v=2.3.0" defer></script>
 </body>
 </html>
