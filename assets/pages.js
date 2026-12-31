@@ -116,19 +116,24 @@
          Position/depth come from sin/cos of the orbit angle. */
       const cs = getComputedStyle(stage);
       const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 280;
-      const maxOrbit = Math.max(36, stage.clientWidth / 2 - cardW * 0.425 - 6);
-      const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 155, maxOrbit);
+      const maxOrbit = Math.max(36, stage.clientWidth / 2 - cardW * 0.36 - 4);
+      const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 188, maxOrbit);
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
         const depth = Math.cos(rad);            /* 1 front, -1 back */
         const x = Math.sin(rad) * orbitX;
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
-        const scale = 0.7 + 0.3 * t;
+        const scale = 0.6 + 0.4 * t;           /* back card mostly hidden behind front */
         const y = (1 - t) * 14;                 /* back cards sit slightly lower */
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
           y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
         el.style.zIndex = String(10 + Math.round(depth * 10));
-        el.style.opacity = (0.55 + 0.45 * t).toFixed(3);
+        /* Cards are solid paper: NEVER transparent (behind text showed
+           through the front card). Depth dimming uses brightness only,
+           which keeps the card fully opaque. */
+        el.style.opacity = "1";
+        el.style.filter = "brightness(" + (0.8 + 0.2 * t).toFixed(3) +
+          ") saturate(" + (0.85 + 0.15 * t).toFixed(3) + ")";
       });
       setActive(mod(Math.round(-display / STEP), N));
       hero.dataset.angle = display.toFixed(3);

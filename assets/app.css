@@ -852,11 +852,12 @@ details.panel .body{padding:2px 20px 20px}
    points at the viewer — JS positions cards with sin/cos translate+scale
    only, never rotateY, so text is always front and readable. */
 .hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y;
-  --card-w:280px;--card-h:408px;--orbit-x:155px}
+  --card-w:256px;--card-h:374px;--orbit-x:188px}
 .hero-carousel.dragging{cursor:grabbing}
 .hero-ring{position:absolute;inset:0}
 .hero-carousel .hero-preview{position:absolute;left:50%;top:47%;
-  width:var(--card-w);height:var(--card-h);will-change:transform,opacity;
+  width:var(--card-w);height:var(--card-h);will-change:transform,filter;
+  background:#fff;border-radius:10px;opacity:1;
   transition:none; /* JS rAF drives transform; CSS transition would fight it */
   -webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .hero-carousel.dragging .hero-preview{pointer-events:none}
@@ -876,9 +877,9 @@ details.panel .body{padding:2px 20px 20px}
   transition:width .35s,background .35s}
 .carousel-dot.active span{width:22px;background:var(--primary)}
 @media(max-width:1020px){.hero-stage{min-height:470px}
-  .hero-carousel{--card-w:252px;--card-h:368px;--orbit-x:140px}}
+  .hero-carousel{--card-w:232px;--card-h:339px;--orbit-x:168px}}
 @media(max-width:520px){.hero-stage{min-height:430px}
-  .hero-carousel{--card-w:198px;--card-h:290px;--orbit-x:92px}
+  .hero-carousel{--card-w:182px;--card-h:266px;--orbit-x:104px}
   .carousel-controls{bottom:-10px}}
 @media(prefers-reduced-motion:reduce){.carousel-dot span{transition:none}}
 /* gallery white preview areas, filter scroll mobile */
