@@ -85,7 +85,7 @@
        Mouse travel drives degrees: 2px = 1 degree. */
     const DEG_PER_PX = 0.5;
     const STEP = 90;
-    const AUTO_DEG_PER_SEC = 20; /* obvious spin: full 360 in 18s */
+    const AUTO_DEG_PER_SEC = 24; /* full 360 in exactly 15s (user request) */
     const REDUCED_DEG_PER_SEC = 7; /* gentle spin if OS reduced-motion is on (Windows animation-off) — user asked for spin; manual control always works */
     let target = 0;          /* ring rotateY heading (degrees, float) */
     let display = 0;         /* eased angle actually rendered */
