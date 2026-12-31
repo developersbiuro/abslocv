@@ -858,6 +858,10 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
 .hero-stage{min-height:520px}
 .hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
 .hero-carousel.dragging{cursor:grabbing}
+/* JS-driven continuous spin: positions set inline per frame, no CSS easing */
+.hero-carousel.spinning .hero-preview,
+.hero-carousel.spinning .hero-preview .thumb-wrap{transition:none}
+.hero-carousel.spinning .hero-preview:hover{transform:inherit}
 .hero-carousel .hero-preview{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .hero-carousel.dragging .hero-preview{pointer-events:none}
 .hero-preview{transition:left .9s cubic-bezier(.22,.61,.36,1),top .9s cubic-bezier(.22,.61,.36,1),

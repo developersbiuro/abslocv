@@ -65,113 +65,224 @@
     scaleThumbs(hero);
     const slides = [...hero.querySelectorAll(".hero-preview")];
     const dots = [...hero.querySelectorAll(".carousel-dot")];
+    const stage = hero.querySelector(".hero-carousel");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let active = 0, paused = false;
-    const show = i => {
-      active = (i + slides.length) % slides.length;
+    const N = slides.length;
+    /* Continuous proportional spin: position is a float; 220px of mouse
+       travel = one full template step. Slides interpolate circularly
+       between the three layered slots, so it spins like a round wheel. */
+    const PX_PER_STEP = 220;
+    let target = 0;          /* where the spin is heading (float) */
+    let display = 0;         /* eased position actually rendered */
+    let active = 0;
+    let hovering = false, focusWithin = false, drag = null;
+    let lastMouseX = null, lastMoveAt = 0, autoResumeAt = performance.now() + 4500;
+    let snapTimer = null, rafId = null, lastFrame = 0, suppressClick = false;
+
+    const mod = (a, n) => ((a % n) + n) % n;
+    /* Slot geometry must match app.css .pos-0/1/2 at each breakpoint. */
+    const slots = () => {
+      const w = window.innerWidth;
+      if (w <= 520) return [
+        { left: 2, top: 4, width: 62, height: 360, rotate: 0 },
+        { left: 48, top: 12, width: 52, height: 300, rotate: 2.5 },
+        { left: 40, top: 40, width: 46, height: 250, rotate: -2 }];
+      if (w <= 1020) return [
+        { left: 2, top: 4, width: 56, height: 420, rotate: 0 },
+        { left: 52, top: 12, width: 48, height: 360, rotate: 2.5 },
+        { left: 44, top: 34, width: 42, height: 300, rotate: -2 }];
+      return [
+        { left: 2, top: 4, width: 56, height: 460, rotate: 0 },
+        { left: 52, top: 12, width: 48, height: 400, rotate: 2.5 },
+        { left: 44, top: 37, width: 42, height: 340, rotate: -2 }];
+    };
+    const setActive = i => {
+      if (i === active && hero.dataset.activeSlide !== undefined) return;
+      active = i;
       slides.forEach((el, j) => {
-        const pos = (j - active + slides.length) % slides.length;
-        el.className = "hero-preview pos-" + pos;
-        el.setAttribute("aria-hidden", pos !== 0 ? "true" : "false");
-        el.tabIndex = pos === 0 ? 0 : -1;
+        el.setAttribute("aria-hidden", j !== active ? "true" : "false");
+        el.tabIndex = j === active ? 0 : -1;
       });
       dots.forEach((d, j) => {
         d.classList.toggle("active", j === active);
         d.setAttribute("aria-current", j === active ? "true" : "false");
       });
       hero.dataset.activeSlide = active;
-      /* keep inner CV scale in step while previews glide between slots */
-      const t0 = performance.now();
-      const stepScale = now => {
-        scaleThumbs(hero);
-        if (now - t0 < 950) requestAnimationFrame(stepScale);
-      };
-      requestAnimationFrame(stepScale);
     };
-    const stop = () => { if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; } };
-    const start = () => {
-      stop();
-      if (paused || reduced.matches || document.hidden) return;
-      carouselTimer = setInterval(() => show(active + 1), 4500);
+    const render = () => {
+      const S = slots();
+      stage.classList.add("spinning");
+      slides.forEach((el, j) => {
+        const rel = mod(j - display, N);          /* 0=front … wraps round */
+        const a = S[Math.floor(rel) % N], b = S[(Math.floor(rel) + 1) % N];
+        let f = rel - Math.floor(rel);
+        f = f * f * (3 - 2 * f);                  /* smoothstep easing */
+        const mix = (x, y) => x + (y - x) * f;
+        el.style.left = mix(a.left, b.left) + "%";
+        el.style.top = mix(a.top, b.top) + "%";
+        el.style.width = mix(a.width, b.width) + "%";
+        el.style.transform = "rotate(" + mix(a.rotate, b.rotate) + "deg)";
+        el.style.zIndex = rel < 0.5 || rel > N - 0.5 ? 3 : rel < 1.5 ? 2 : 1;
+        el.querySelector(".thumb-wrap").style.height = mix(a.height, b.height) + "px";
+      });
+      scaleThumbs(hero);
+      setActive(mod(Math.round(display), N));
+      hero.dataset.position = display.toFixed(4);
     };
-    const restart = () => start();
-    hero.querySelector("#carouselNext").addEventListener("click", () => { show(active + 1); restart(); });
-    hero.querySelector("#carouselPrev").addEventListener("click", () => { show(active - 1); restart(); });
-    dots.forEach(d => d.addEventListener("click", () => { show(+d.dataset.dot); restart(); }));
-    let suppressClick = false;
+    const settle = () => {
+      /* Back to plain CSS slot classes once resting on a whole template. */
+      target = display = mod(Math.round(display), N);
+      slides.forEach((el, j) => {
+        el.removeAttribute("style");
+        el.querySelector(".thumb-wrap").removeAttribute("style");
+        el.className = "hero-preview pos-" + mod(j - target, N);
+      });
+      stage.classList.remove("spinning");
+      setActive(target);
+      hero.dataset.position = display.toFixed(4);
+      scaleThumbs(hero);
+    };
+    const frame = now => {
+      rafId = null;
+      const dt = Math.min(100, now - (lastFrame || now));
+      lastFrame = now;
+      if (reduced.matches) {
+        /* no continuous spin: wait for snap, then jump straight there */
+        if (Math.abs(target - Math.round(target)) > 0.0006) return;
+        display = target;
+      }
+      else display += (target - display) * (1 - Math.exp(-dt / 80));
+      if (Math.abs(target - display) < 0.0006) {
+        display = target;
+        if (Number.isInteger(mod(target, N)) || Math.abs(target - Math.round(target)) < 0.0006) {
+          settle(); return;
+        }
+        render(); return;
+      }
+      render();
+      rafId = requestAnimationFrame(frame);
+    };
+    const kick = () => { if (!rafId) { lastFrame = 0; rafId = requestAnimationFrame(frame); } };
+    const scheduleSnap = (delay = 550) => {
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(() => {
+        target = Math.round(target);
+        autoResumeAt = performance.now() + 3000;
+        kick();
+      }, delay);
+    };
+    const interact = () => { lastMoveAt = performance.now(); };
+    const goTo = i => {
+      const base = Math.round(target);
+      let delta = mod(i - base, N);
+      if (delta > N / 2) delta -= N;
+      target = base + delta;
+      autoResumeAt = performance.now() + 4500;
+      kick();
+    };
+    const show = i => goTo(mod(i, N));
+    const stepBy = d => {
+      target = Math.round(target) + d;
+      autoResumeAt = performance.now() + 4500;
+      kick();
+    };
+    hero.querySelector("#carouselNext").addEventListener("click", () => stepBy(1));
+    hero.querySelector("#carouselPrev").addEventListener("click", () => stepBy(-1));
+    dots.forEach(d => d.addEventListener("click", () => goTo(+d.dataset.dot)));
     slides.forEach((el, j) => el.addEventListener("click", e => {
       if (suppressClick) { e.preventDefault(); suppressClick = false; return; }
-      if (j !== active) { e.preventDefault(); show(j); restart(); }
+      if (j !== active) { e.preventDefault(); goTo(j); }
     }));
-    /* Mouse drag left/right on the preview stage cycles templates.
-       A plain click (no real drag) still opens the builder / selects. */
-    const stage = hero.querySelector(".hero-carousel");
-    let drag = null;
+    /* Hover spin: horizontal mouse movement turns the wheel in proportion.
+       Moving left brings the next template forward (same as dragging left);
+       moving right spins it back. No button press needed. */
+    stage.addEventListener("mousemove", e => {
+      if (reduced.matches || drag || e.buttons !== 0) { lastMouseX = e.clientX; return; }
+      if (e.target.closest(".carousel-controls")) { lastMouseX = e.clientX; return; }
+      if (lastMouseX === null) { lastMouseX = e.clientX; return; }
+      const dx = e.clientX - lastMouseX;
+      lastMouseX = e.clientX;
+      if (!dx) return;
+      target -= dx / PX_PER_STEP;
+      interact();
+      scheduleSnap();
+      kick();
+    });
+    /* Mouse drag: continuous too, same sensitivity. Plain click still works. */
     stage.addEventListener("pointerdown", e => {
       if (e.pointerType === "touch" || e.button !== 0) return;
       if (e.target.closest(".carousel-controls")) return;
-      drag = { x: e.clientX, stepped: 0, moved: false };
+      drag = { x: e.clientX, startTarget: target, moved: false };
+      clearTimeout(snapTimer);
     });
     window.addEventListener("pointermove", e => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 8) {
-        drag.moved = true;
-        stage.classList.add("dragging");
-      }
-      /* one template step per 70px of drag, either direction */
-      const steps = Math.trunc(dx / 70);
-      if (steps !== drag.stepped) {
-        show(active - (steps - drag.stepped));
-        drag.stepped = steps;
-        restart();
+      if (Math.abs(dx) > 6) { drag.moved = true; stage.classList.add("dragging"); }
+      if (drag.moved) {
+        target = drag.startTarget - dx / PX_PER_STEP;
+        interact();
+        kick();
       }
     });
     const endDrag = () => {
       if (!drag) return;
-      if (drag.moved) suppressClick = true;
+      if (drag.moved) { suppressClick = true; scheduleSnap(80); }
       drag = null;
       stage.classList.remove("dragging");
     };
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
     stage.addEventListener("dragstart", e => e.preventDefault());
-    /* Horizontal wheel / trackpad swipe (or Shift+wheel) cycles templates,
-       one step per gesture. Normal vertical scrolling is left alone. */
-    let wheelAcc = 0, wheelCooldownUntil = 0, wheelReset = null;
+    /* Horizontal wheel / trackpad swipe (or Shift+wheel) spins proportionally.
+       Normal vertical scrolling is left alone. */
     stage.addEventListener("wheel", e => {
-      const horizontal = e.shiftKey ? e.deltaY : e.deltaX;
+      const raw = e.shiftKey ? e.deltaY : e.deltaX;
       if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      if (!horizontal) return;
+      if (!raw) return;
       e.preventDefault();
-      const now = performance.now();
-      if (now < wheelCooldownUntil) return;
-      wheelAcc += horizontal;
-      clearTimeout(wheelReset);
-      wheelReset = setTimeout(() => { wheelAcc = 0; }, 200);
-      if (Math.abs(wheelAcc) >= 30) {
-        show(active + (wheelAcc > 0 ? 1 : -1));
-        restart();
-        wheelAcc = 0;
-        wheelCooldownUntil = now + 650;
-      }
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+      target += (raw * unit) / PX_PER_STEP;
+      interact();
+      scheduleSnap(350);
+      kick();
     }, { passive: false });
-    hero.addEventListener("mouseenter", () => { paused = true; stop(); });
-    hero.addEventListener("mouseleave", () => { paused = false; start(); });
-    hero.addEventListener("focusin", () => { paused = true; stop(); });
-    hero.addEventListener("focusout", () => { paused = false; start(); });
-    document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
+    hero.addEventListener("mouseenter", e => {
+      hovering = true; lastMouseX = e.clientX; interact();
+    });
+    hero.addEventListener("mouseleave", () => {
+      hovering = false; lastMouseX = null;
+      scheduleSnap(120);
+    });
+    hero.addEventListener("focusin", () => { focusWithin = true; });
+    hero.addEventListener("focusout", () => {
+      focusWithin = false;
+      autoResumeAt = performance.now() + 3000;
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) autoResumeAt = performance.now() + 3000;
+    });
     let touchX = null;
     hero.addEventListener("touchstart", e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
     hero.addEventListener("touchend", e => {
       if (touchX === null) return;
       const dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 40) { show(active + (dx < 0 ? 1 : -1)); restart(); }
+      if (Math.abs(dx) > 40) stepBy(dx < 0 ? 1 : -1);
       touchX = null;
     }, { passive: true });
+    /* Auto-rotate: pauses while hovering/interacting, resumes after idle. */
+    const autoRunning = () => !reduced.matches && !document.hidden && !focusWithin &&
+      !drag && (!hovering || performance.now() - lastMoveAt > 3500);
+    setInterval(() => {
+      if (!autoRunning() || performance.now() < autoResumeAt) return;
+      target = Math.round(target) + 1;
+      autoResumeAt = performance.now() + 4500;
+      kick();
+    }, 400);
     window.__absloCarousel = { show, get active() { return active; },
-      get running() { return !!carouselTimer; } };
-    show(0); start();
+      get position() { return display; }, get target() { return target; },
+      get running() { return autoRunning(); }, sensitivity: PX_PER_STEP };
+    settle();
   }
   const strip = document.getElementById("homeTplStrip");
   if (strip) {
