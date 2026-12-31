@@ -9,9 +9,12 @@
     const ICON_SUN = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
     const ICON_MOON = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>';
     const syncThemeBtn = () => {
-      if (themeBtn) themeBtn.textContent = root.dataset.theme === "dark" ? "Light mode" : "Dark mode";
-      if (themeBtn) themeBtn.setAttribute("aria-label",
-        root.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      if (!themeBtn) return;
+      const dark = root.dataset.theme === "dark";
+      themeBtn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+      const label = dark ? "Switch to light mode" : "Switch to dark mode";
+      themeBtn.setAttribute("aria-label", label);
+      themeBtn.setAttribute("title", label);
     };
     syncThemeBtn();
     if (themeBtn) themeBtn.addEventListener("click", () => {
