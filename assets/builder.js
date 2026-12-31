@@ -12,9 +12,10 @@
     down: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
     spark: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>'
   };
-  const STEPS = ["Personal", "Experience", "Education", "Skills", "More", "Design", "Download"];
+  const STEPS = ["Personal Details", "Professional Summary", "Work Experience", "Education", "Skills", "Projects", "Additional Sections", "Design", "Download"];
   let step = 0;
   let startDismissed = false;
+  let zoomFactor = 1; /* 1 = fit width */
   function isBlankCv() {
     return !s.personal.name.trim() && !s.summary.trim() &&
       !s.lists.experience.some(x => x.title || x.company) &&
@@ -25,6 +26,8 @@
 
   function save() {
     const ok = C.saveStore(store);
+    const dn = $("docName");
+    if (dn) dn.textContent = s.label || "My CV";
     const el = $("saveState");
     if (el) el.textContent = ok ? "\u2713 Saved" :
       "Could not auto-save (storage full — photo may be too large). Export a backup.";
@@ -51,7 +54,9 @@
     if (!cv || !wrap.parentElement) return;
     const avail = wrap.parentElement.clientWidth;
     const w = s.pageSize === "Letter" ? 816 : 794;
-    const scale = Math.min(1, avail / w);
+    const scale = Math.min(1.6, (avail / w) * zoomFactor);
+    const zl = $("zoomLabel");
+    if (zl) zl.textContent = zoomFactor === 1 ? "Fit" : Math.round(scale * 100) + "%";
     scaler.style.transform = "scale(" + scale + ")";
     wrap.style.width = (w * scale) + "px";
     wrap.style.height = (cv.offsetHeight * scale) + "px";
@@ -136,7 +141,7 @@
       <button type="button" class="add-btn" data-add="${list}">+ Add ${esc(LIST_TITLES[list].replace(/s$/, "").toLowerCase())}</button>
     </section>`;
   }
-  const OPTIONAL_SECTIONS = ["internships", "projects", "certifications", "courses",
+  const OPTIONAL_SECTIONS = ["internships", "certifications", "courses",
     "training", "languages", "volunteer", "awards", "publications", "research",
     "memberships", "conferences", "hobbies", "references"];
   function sectionVisible(list) {
@@ -272,8 +277,11 @@
         </div>
         <p class="hint">These details are only printed on your CV. They are removed from any text before AI help is used.</p>
       </div>
-    </section>
-    <section class="panel" id="panel-summary">
+    </section>`;
+  }
+
+  function summaryStep() {
+    return `<section class="panel" id="panel-summary">
       <h2>Professional summary</h2>
       <p class="hint">Two to four lines: your experience, strongest skills and one real result.</p>
       ${field("Professional summary", "summary", s.summary, { area: true,
@@ -301,7 +309,7 @@
     const panels = OPTIONAL_SECTIONS.filter(sectionVisible).map(id =>
       id === "references" ? referencesPanel() : listPanel(id)).join("");
     return `<section class="panel">
-      <h2>More sections</h2>
+      <h2>Additional sections</h2>
       <p class="hint">Add only what helps your application. Empty sections never appear on the CV.</p>
       <details class="menu" id="addSectionMenu">
         <summary class="btn primary">Add section</summary>
@@ -418,14 +426,20 @@
   function renderEditor() {
     const stepHtml = [
       personalStep,
+      summaryStep,
       () => listPanel("experience"),
       () => listPanel("education"),
       skillsStep,
+      () => listPanel("projects"),
       moreStep,
       designStep,
       downloadStep
     ][step]();
     $("editorCol").innerHTML = `
+    <div class="tabs" role="tablist" aria-label="Edit or preview">
+      <button type="button" id="tabEdit" class="active">Edit</button>
+      <button type="button" id="tabPreview">Preview</button>
+    </div>
     ${myCvsMenu()}
     ${progressHtml()}
     <div class="step-body">${stepHtml}</div>
@@ -967,11 +981,11 @@
       b.addEventListener("click", () => jumpTo(b.dataset.jump)));
   }
   function jumpTo(target) {
-    const stepMap = { personal: 0, summary: 0, experience: 1, education: 2,
-      skills: 3, design: 5 };
+    const stepMap = { personal: 0, summary: 1, experience: 2, education: 3,
+      skills: 4, projects: 5, design: 7 };
     if (target in stepMap) step = stepMap[target];
     else if (OPTIONAL_SECTIONS.includes(target)) {
-      step = 4;
+      step = 6;
       if (!sectionVisible(target)) s.addedSections = [...(s.addedSections || []), target];
     }
     renderEditor(); renderPreview();
@@ -1323,6 +1337,12 @@
     on("btnBack", "click", () => goStep(step - 1));
     on("btnNext", "click", () => goStep(step + 1));
     on("btnNextDownload", "click", printCv);
+    on("tabPreview", "click", () => {
+      $("builderLayout").dataset.view = "preview"; fitPreview();
+      const t = $("tabPreview"); if (t) t.classList.add("active");
+      const e = $("tabEdit"); if (e) e.classList.remove("active");
+    });
+    on("tabEdit", "click", () => { $("builderLayout").dataset.view = "edit"; });
     on("btnPreviewToggle", "click", () => {
       const toPreview = layout.dataset.view !== "preview";
       layout.dataset.view = toPreview ? "preview" : "edit";
@@ -1361,6 +1381,13 @@
     s.template = tpl.id; s.accent = tpl.accent; s.accentDark = tpl.dark;
   }
   const previewPdfBtn = $("btnPreviewPdf");
+  const topDl = $("btnTopDownload");
+  if (topDl) topDl.addEventListener("click", () => goStep(STEPS.length - 1));
+  const zoomIn = $("zoomIn"), zoomOut = $("zoomOut");
+  if (zoomIn) zoomIn.addEventListener("click", () => {
+    zoomFactor = Math.min(2.2, +(zoomFactor + 0.2).toFixed(2)); fitPreview(); });
+  if (zoomOut) zoomOut.addEventListener("click", () => {
+    zoomFactor = Math.max(0.6, +(zoomFactor - 0.2).toFixed(2)); fitPreview(); });
   if (previewPdfBtn) previewPdfBtn.addEventListener("click", printCv);
   renderEditor();
   renderPreview();

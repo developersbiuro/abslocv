@@ -1,4 +1,4 @@
-# AbsloCV v2 — Free Professional CV / Resume Maker
+# AbsloCV v2.4 — Free Professional CV / Resume Maker
 
 Live domain: https://cv.abslorank.top/ · Repo: developersbiuro/abslocv (GitHub Pages)
 Sister site of AbsloPix, AbsloVid and AbsloCheck, by ABSLORANK.
@@ -7,7 +7,18 @@ Everything is free: 16 templates, live preview, CV checker, cover letter,
 PDF/DOCX/TXT download. No sign-up, no watermark, no pay-to-download.
 CV data stays in the user's browser (localStorage) — there is no server database.
 Optional AI help (Gemini via a Cloudflare Worker) only improves wording,
-never invents facts, and stays OFF until the owner completes the AI setup below.
+never invents facts. AI is configured and live (workerUrl + Turnstile site key
+in assets/config.js); it shows an honest off-state only if config is emptied.
+
+## Design system (v2.4 premium redesign)
+
+One authoritative token system in assets/app.css: corporate blue #3156C9 +
+teal #0E8A83 on #F4F7FB (light, default on first visit) and a refined dark
+theme (#0E1726), manual choice remembered, no theme flash. Inter is embedded
+locally (base64 woff2, OFL). Legacy navy/ivory/copper and white/black/green
+override blocks were removed in the v2.4 refactor (app.css 142KB -> 115KB
+including the embedded font). CV document templates keep their own colours;
+the site theme never recolours the white CV paper or the printed PDF.
 
 ## What is in this folder
 

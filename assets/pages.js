@@ -29,8 +29,8 @@
       <div class="tpl-meta">
         <p class="tpl-name">${esc(t.name)}</p>
         <p class="tpl-desc">${esc(t.desc)}</p>
-        <span class="badge ${t.ats ? "ats" : "design"}">${t.ats ? "ATS-friendly" : "Design-led"}</span>
-        <p style="margin-top:12px"><a class="btn small primary" href="/builder/?template=${t.id}">Use this template</a></p>
+        <span class="tpl-tags"><span class="badge ${t.ats ? "ats" : "design"}">${t.ats ? "ATS-friendly" : "Design-led"}</span>${(t.tags||[]).filter(x=>x!=="ats").map(x=>`<span class="badge cat">${esc(x[0].toUpperCase()+x.slice(1))}</span>`).join("")}</span>
+        <a class="btn small primary" href="/builder/?template=${t.id}">Use This Template</a>
       </div></article>`;
   }
   function matches(t, filter) {
@@ -43,7 +43,7 @@
   /* ---- Home: 3 real previews + filterable strip ---- */
   const hero = document.getElementById("heroPreviews");
   if (hero) {
-    const picks = ["ats"].map(id => C.TEMPLATES.find(t => t.id === id));
+    const picks = ["modern", "classic", "fresh"].map(id => C.TEMPLATES.find(t => t.id === id));
     hero.innerHTML = picks.map((t, i) =>
       `<a class="hero-preview hp-${i}" href="/builder/?template=${t.id}"
          aria-label="Use the ${esc(t.name)} template">
@@ -69,17 +69,27 @@
   /* ---- Template gallery ---- */
   const gallery = document.getElementById("tplGallery");
   if (gallery) {
-    const renderGallery = filter => {
-      gallery.innerHTML = C.TEMPLATES.filter(t => matches(t, filter)).map(tplCard).join("");
+    let gFilter = "all", gQuery = "";
+    const renderGallery = () => {
+      const list = C.TEMPLATES.filter(t => matches(t, gFilter) &&
+        (t.name + " " + t.desc).toLowerCase().includes(gQuery));
+      gallery.innerHTML = list.length ? list.map(tplCard).join("") :
+        '<p class="empty-note">No templates match. Try another filter or search.</p>';
+      const c = document.getElementById("tplCount");
+      if (c) c.textContent = list.length + " of 16 templates";
       scaleThumbs(gallery);
     };
-    renderGallery("all");
+    renderGallery();
     document.querySelectorAll("[data-filter]").forEach(b =>
       b.addEventListener("click", () => {
         document.querySelectorAll("[data-filter]").forEach(x => x.classList.remove("active"));
         b.classList.add("active");
-        renderGallery(b.dataset.filter);
+        gFilter = b.dataset.filter;
+        renderGallery();
       }));
+    const search = document.getElementById("tplSearch");
+    if (search) search.addEventListener("input", () => {
+      gQuery = search.value.trim().toLowerCase(); renderGallery(); });
   }
   window.addEventListener("resize", () => {
     if (hero) scaleThumbs(hero);
@@ -119,18 +129,29 @@
       const pageH = s.pageSize === "Letter" ? 1056 : 1123;
       const pages = cvEl ? Math.max(1, Math.ceil(cvEl.offsetHeight / pageH)) : 1;
       const items = C.checkCV(s, { pages });
-      const order = { bad: 0, warn: 1, ok: 2 };
-      items.sort((a, b) => order[a.level] - order[b.level]);
-      const bad = items.filter(i => i.level === "bad").length;
-      const warn = items.filter(i => i.level === "warn").length;
-      results.innerHTML =
-        `<p style="margin-bottom:12px"><strong>${bad ? bad + " must-fix, " : ""}${warn} suggestion(s).</strong>
-         No score — just an honest list, most important first.</p>
-         <ul class="check-list">${items.map(i => `
-          <li class="${i.level}"><span class="mark" aria-hidden="true">${i.level === "ok" ? "✓" : i.level === "warn" ? "!" : "×"}</span>
+      const groups = [
+        ["bad", "Must fix", "×"], ["warn", "Improvement opportunities", "!"],
+        ["ok", "Strengths", "✓"]];
+      const counts = {};
+      groups.forEach(([lvl]) => counts[lvl] = items.filter(i => i.level === lvl).length);
+      const summary = document.getElementById("checkerSummary");
+      if (summary) summary.innerHTML = `<div class="checker-summary">
+        <div class="sum-card bad"><div class="sum-num">${counts.bad}</div><div class="sum-label">Must fix</div></div>
+        <div class="sum-card warn"><div class="sum-num">${counts.warn}</div><div class="sum-label">Suggestions</div></div>
+        <div class="sum-card ok"><div class="sum-num">${counts.ok}</div><div class="sum-label">Strengths</div></div>
+      </div>
+      <p class="note">No score and no ATS percentage — just an honest checklist of
+      missing sections, bullet quality, dates and formatting.</p>`;
+      results.innerHTML = groups.map(([lvl, title, mark]) => {
+        const list = items.filter(i => i.level === lvl);
+        if (!list.length) return "";
+        return `<div class="check-group"><h3>${title} (${list.length})</h3>
+        <ul class="check-list">${list.map(i => `
+          <li class="${i.level}"><span class="mark" aria-hidden="true">${mark}</span>
             <p>${esc(i.text)}${i.detail ? `<small>${esc(i.detail)}</small>` : ""}</p>
-            ${i.level !== "ok" ? `<a class="mini-btn" style="text-decoration:none" href="/builder/">Fix in builder</a>` : ""}
-          </li>`).join("")}</ul>`;
+            ${i.level !== "ok" ? `<a class="mini-btn" href="/builder/">Fix in builder</a>` : ""}
+          </li>`).join("")}</ul></div>`;
+      }).join("");
     }
     select.addEventListener("change", e => {
       store.activeId = e.target.value;
@@ -143,6 +164,30 @@
       store.cvs = store.cvs.map(C.normalizeCV);
       s = C.activeCV(store);
       render();
+    });
+    const note = document.getElementById("checkerImportNote");
+    const analyseText = text => {
+      const parsed = C.parseCvText(text || "");
+      if (!parsed) { if (note) note.textContent = "That text could not be read as a CV. Paste the full CV text and try again."; return; }
+      s = C.normalizeCV(parsed);
+      preview.innerHTML = C.renderCV(s); fit(); run();
+      if (note) note.textContent = "Analysed locally in your browser. Imported details are best-effort — check them in the builder.";
+    };
+    const pasteBtn = document.getElementById("btnCheckPaste");
+    if (pasteBtn) pasteBtn.addEventListener("click", () =>
+      analyseText(document.getElementById("checkerPaste").value));
+    const fileIn = document.getElementById("checkerFile");
+    if (fileIn) fileIn.addEventListener("change", async () => {
+      const f = fileIn.files[0]; if (!f) return;
+      if (note) note.textContent = "Reading " + f.name + " in your browser…";
+      try {
+        const buf = await f.arrayBuffer();
+        const text = /\.pdf$/i.test(f.name) ? await C.extractPdfText(buf)
+          : await C.extractDocxText(buf);
+        analyseText(text);
+      } catch (e) {
+        if (note) note.textContent = "That file could not be read (scanned PDFs have no text). Paste the CV text instead.";
+      }
     });
     render();
     window.addEventListener("resize", fit);
