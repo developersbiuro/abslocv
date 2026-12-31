@@ -85,7 +85,8 @@
        Mouse travel drives degrees: 2px = 1 degree. */
     const DEG_PER_PX = 0.5;
     const STEP = 90;
-    const AUTO_DEG_PER_SEC = 15;
+    const AUTO_DEG_PER_SEC = 20; /* obvious spin: full 360 in 18s */
+    const REDUCED_DEG_PER_SEC = 7; /* gentle spin if OS reduced-motion is on (Windows animation-off) — user asked for spin; manual control always works */
     let target = 0;          /* ring rotateY heading (degrees, float) */
     let display = 0;         /* eased angle actually rendered */
     let active = 0;
@@ -133,15 +134,24 @@
       hero.dataset.angle = display.toFixed(3);
       hero.dataset.position = (-display / STEP).toFixed(4);
     };
-    const autoRunning = () => !reduced.matches && !document.hidden && !focusWithin &&
-      !drag && !touch && !hovering && performance.now() >= autoResumeAt;
+    /* Hover/focus pause is temporary, never stuck: if the mouse sits
+       still over the hero (or focus stays after a click) auto-spin
+       resumes after a short idle, so it can never look dead. */
+    const autoRunning = () => {
+      const now = performance.now();
+      return !document.hidden && !drag && !touch && now >= autoResumeAt &&
+        (!hovering || now - lastMoveAt > 2500) &&
+        (!focusWithin || now - lastMoveAt > 4000);
+    };
     const frame = now => {
       rafId = null;
-      const dt = Math.min(100, now - (lastFrame || now));
+      const dtReal = Math.max(0, now - (lastFrame || now));
+      const dt = Math.min(100, dtReal);
       lastFrame = now;
-      if (autoRunning()) target -= AUTO_DEG_PER_SEC * dt / 1000;
-      if (reduced.matches) display = target;
-      else display += (target - display) * (1 - Math.exp(-dt / 60));
+      /* Auto-spin uses real elapsed time (capped 2s) so throttled
+         timers/rAF cannot make it crawl or look stopped. */
+      if (autoRunning()) target -= (reduced.matches ? REDUCED_DEG_PER_SEC : AUTO_DEG_PER_SEC) * Math.min(2000, dtReal) / 1000;
+      display += (target - display) * (1 - Math.exp(-dt / 60));
       if (Math.abs(target - display) < 0.01) display = target;
       render();
       rafId = requestAnimationFrame(frame);
@@ -186,7 +196,7 @@
        in proportion. Move right = ring spins right, left = spins left. */
     hero.addEventListener("pointermove", e => {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      if (reduced.matches || drag || e.buttons !== 0) { lastMouseX = e.clientX; return; }
+      if (drag || e.buttons !== 0) { lastMouseX = e.clientX; return; }
       if (e.target.closest(".carousel-controls")) { lastMouseX = e.clientX; return; }
       if (lastMouseX === null) { lastMouseX = e.clientX; return; }
       const dx = e.clientX - lastMouseX;
@@ -251,7 +261,7 @@
       hovering = false; lastMouseX = null;
       autoResumeAt = performance.now() + 800; /* auto-spin resumes from here */
     });
-    hero.addEventListener("focusin", () => { focusWithin = true; target = display; });
+    hero.addEventListener("focusin", () => { focusWithin = true; interact(); target = display; });
     hero.addEventListener("focusout", () => {
       focusWithin = false;
       autoResumeAt = performance.now() + 800;
@@ -266,7 +276,7 @@
       clearTimeout(snapTimer);
     }, { passive: true });
     hero.addEventListener("touchmove", e => {
-      if (!touch || reduced.matches) return;
+      if (!touch) return;
       const dx = e.changedTouches[0].clientX - touch.x;
       if (Math.abs(dx) > 8) touch.moved = true;
       if (touch.moved) { target = touch.startTarget + dx * DEG_PER_PX; interact(); kick(); }
@@ -286,8 +296,14 @@
       get target() { return -target / STEP; },
       get running() { return autoRunning(); }, sensitivity: DEG_PER_PX,
       get hovering() { return hovering; }, count: N };
+    hero.dataset.reducedMotion = reduced.matches ? "1" : "0";
     render();
     kick(); /* continuous auto-spin loop */
+    /* Robust ticker: rAF can stall (headless/occluded/Windows power
+       saving) and then auto-spin looks dead. A 50ms interval drives
+       the same frame logic as fallback; frame() is idempotent via
+       lastFrame dt, so double-driving cannot double-spin. */
+    setInterval(() => { if (!document.hidden) frame(performance.now()); }, 50);
   }
   const strip = document.getElementById("homeTplStrip");
   if (strip) {
