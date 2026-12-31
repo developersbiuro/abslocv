@@ -16,7 +16,7 @@
     syncThemeBtn();
     if (themeBtn) themeBtn.addEventListener("click", () => {
       root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-      try { localStorage.setItem("abslocv-theme", root.dataset.theme); } catch (e) {}
+      try { localStorage.setItem("abslocv-theme-v27", root.dataset.theme); } catch (e) {}
       syncThemeBtn();
     });
     const menuBtn = document.getElementById("menuToggle");
