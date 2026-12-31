@@ -1571,6 +1571,12 @@
 
   /* template chosen from gallery via ?template=id */
   const params = new URLSearchParams(location.search);
+  if (params.get("blank") === "custom") {
+    if (!isBlankCv()) {
+      const cv = C.blankCV("Custom Made CV");
+      store.cvs.push(cv); store.activeId = cv.id; s = cv;
+    } else if (s.label === "My CV") s.label = "Custom Made CV";
+  }
   const wanted = params.get("template");
   if (wanted && C.TEMPLATES.some(t => t.id === wanted) && s.template !== wanted) {
     const tpl = C.TEMPLATES.find(t => t.id === wanted);

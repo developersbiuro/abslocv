@@ -45,14 +45,19 @@
   const hero = document.getElementById("heroPreviews");
   let carouselTimer = null;
   if (hero) {
-    const picks = ["modern", "classic", "fresh"].map(id => C.TEMPLATES.find(t => t.id === id));
-    const face = t => `<span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>`;
+    const picks = ["modern", "classic", "fresh"].map(id => C.TEMPLATES.find(t => t.id === id))
+      .concat([{ id: "custom", name: "Custom Made", custom: true }]);
+    const face = t => t.custom
+      ? `<span class="thumb-wrap custom-blank"><span class="custom-blank-inner">
+           <span class="custom-plus" aria-hidden="true">+</span>
+           <strong>Custom Made</strong><small>Start from blank</small></span></span>`
+      : `<span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>`;
     hero.innerHTML = `<div class="hero-carousel" role="region" aria-roledescription="carousel"
         aria-label="Featured CV templates">
       <div class="hero-ring" id="heroRing">` +
       picks.map((t, i) =>
-        `<a class="hero-preview" href="/builder/?template=${t.id}" data-slide="${i}"
-           aria-label="Use the ${esc(t.name)} template">
+        `<a class="hero-preview" href="${t.custom ? "/builder/?blank=custom" : "/builder/?template=" + t.id}" data-slide="${i}"
+           aria-label="${t.custom ? "Start from a blank custom CV" : "Use the " + esc(t.name) + " template"}">
            <span class="hero-face">${face(t)}</span>
            <span class="hero-preview-name">${esc(t.name)}</span></a>`).join("") +
       `</div>
@@ -61,7 +66,7 @@
          <div class="carousel-dots" role="tablist" aria-label="Choose template">` +
       picks.map((t, i) =>
         `<button type="button" class="carousel-dot${i === 0 ? " active" : ""}" data-dot="${i}"
-           aria-label="Show ${esc(t.name)} template" aria-current="${i === 0}"><span></span></button>`).join("") +
+           aria-label="Show ${esc(t.name)}" aria-current="${i === 0}"><span></span></button>`).join("") +
       `</div>
          <button type="button" class="carousel-btn" id="carouselNext" aria-label="Next template">&#8594;</button>
        </div></div>`;
@@ -72,16 +77,20 @@
     const ring = hero.querySelector("#heroRing");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const N = slides.length;
-    /* Football-style 360 spin: the three templates orbit a circle at
-       0deg / 120deg / 240deg (i.e. 360, 120, 240), billboard-style — faces
-       always front. Mouse travel drives degrees directly:
-       2px of mouse movement = 1 degree of orbit rotation. */
+    /* Football-style 360 spin: four pages orbit a circle at
+       0deg / 90deg / 180deg / 270deg, billboard-style — faces always
+       front. Continuous slow auto-spin (full 360 in ~24s) runs until
+       the user hovers: hover stops it dead at the current angle and
+       mouse move / drag / horizontal wheel then spin it manually.
+       Mouse travel drives degrees: 2px = 1 degree. */
     const DEG_PER_PX = 0.5;
+    const STEP = 90;
+    const AUTO_DEG_PER_SEC = 15;
     let target = 0;          /* ring rotateY heading (degrees, float) */
     let display = 0;         /* eased angle actually rendered */
     let active = 0;
-    let hovering = false, focusWithin = false, drag = null;
-    let lastMouseX = null, lastMoveAt = 0, autoResumeAt = performance.now() + 4500;
+    let hovering = false, focusWithin = false, drag = null, touch = null;
+    let lastMouseX = null, lastMoveAt = 0, autoResumeAt = 0;
     let snapTimer = null, rafId = null, lastFrame = 0, suppressClick = false;
     let velocity = 0, lastVelAt = 0;
 
@@ -104,9 +113,12 @@
          back -> front) but each face always points at the viewer — no
          rotateY on the card, so text is never edge-on or mirrored.
          Position/depth come from sin/cos of the orbit angle. */
-      const orbitX = parseFloat(getComputedStyle(stage).getPropertyValue("--orbit-x")) || 155;
+      const cs = getComputedStyle(stage);
+      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 280;
+      const maxOrbit = Math.max(36, stage.clientWidth / 2 - cardW * 0.425 - 6);
+      const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 155, maxOrbit);
       slides.forEach((el, j) => {
-        const rad = (display + j * 120) * Math.PI / 180;
+        const rad = (display + j * STEP) * Math.PI / 180;
         const depth = Math.cos(rad);            /* 1 front, -1 back */
         const x = Math.sin(rad) * orbitX;
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
@@ -117,17 +129,20 @@
         el.style.zIndex = String(10 + Math.round(depth * 10));
         el.style.opacity = (0.55 + 0.45 * t).toFixed(3);
       });
-      setActive(mod(Math.round(-display / 120), N));
+      setActive(mod(Math.round(-display / STEP), N));
       hero.dataset.angle = display.toFixed(3);
-      hero.dataset.position = (-display / 120).toFixed(4);
+      hero.dataset.position = (-display / STEP).toFixed(4);
     };
+    const autoRunning = () => !reduced.matches && !document.hidden && !focusWithin &&
+      !drag && !touch && !hovering && performance.now() >= autoResumeAt;
     const frame = now => {
       rafId = null;
       const dt = Math.min(100, now - (lastFrame || now));
       lastFrame = now;
+      if (autoRunning()) target -= AUTO_DEG_PER_SEC * dt / 1000;
       if (reduced.matches) display = target;
       else display += (target - display) * (1 - Math.exp(-dt / 60));
-      if (Math.abs(target - display) < 0.01) { display = target; render(); return; }
+      if (Math.abs(target - display) < 0.01) display = target;
       render();
       rafId = requestAnimationFrame(frame);
     };
@@ -135,8 +150,7 @@
     const scheduleSnap = (delay = 900) => {
       clearTimeout(snapTimer);
       snapTimer = setTimeout(() => {
-        target = Math.round(target / 120) * 120;   /* settle on 0/120/240 */
-        autoResumeAt = performance.now() + 3000;
+        target = Math.round(target / STEP) * STEP;   /* settle on 0/90/180/270 */
         kick();
       }, delay);
     };
@@ -148,17 +162,17 @@
       lastVelAt = now;
     };
     const goTo = i => {
-      const want = mod(-i * 120, 360);
+      const want = mod(-i * STEP, 360);
       let delta = mod(want - target, 360);
       if (delta > 180) delta -= 360;
       target += delta;
-      autoResumeAt = performance.now() + 4500;
+      autoResumeAt = performance.now() + 1200;
       kick();
     };
     const show = i => goTo(mod(i, N));
     const stepBy = d => {
-      target = Math.round(target / 120) * 120 - d * 120;
-      autoResumeAt = performance.now() + 4500;
+      target = Math.round(target / STEP) * STEP - d * STEP;
+      autoResumeAt = performance.now() + 1200;
       kick();
     };
     hero.querySelector("#carouselNext").addEventListener("click", () => stepBy(1));
@@ -181,7 +195,6 @@
       target += dx * DEG_PER_PX;
       trackVelocity(dx * DEG_PER_PX);
       interact();
-      scheduleSnap();
       kick();
     });
     /* Drag: same degree drive, with a little inertia on release. */
@@ -209,7 +222,7 @@
       if (drag.moved) {
         suppressClick = true;
         target += Math.max(-160, Math.min(160, velocity * 160)); /* inertia */
-        scheduleSnap(250);
+        if (!hovering) scheduleSnap(250);
       }
       drag = null;
       stage.classList.remove("dragging");
@@ -227,28 +240,29 @@
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
       target -= raw * unit * DEG_PER_PX;
       interact();
-      scheduleSnap(900);
       kick();
     }, { passive: false });
     hero.addEventListener("mouseenter", e => {
       hovering = true; lastMouseX = e.clientX; interact();
+      clearTimeout(snapTimer);
+      target = display; /* auto-spin stops immediately, hold this angle */
     });
     hero.addEventListener("mouseleave", () => {
       hovering = false; lastMouseX = null;
-      scheduleSnap(350);
+      autoResumeAt = performance.now() + 800; /* auto-spin resumes from here */
     });
-    hero.addEventListener("focusin", () => { focusWithin = true; });
+    hero.addEventListener("focusin", () => { focusWithin = true; target = display; });
     hero.addEventListener("focusout", () => {
       focusWithin = false;
-      autoResumeAt = performance.now() + 3000;
+      autoResumeAt = performance.now() + 800;
     });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) autoResumeAt = performance.now() + 3000;
+      if (!document.hidden) autoResumeAt = performance.now() + 800;
     });
-    /* Touch swipe rotates the ring live, then snaps to the nearest 120. */
-    let touch = null;
+    /* Touch swipe rotates the ring live, then snaps to the nearest 90. */
     hero.addEventListener("touchstart", e => {
-      touch = { x: e.changedTouches[0].clientX, startTarget: target, moved: false };
+      touch = { x: e.changedTouches[0].clientX, startTarget: display, moved: false };
+      target = display;
       clearTimeout(snapTimer);
     }, { passive: true });
     hero.addEventListener("touchmove", e => {
@@ -260,26 +274,20 @@
     hero.addEventListener("touchend", () => {
       if (touch && touch.moved) scheduleSnap(250);
       touch = null;
+      autoResumeAt = performance.now() + 1500;
     }, { passive: true });
-    /* Auto-rotate: one 120-degree step every 4.5s while idle. */
-    const autoRunning = () => !reduced.matches && !document.hidden && !focusWithin &&
-      !drag && (!hovering || performance.now() - lastMoveAt > 3500);
-    setInterval(() => {
-      if (!autoRunning() || performance.now() < autoResumeAt) return;
-      target = Math.round(target / 120) * 120 - 120;
-      autoResumeAt = performance.now() + 4500;
-      kick();
-    }, 400);
     window.addEventListener("resize", render);
     window.__absloCarousel = { show,
       refresh() { scaleThumbs(hero); render(); },
       setAngle(deg) { clearTimeout(snapTimer); autoResumeAt = performance.now() + 60000; target = display = deg; render(); },
       get active() { return active; },
       get angle() { return display; },
-      get position() { return -display / 120; },
-      get target() { return -target / 120; },
-      get running() { return autoRunning(); }, sensitivity: DEG_PER_PX };
+      get position() { return -display / STEP; },
+      get target() { return -target / STEP; },
+      get running() { return autoRunning(); }, sensitivity: DEG_PER_PX,
+      get hovering() { return hovering; }, count: N };
     render();
+    kick(); /* continuous auto-spin loop */
   }
   const strip = document.getElementById("homeTplStrip");
   if (strip) {

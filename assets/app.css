@@ -985,3 +985,13 @@ html[data-theme="dark"] .site-foot{background:#121E30}
 @media(max-width:520px){.site-foot .cols{grid-template-columns:1fr}}
 .tpl-search{position:relative}
 .filter-row{position:relative}
+/* hero 4th page: blank Custom Made */
+.hero-face .thumb-wrap.custom-blank{display:block;height:100%;background:#fff;
+  border:2px dashed var(--border-input);border-radius:10px;
+  box-shadow:0 24px 48px rgba(20,35,59,.22)}
+.custom-blank-inner{height:100%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--text)}
+.custom-plus{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+  background:var(--soft-blue);color:var(--primary);font-size:2.2rem;font-weight:600;line-height:1}
+.custom-blank-inner strong{font-size:1.45rem;letter-spacing:-.01em}
+.custom-blank-inner small{color:var(--muted);font-size:.95rem}
