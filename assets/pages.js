@@ -52,10 +52,8 @@
       <div class="hero-ring" id="heroRing">` +
       picks.map((t, i) =>
         `<a class="hero-preview" href="/builder/?template=${t.id}" data-slide="${i}"
-           style="transform:rotateY(${i * 120}deg) translateZ(var(--ring-radius))"
            aria-label="Use the ${esc(t.name)} template">
-           <span class="hero-face hero-face-front">${face(t)}</span>
-           <span class="hero-face hero-face-back" aria-hidden="true">${face(t)}</span>
+           <span class="hero-face">${face(t)}</span>
            <span class="hero-preview-name">${esc(t.name)}</span></a>`).join("") +
       `</div>
       <div class="carousel-controls">
@@ -74,10 +72,10 @@
     const ring = hero.querySelector("#heroRing");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const N = slides.length;
-    /* Football-style 360 spin: the three templates sit on a real circle at
-       0deg / 120deg / 240deg (i.e. 360, 120, 240). The whole ring rotates
-       around the Y axis; mouse travel drives degrees directly:
-       2px of mouse movement = 1 degree of ring rotation. */
+    /* Football-style 360 spin: the three templates orbit a circle at
+       0deg / 120deg / 240deg (i.e. 360, 120, 240), billboard-style — faces
+       always front. Mouse travel drives degrees directly:
+       2px of mouse movement = 1 degree of orbit rotation. */
     const DEG_PER_PX = 0.5;
     let target = 0;          /* ring rotateY heading (degrees, float) */
     let display = 0;         /* eased angle actually rendered */
@@ -102,13 +100,22 @@
       hero.dataset.activeSlide = active;
     };
     const render = () => {
-      ring.style.transform = "rotateY(" + display.toFixed(3) + "deg)";
+      /* Billboard orbit: cards travel round the circle (front -> side ->
+         back -> front) but each face always points at the viewer — no
+         rotateY on the card, so text is never edge-on or mirrored.
+         Position/depth come from sin/cos of the orbit angle. */
+      const orbitX = parseFloat(getComputedStyle(stage).getPropertyValue("--orbit-x")) || 155;
       slides.forEach((el, j) => {
-        /* Effective facing of this card: 0deg = straight at viewer. */
-        const eff = mod(display + j * 120 + 180, 360) - 180;
-        const facing = Math.cos(eff * Math.PI / 180);   /* 1 front, -1 back */
-        const dim = (0.72 + 0.28 * Math.max(0, facing)).toFixed(3);
-        el.querySelectorAll(".hero-face").forEach(f => { f.style.opacity = dim; });
+        const rad = (display + j * 120) * Math.PI / 180;
+        const depth = Math.cos(rad);            /* 1 front, -1 back */
+        const x = Math.sin(rad) * orbitX;
+        const t = (depth + 1) / 2;              /* 1 front, 0 back */
+        const scale = 0.7 + 0.3 * t;
+        const y = (1 - t) * 14;                 /* back cards sit slightly lower */
+        el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
+          y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
+        el.style.zIndex = String(10 + Math.round(depth * 10));
+        el.style.opacity = (0.55 + 0.45 * t).toFixed(3);
       });
       setActive(mod(Math.round(-display / 120), N));
       hero.dataset.angle = display.toFixed(3);
@@ -263,6 +270,7 @@
       autoResumeAt = performance.now() + 4500;
       kick();
     }, 400);
+    window.addEventListener("resize", render);
     window.__absloCarousel = { show,
       refresh() { scaleThumbs(hero); render(); },
       setAngle(deg) { clearTimeout(snapTimer); autoResumeAt = performance.now() + 60000; target = display = deg; render(); },

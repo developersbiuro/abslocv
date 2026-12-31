@@ -853,26 +853,21 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
 
 /* ---------- v2.6 International Career Studio: home ---------- */
 .eyebrow.teal{background:var(--soft-teal);color:var(--teal-text)}
-/* hero: TRUE 360-degree 3D ring. Three templates sit on a circle at
-   rotateY 0deg / 120deg / 240deg, pushed out by --ring-radius; JS rotates
-   the whole ring around Y (football-style spin). Each card is double-sided
-   (front + flipped back face) so rear templates read correctly, not
-   mirrored. */
+/* hero: 360-degree billboard orbit. Three templates travel round a circle
+   at 0deg / 120deg / 240deg (football-style spin) but each face always
+   points at the viewer — JS positions cards with sin/cos translate+scale
+   only, never rotateY, so text is always front and readable. */
 .hero-stage{min-height:520px}
 .hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y;
-  perspective:1250px;perspective-origin:50% 46%;
-  --card-w:280px;--card-h:408px;--ring-radius:232px}
+  --card-w:280px;--card-h:408px;--orbit-x:155px}
 .hero-carousel.dragging{cursor:grabbing}
-.hero-ring{position:absolute;left:50%;top:47%;width:0;height:0;
-  transform-style:preserve-3d;will-change:transform}
-.hero-carousel .hero-preview{position:absolute;left:calc(var(--card-w) / -2);
-  top:calc(var(--card-h) / -2);width:var(--card-w);height:var(--card-h);
-  transform-style:preserve-3d;-webkit-user-drag:none;user-select:none;
-  -webkit-user-select:none}
+.hero-ring{position:absolute;inset:0}
+.hero-carousel .hero-preview{position:absolute;left:50%;top:47%;
+  width:var(--card-w);height:var(--card-h);will-change:transform,opacity;
+  transition:none; /* JS rAF drives transform; CSS transition would fight it */
+  -webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .hero-carousel.dragging .hero-preview{pointer-events:none}
-.hero-face{position:absolute;inset:0;display:block;
-  backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.hero-face-back{transform:rotateY(180deg)}
+.hero-face{position:absolute;inset:0;display:block}
 .hero-face .thumb-wrap{display:block;height:100%;overflow:hidden;background:#fff;
   border:1px solid var(--border);border-radius:10px;
   box-shadow:0 24px 48px rgba(20,35,59,.22)}
@@ -889,9 +884,9 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
   transition:width .35s,background .35s}
 .carousel-dot.active span{width:22px;background:var(--primary)}
 @media(max-width:1020px){.hero-stage{min-height:470px}
-  .hero-carousel{--card-w:252px;--card-h:368px;--ring-radius:208px;perspective:1100px}}
+  .hero-carousel{--card-w:252px;--card-h:368px;--orbit-x:140px}}
 @media(max-width:520px){.hero-stage{min-height:430px}
-  .hero-carousel{--card-w:198px;--card-h:290px;--ring-radius:138px;perspective:850px}
+  .hero-carousel{--card-w:198px;--card-h:290px;--orbit-x:92px}
   .carousel-controls{bottom:-10px}}
 @media(prefers-reduced-motion:reduce){.carousel-dot span{transition:none}}
 /* gallery: 3-col desktop, 4 wide, white preview areas, filter scroll mobile */
