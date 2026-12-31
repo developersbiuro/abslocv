@@ -26,7 +26,7 @@
   function save() {
     const ok = C.saveStore(store);
     const el = $("saveState");
-    if (el) el.textContent = ok ? "Saved on this device" :
+    if (el) el.textContent = ok ? "\u2713 Saved" :
       "Could not auto-save (storage full — photo may be too large). Export a backup.";
     return ok;
   }
@@ -560,7 +560,12 @@
     }));
     wrap.querySelectorAll("[data-custom-itemdel]").forEach(b => b.addEventListener("click", () => {
       const [ci, ii] = b.dataset.customItemdel.split(":").map(Number);
-      s.custom[ci].items.splice(ii, 1); renderCustom(); update();
+      const removedItem = s.custom[ci].items.splice(ii, 1)[0];
+      renderCustom(); update();
+      if (window.absloToast) window.absloToast("Deleted.", "Undo", () => {
+        s.custom[ci].items.splice(Math.min(ii, s.custom[ci].items.length), 0, removedItem);
+        renderCustom(); update();
+      });
     }));
     wrap.querySelectorAll("[data-custom-add]").forEach(b => b.addEventListener("click", () => {
       s.custom[Number(b.dataset.customAdd)].items.push(
@@ -570,8 +575,14 @@
     wrap.querySelectorAll("[data-custom-del]").forEach(b => b.addEventListener("click", () => {
       const ci = Number(b.dataset.customDel);
       const removed = s.custom.splice(ci, 1)[0];
+      const orderBefore = s.sectionsOrder.slice();
       s.sectionsOrder = s.sectionsOrder.filter(id => id !== "custom:" + removed.id);
       renderCustom(); renderSectionRows(); update();
+      if (window.absloToast) window.absloToast("Section deleted.", "Undo", () => {
+        s.custom.splice(Math.min(ci, s.custom.length), 0, removed);
+        s.sectionsOrder = orderBefore;
+        renderCustom(); renderSectionRows(); update();
+      });
     }));
   }
 
@@ -1031,7 +1042,15 @@
     col.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
       const list = b.dataset.list, idx = Number(b.dataset.idx), act = b.dataset.act;
       const arr = s.lists[list];
-      if (act === "del") arr.splice(idx, 1);
+      if (act === "del") {
+        const removed = arr.splice(idx, 1)[0];
+        renderEditor(); renderPreview(); save();
+        if (window.absloToast) window.absloToast("Deleted.", "Undo", () => {
+          arr.splice(Math.min(idx, arr.length), 0, removed);
+          renderEditor(); renderPreview(); save();
+        });
+        return;
+      }
       else if (act === "dup") {
         const copy = JSON.parse(JSON.stringify(arr[idx])); copy.id = C.uid();
         arr.splice(idx + 1, 0, copy);
@@ -1110,11 +1129,15 @@
     });
     on("btnDeleteCv", "click", () => {
       if (store.cvs.length === 1) { toast("This is your only CV. Use Delete all my data to remove everything."); return; }
-      if (!confirm("Delete “" + s.label + "” permanently from this browser?")) return;
+      const removedCv = s, removedAt = store.cvs.indexOf(s);
       store.cvs = store.cvs.filter(c => c.id !== s.id);
       store.activeId = store.cvs[0].id; s = store.cvs[0];
       renderEditor(); renderPreview(); save();
-      toast("CV deleted.");
+      if (window.absloToast) window.absloToast("CV deleted.", "Undo", () => {
+        store.cvs.splice(Math.min(removedAt, store.cvs.length), 0, removedCv);
+        store.activeId = removedCv.id; s = removedCv;
+        renderEditor(); renderPreview(); save();
+      });
     });
     on("btnLoadSample", "click", () => {
       if (!confirm("Replace this CV with the fictional sample? Your current CV data in this slot will be lost.")) return;

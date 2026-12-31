@@ -24,5 +24,5 @@ window.ABSLOCV_CONFIG = {
   adsensePublisherId: "",
 
   storageKey: "abslocv-v2",
-  version: "2.1.0"
+  version: "2.2.0"
 };

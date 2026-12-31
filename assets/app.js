@@ -2,12 +2,7 @@
 (function () {
   "use strict";
   const root = document.documentElement;
-  try {
-    const saved = localStorage.getItem("abslocv-theme");
-    if (saved) root.dataset.theme = saved;
-    else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)
-      root.dataset.theme = "dark";
-  } catch (e) { /* private mode */ }
+  /* Theme is set pre-paint by /assets/theme-init.js (no flash). */
 
   document.addEventListener("DOMContentLoaded", () => {
     const themeBtn = document.getElementById("themeToggle");
@@ -40,17 +35,28 @@
   });
 
   let toastTimer;
-  window.absloToast = function (msg) {
+  window.absloToast = function (msg, actionLabel, actionFn) {
     let t = document.getElementById("toast");
     if (!t) {
       t = document.createElement("div");
       t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status");
       document.body.appendChild(t);
     }
-    t.textContent = msg;
+    t.textContent = "";
+    const span = document.createElement("span");
+    span.textContent = msg;
+    t.appendChild(span);
+    if (actionLabel && actionFn) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "toast-action"; b.textContent = actionLabel;
+      b.addEventListener("click", () => {
+        t.classList.remove("show"); clearTimeout(toastTimer); actionFn();
+      });
+      t.appendChild(b);
+    }
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 3600);
+    toastTimer = setTimeout(() => t.classList.remove("show"), actionFn ? 8000 : 3600);
   };
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
