@@ -1,6 +1,6 @@
-/* AbsloCV service worker — cache version 2.5.0.
+/* AbsloCV service worker — cache version 2.6.0.
    Bump VERSION in src/build.py on every deploy so visitors get fresh files. */
-const CACHE = "abslocv-v2.5.0";
+const CACHE = "abslocv-v2.6.0";
 const PRECACHE = ["/", "/templates/", "/builder/", "/cover-letter/", "/cv-checker/", "/assets/app.css", "/assets/config.js", "/assets/theme-init.js", "/assets/app.js", "/assets/education-data.js", "/assets/global.js", "/assets/cv-core.js", "/assets/ai.js", "/assets/builder.js", "/assets/cover.js", "/assets/pages.js", "/favicon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

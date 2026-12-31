@@ -41,16 +41,75 @@
     return (t.tags || []).includes(filter);
   }
 
-  /* ---- Home: 3 real previews + filterable strip ---- */
+  /* ---- Home: rotating 3-template carousel + filterable strip ---- */
   const hero = document.getElementById("heroPreviews");
+  let carouselTimer = null;
   if (hero) {
     const picks = ["modern", "classic", "fresh"].map(id => C.TEMPLATES.find(t => t.id === id));
-    hero.innerHTML = picks.map((t, i) =>
-      `<a class="hero-preview hp-${i}" href="/builder/?template=${t.id}"
-         aria-label="Use the ${esc(t.name)} template">
-         <span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>
-         <span class="hero-preview-name">${esc(t.name)}</span></a>`).join("");
+    hero.innerHTML = `<div class="hero-carousel" role="region" aria-roledescription="carousel"
+        aria-label="Featured CV templates">` +
+      picks.map((t, i) =>
+        `<a class="hero-preview pos-${i}" href="/builder/?template=${t.id}" data-slide="${i}"
+           aria-label="Use the ${esc(t.name)} template">
+           <span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>
+           <span class="hero-preview-name">${esc(t.name)}</span></a>`).join("") +
+      `<div class="carousel-controls">
+         <button type="button" class="carousel-btn" id="carouselPrev" aria-label="Previous template">&#8592;</button>
+         <div class="carousel-dots" role="tablist" aria-label="Choose template">` +
+      picks.map((t, i) =>
+        `<button type="button" class="carousel-dot${i === 0 ? " active" : ""}" data-dot="${i}"
+           aria-label="Show ${esc(t.name)} template" aria-current="${i === 0}"><span></span></button>`).join("") +
+      `</div>
+         <button type="button" class="carousel-btn" id="carouselNext" aria-label="Next template">&#8594;</button>
+       </div></div>`;
     scaleThumbs(hero);
+    const slides = [...hero.querySelectorAll(".hero-preview")];
+    const dots = [...hero.querySelectorAll(".carousel-dot")];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let active = 0, paused = false;
+    const show = i => {
+      active = (i + slides.length) % slides.length;
+      slides.forEach((el, j) => {
+        const pos = (j - active + slides.length) % slides.length;
+        el.className = "hero-preview pos-" + pos;
+        el.setAttribute("aria-hidden", pos !== 0 ? "true" : "false");
+        el.tabIndex = pos === 0 ? 0 : -1;
+      });
+      dots.forEach((d, j) => {
+        d.classList.toggle("active", j === active);
+        d.setAttribute("aria-current", j === active ? "true" : "false");
+      });
+      hero.dataset.activeSlide = active;
+    };
+    const stop = () => { if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; } };
+    const start = () => {
+      stop();
+      if (paused || reduced.matches || document.hidden) return;
+      carouselTimer = setInterval(() => show(active + 1), 4500);
+    };
+    const restart = () => start();
+    hero.querySelector("#carouselNext").addEventListener("click", () => { show(active + 1); restart(); });
+    hero.querySelector("#carouselPrev").addEventListener("click", () => { show(active - 1); restart(); });
+    dots.forEach(d => d.addEventListener("click", () => { show(+d.dataset.dot); restart(); }));
+    slides.forEach((el, j) => el.addEventListener("click", e => {
+      if (j !== active) { e.preventDefault(); show(j); restart(); }
+    }));
+    hero.addEventListener("mouseenter", () => { paused = true; stop(); });
+    hero.addEventListener("mouseleave", () => { paused = false; start(); });
+    hero.addEventListener("focusin", () => { paused = true; stop(); });
+    hero.addEventListener("focusout", () => { paused = false; start(); });
+    document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
+    let touchX = null;
+    hero.addEventListener("touchstart", e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+    hero.addEventListener("touchend", e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) { show(active + (dx < 0 ? 1 : -1)); restart(); }
+      touchX = null;
+    }, { passive: true });
+    window.__absloCarousel = { show, get active() { return active; },
+      get running() { return !!carouselTimer; } };
+    show(0); start();
   }
   const strip = document.getElementById("homeTplStrip");
   if (strip) {
