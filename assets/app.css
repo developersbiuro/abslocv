@@ -856,7 +856,10 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
 /* hero: pre-v2.6 layered composition, smooth circular rotation.
    All positions use left/top/width so previews glide between slots. */
 .hero-stage{min-height:520px}
-.hero-carousel{position:absolute;inset:0}
+.hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+.hero-carousel.dragging{cursor:grabbing}
+.hero-carousel .hero-preview{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.hero-carousel.dragging .hero-preview{pointer-events:none}
 .hero-preview{transition:left .9s cubic-bezier(.22,.61,.36,1),top .9s cubic-bezier(.22,.61,.36,1),
   width .9s cubic-bezier(.22,.61,.36,1),transform .9s cubic-bezier(.22,.61,.36,1),opacity .9s ease}
 .hero-preview .thumb-wrap{transition:height .9s cubic-bezier(.22,.61,.36,1)}

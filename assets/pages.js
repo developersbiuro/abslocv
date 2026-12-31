@@ -98,9 +98,64 @@
     hero.querySelector("#carouselNext").addEventListener("click", () => { show(active + 1); restart(); });
     hero.querySelector("#carouselPrev").addEventListener("click", () => { show(active - 1); restart(); });
     dots.forEach(d => d.addEventListener("click", () => { show(+d.dataset.dot); restart(); }));
+    let suppressClick = false;
     slides.forEach((el, j) => el.addEventListener("click", e => {
+      if (suppressClick) { e.preventDefault(); suppressClick = false; return; }
       if (j !== active) { e.preventDefault(); show(j); restart(); }
     }));
+    /* Mouse drag left/right on the preview stage cycles templates.
+       A plain click (no real drag) still opens the builder / selects. */
+    const stage = hero.querySelector(".hero-carousel");
+    let drag = null;
+    stage.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      if (e.target.closest(".carousel-controls")) return;
+      drag = { x: e.clientX, stepped: 0, moved: false };
+    });
+    window.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 8) {
+        drag.moved = true;
+        stage.classList.add("dragging");
+      }
+      /* one template step per 70px of drag, either direction */
+      const steps = Math.trunc(dx / 70);
+      if (steps !== drag.stepped) {
+        show(active - (steps - drag.stepped));
+        drag.stepped = steps;
+        restart();
+      }
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      if (drag.moved) suppressClick = true;
+      drag = null;
+      stage.classList.remove("dragging");
+    };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    stage.addEventListener("dragstart", e => e.preventDefault());
+    /* Horizontal wheel / trackpad swipe (or Shift+wheel) cycles templates,
+       one step per gesture. Normal vertical scrolling is left alone. */
+    let wheelAcc = 0, wheelCooldownUntil = 0, wheelReset = null;
+    stage.addEventListener("wheel", e => {
+      const horizontal = e.shiftKey ? e.deltaY : e.deltaX;
+      if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      if (!horizontal) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now < wheelCooldownUntil) return;
+      wheelAcc += horizontal;
+      clearTimeout(wheelReset);
+      wheelReset = setTimeout(() => { wheelAcc = 0; }, 200);
+      if (Math.abs(wheelAcc) >= 30) {
+        show(active + (wheelAcc > 0 ? 1 : -1));
+        restart();
+        wheelAcc = 0;
+        wheelCooldownUntil = now + 650;
+      }
+    }, { passive: false });
     hero.addEventListener("mouseenter", () => { paused = true; stop(); });
     hero.addEventListener("mouseleave", () => { paused = false; start(); });
     hero.addEventListener("focusin", () => { paused = true; stop(); });
