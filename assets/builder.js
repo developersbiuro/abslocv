@@ -7,12 +7,26 @@
   store.cvs = store.cvs.map(C.normalizeCV);
   let s = C.activeCV(store);
   const $ = id => document.getElementById(id);
+  const ICON = {
+    up: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    down: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>'
+  };
+  const STEPS = ["Personal", "Experience", "Education", "Skills", "More", "Design", "Download"];
+  let step = 0;
+  let startDismissed = false;
+  function isBlankCv() {
+    return !s.personal.name.trim() && !s.summary.trim() &&
+      !s.lists.experience.some(x => x.title || x.company) &&
+      !s.lists.education.some(x => x.degree || x.institute) &&
+      !s.lists.skills.some(x => x.name);
+  }
   const toast = m => window.absloToast && window.absloToast(m);
 
   function save() {
     const ok = C.saveStore(store);
     const el = $("saveState");
-    if (el) el.textContent = ok ? "Saved on this device ✓" :
+    if (el) el.textContent = ok ? "Saved on this device" :
       "Could not auto-save (storage full — photo may be too large). Export a backup.";
     return ok;
   }
@@ -28,7 +42,7 @@
     fitPreview();
     const info = pageInfo();
     $("pageNote").textContent = info.pages === 1
-      ? s.pageSize + " · fits on 1 page ✓ · updates as you type"
+      ? s.pageSize + " · fits on 1 page · updates as you type"
       : s.pageSize + " · currently " + info.pages + " pages — 1–2 pages is ideal";
   }
   function fitPreview() {
@@ -50,7 +64,8 @@
     opts = opts || {};
     const id = "f-" + bind.replace(/[^a-z0-9]/gi, "-");
     if (opts.area)
-      return `<div class="field"><label for="${id}">${esc(label)}</label>
+      return `<div class="field"><div class="label-row"><label for="${id}">${esc(label)}</label>
+        <button type="button" class="improve-btn" data-improve="${esc(bind)}">${ICON.spark} Improve</button></div>
         <textarea id="${id}" data-bind="${esc(bind)}" placeholder="${esc(opts.ph || "")}">${esc(value)}</textarea></div>`;
     if (opts.select)
       return `<div class="field"><label for="${id}">${esc(label)}</label>
@@ -106,65 +121,238 @@
     return `<div class="item-card" draggable="true" data-item="${list}:${idx}">
       <div class="item-head"><b>${esc(title)}</b>
         <div class="item-tools">
-          <button type="button" class="mini-btn" data-act="up" data-list="${list}" data-idx="${idx}" aria-label="Move up">↑</button>
-          <button type="button" class="mini-btn" data-act="down" data-list="${list}" data-idx="${idx}" aria-label="Move down">↓</button>
+          <button type="button" class="mini-btn" data-act="up" data-list="${list}" data-idx="${idx}" aria-label="Move up">${ICON.up}</button>
+          <button type="button" class="mini-btn" data-act="down" data-list="${list}" data-idx="${idx}" aria-label="Move down">${ICON.down}</button>
           <button type="button" class="mini-btn" data-act="dup" data-list="${list}" data-idx="${idx}">Duplicate</button>
           <button type="button" class="mini-btn danger" data-act="del" data-list="${list}" data-idx="${idx}">Delete</button>
         </div></div>${fields}</div>`;
   }
-  function listPanel(list, open) {
+  function listPanel(list) {
     const items = s.lists[list];
-    return `<details class="panel" id="panel-${list}" ${open ? "open" : ""}>
-      <summary>${esc(LIST_TITLES[list])}${items.length ? ` (${items.length})` : ""}</summary>
-      <div class="body">
-        <div data-listwrap="${list}">${items.map((it, i) => itemHtml(list, it, i)).join("") ||
-          `<p class="hint">Nothing added yet — this section stays hidden on the CV until you add something.</p>`}</div>
-        <button type="button" class="add-btn" data-add="${list}">+ Add ${esc(LIST_TITLES[list].replace(/s$/, "").toLowerCase())}</button>
-      </div></details>`;
+    return `<section class="panel" id="panel-${list}">
+      <h2>${esc(LIST_TITLES[list])}${items.length ? ` (${items.length})` : ""}</h2>
+      <div data-listwrap="${list}">${items.map((it, i) => itemHtml(list, it, i)).join("") ||
+        `<p class="hint">Nothing added yet — this section stays hidden on the CV until you add something.</p>`}</div>
+      <button type="button" class="add-btn" data-add="${list}">+ Add ${esc(LIST_TITLES[list].replace(/s$/, "").toLowerCase())}</button>
+    </section>`;
+  }
+  const OPTIONAL_SECTIONS = ["internships", "projects", "certifications", "courses",
+    "training", "languages", "volunteer", "awards", "publications", "research",
+    "memberships", "conferences", "hobbies", "references"];
+  function sectionVisible(list) {
+    return s.lists[list].length > 0 || (s.addedSections || []).includes(list);
   }
 
-  function renderEditor() {
+  function myCvsMenu() {
+    return `<div class="builder-toolbar">
+      <details class="menu" id="myCvsMenu">
+        <summary class="btn small">My CVs</summary>
+        <div class="menu-panel">
+          <label for="cvSelect">Current CV</label>
+          <select id="cvSelect" aria-label="Choose CV">${store.cvs.map(c =>
+            `<option value="${esc(c.id)}" ${c.id === s.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>
+          <button type="button" class="menu-item" id="btnNewCv">New CV</button>
+          <button type="button" class="menu-item" id="btnDupCv">Duplicate</button>
+          <button type="button" class="menu-item" id="btnRenameCv">Rename</button>
+          <button type="button" class="menu-item" id="btnImportFile">Import old CV (PDF/DOCX)</button>
+          <button type="button" class="menu-item" id="btnImportText">Paste CV text</button>
+          <button type="button" class="menu-item" id="btnLoadSample">Load fictional sample</button>
+          <button type="button" class="menu-item danger" id="btnDeleteCv">Delete this CV</button>
+          <input type="file" id="importFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+          <p class="hint">Import reads the file in your browser. Always check and correct the result.</p>
+        </div>
+      </details>
+      <span class="save-state" id="saveState" role="status"></span>
+    </div>`;
+  }
+  function progressHtml() {
+    return `<nav class="step-nav" aria-label="CV builder steps">
+      <ol class="step-pills">${STEPS.map((name, i) =>
+        `<li><button type="button" class="step-pill ${i === step ? "active" : ""} ${i < step ? "done" : ""}"
+          data-gostep="${i}" ${i === step ? 'aria-current="step"' : ""}>
+          <span class="step-num">${i + 1}</span> ${name}</button></li>`).join("")}</ol>
+      <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS.length}"
+        aria-valuenow="${step + 1}" aria-label="Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}">
+        <span style="width:${Math.round(((step + 1) / STEPS.length) * 100)}%"></span></div>
+    </nav>`;
+  }
+  function stepNavBar() {
+    return `<div class="step-bar">
+      <button type="button" class="btn" id="btnBack" ${step === 0 ? "disabled" : ""}>Back</button>
+      <button type="button" class="btn preview-toggle" id="btnPreviewToggle">Preview</button>
+      ${step < STEPS.length - 1
+        ? `<button type="button" class="btn primary" id="btnNext">Next: ${STEPS[step + 1]}</button>`
+        : `<button type="button" class="btn primary" id="btnNextDownload">Download PDF</button>`}
+    </div>`;
+  }
+  function personalStep() {
     const p = s.personal, e = s.extra;
-    const tpl = C.TEMPLATES.find(t => t.id === s.template) || C.TEMPLATES[2];
-    $("editorCol").innerHTML = `
-    <div class="tabs">
-      <button type="button" id="tabEdit" class="active">Edit details</button>
-      <button type="button" id="tabPreview">Preview</button>
-    </div>
-    <div class="stepbar" aria-label="Steps">
-      <span><b>1</b> Template</span><span><b>2</b> Fill form</span>
-      <span><b>3</b> AI improve (optional)</span><span><b>4</b> Check</span><span><b>5</b> Download</span>
-    </div>
-
-    <section class="panel">
-      <h2>Your CVs</h2>
-      <p class="hint">Make a different CV for each job. Everything auto-saves in this browser only.
-      <span id="saveState"></span></p>
-      <div class="cv-switcher">
-        <select id="cvSelect" aria-label="Choose CV">${store.cvs.map(c =>
-          `<option value="${esc(c.id)}" ${c.id === s.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>
-        <button type="button" class="btn small soft" id="btnNewCv">New</button>
-        <button type="button" class="btn small soft" id="btnDupCv">Duplicate</button>
-        <button type="button" class="btn small soft" id="btnRenameCv">Rename</button>
-        <button type="button" class="btn small danger-soft" id="btnDeleteCv">Delete</button>
+    const start = isBlankCv() && !startDismissed ? `
+    <section class="panel start-panel">
+      <h2>How do you want to start?</h2>
+      <div class="start-choices">
+        <button type="button" class="btn primary" id="btnStartNew">Start new</button>
+        <button type="button" class="btn" id="btnStartUpload">Upload old CV</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button type="button" class="btn small" id="btnLoadSample">Load sample</button>
-        <button type="button" class="btn small" id="btnImportFile">Import old CV (PDF/DOCX)</button>
-        <button type="button" class="btn small" id="btnImportText">Paste CV text</button>
-        <input type="file" id="importFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <p class="hint">Or <button type="button" class="link-btn" id="btnStartSample">load the fictional sample</button>
+      to see how a finished CV looks. Nothing is uploaded — files are read in your browser.</p>
+    </section>` : "";
+    return `${start}
+    <section class="panel" id="panel-personal">
+      <h2>Personal details</h2>
+      <p class="hint">Only your name and one contact method are essential. Everything else is optional.</p>
+      <div class="row2">
+        ${field("Full name *", "personal.name", p.name, { ph: "e.g. Ali Raza" })}
+        ${field("Professional title", "personal.title", p.title, { ph: "e.g. Sales Executive" })}
       </div>
-      <p class="hint" style="margin-top:10px">Import reads the file in your browser and fills what it can find.
-      Always check and correct the result — no importer is perfect.</p>
+      <div class="row2">
+        ${field("Email", "personal.email", p.email, { type: "email", ph: "you@example.com" })}
+        ${field("Phone", "personal.phone", p.phone, { ph: "+92 300 1234567" })}
+      </div>
+      <div class="row2">
+        ${field("WhatsApp (if different)", "personal.whatsapp", p.whatsapp)}
+        ${field("City", "personal.city", p.city)}
+      </div>
+      <details class="sub-details">
+        <summary>More contact details (optional)</summary>
+        <div class="row2">
+          ${field("Country", "personal.country", p.country)}
+          ${field("Full address (optional)", "personal.address", p.address)}
+        </div>
+        <div class="row2">
+          ${field("LinkedIn", "personal.linkedin", p.linkedin, { ph: "linkedin.com/in/yourname" })}
+          ${field("GitHub", "personal.github", p.github, { ph: "github.com/yourname" })}
+        </div>
+        <div class="row2">
+          ${field("Portfolio / website", "personal.portfolio", p.portfolio)}
+          ${field("Other links (one per line)", "personal.otherLinks", p.otherLinks, { area: true })}
+        </div>
+      </details>
+      <div class="photo-row field">
+        <div class="photo-preview" id="photoPreview">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc((p.name || "?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase() || "?")}</div>
+        <div style="flex:1;min-width:220px">
+          <label for="photoInput">Photo (optional — stays on your device)</label>
+          <input type="file" id="photoInput" accept="image/*">
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn small soft" id="btnCropPhoto" ${p.photo ? "" : "hidden"}>Crop / resize</button>
+            <button type="button" class="btn small danger-soft" id="btnRemovePhoto" ${p.photo ? "" : "hidden"}>Remove photo</button>
+          </div>
+          <div class="crop-box" id="cropBox" hidden>
+            <canvas id="cropCanvas" width="480" height="480"></canvas>
+            <label for="cropZoom">Zoom</label>
+            <input type="range" id="cropZoom" min="1" max="3" step="0.05" value="1">
+            <p class="hint">Drag the photo to position it, then apply.</p>
+            <button type="button" class="btn small primary" id="btnApplyCrop">Apply crop</button>
+            <button type="button" class="btn small" id="btnCancelCrop">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="showExtra" ${s.showExtra ? "checked" : ""}>
+        Show extra personal details (father's name, CNIC, date of birth… — only where asked, e.g. Pakistani bio-data or Gulf applications)</label>
+      <div id="extraFields" ${s.showExtra ? "" : "hidden"} style="margin-top:14px">
+        <div class="row2">
+          ${field("Father's name", "extra.fatherName", e.fatherName)}
+          ${field("CNIC", "extra.cnic", e.cnic, { ph: "00000-0000000-0" })}
+        </div>
+        <div class="row2">
+          ${field("Date of birth", "extra.dob", e.dob, { ph: "e.g. 12 March 1998" })}
+          ${field("Gender", "extra.gender", e.gender)}
+        </div>
+        <div class="row2">
+          ${field("Marital status", "extra.marital", e.marital)}
+          ${field("Nationality", "extra.nationality", e.nationality)}
+        </div>
+        <div class="row2">
+          ${field("Religion", "extra.religion", e.religion)}
+          ${field("Passport no.", "extra.passport", e.passport)}
+        </div>
+        <div class="row2">
+          ${field("Driving licence", "extra.licence", e.licence)}
+          ${field("Visa status", "extra.visa", e.visa)}
+        </div>
+        <p class="hint">These details are only printed on your CV. They are removed from any text before AI help is used.</p>
+      </div>
     </section>
-
-    <section class="panel" id="panel-design">
-      <h2>Step 1 — Template &amp; design</h2>
+    <section class="panel" id="panel-summary">
+      <h2>Professional summary</h2>
+      <p class="hint">Two to four lines: your experience, strongest skills and one real result.</p>
+      ${field("Professional summary", "summary", s.summary, { area: true,
+        ph: "Your experience, strongest skills and one real result." })}
+      ${field("Career objective (optional, fresh graduates)", "objective", s.objective, { area: true })}
+    </section>`;
+  }
+  function skillsStep() {
+    return `${listPanel("skills")}
+    <section class="panel" id="panel-ai-skills">
+      <h2>AI help (optional)</h2>
+      <p class="hint">AI only improves wording and suggests skills for you to tick.
+      Personal details are removed before anything is sent.
+      Limit: ${CFG.aiDailyPerVisitor || 8} AI requests per visitor per day.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <button type="button" class="btn small soft" data-ai="skills">Suggest skills for my title</button>
+      </div>
+      <div class="field"><label for="aiJd">Tailor to a job description (paste it here)</label>
+        <textarea id="aiJd" placeholder="Paste the job ad. We compare keywords — nothing is added to your CV unless you tick it."></textarea></div>
+      <button type="button" class="btn small soft" data-ai="tailor">Compare with job description</button>
+    </section>`;
+  }
+  function moreStep() {
+    const available = OPTIONAL_SECTIONS.filter(id => !sectionVisible(id));
+    const panels = OPTIONAL_SECTIONS.filter(sectionVisible).map(id =>
+      id === "references" ? referencesPanel() : listPanel(id)).join("");
+    return `<section class="panel">
+      <h2>More sections</h2>
+      <p class="hint">Add only what helps your application. Empty sections never appear on the CV.</p>
+      <details class="menu" id="addSectionMenu">
+        <summary class="btn primary">Add section</summary>
+        <div class="menu-panel">
+          ${available.length ? available.map(id =>
+            `<button type="button" class="menu-item" data-addsection="${id}">${esc(LIST_TITLES[id])}</button>`).join("")
+            : `<p class="hint">All optional sections are already added.</p>`}
+          <button type="button" class="menu-item" id="btnAddCustom">Custom section</button>
+        </div>
+      </details>
+      <div id="customWrap" style="margin-top:14px"></div>
+    </section>
+    ${panels}
+    <details class="panel arrange-panel" id="panel-sections">
+      <summary>Arrange sections</summary>
+      <div class="body">
+        <p class="hint">Move sections up or down, rename them, or hide them without deleting data.</p>
+        <div id="sectionRows"></div>
+      </div>
+    </details>`;
+  }
+  function referencesPanel() {
+    return `<section class="panel" id="panel-references">
+      <h2>References, declaration &amp; signature</h2>
+      <div data-listwrap="references">${s.lists.references.map((it, i) => itemHtml("references", it, i)).join("")}</div>
+      <button type="button" class="add-btn" data-add="references">+ Add reference</button>
+      <div style="margin-top:14px">
+        <label class="check"><input type="checkbox" id="refsOnRequest" ${s.referencesOnRequest ? "checked" : ""}>
+          Or show “References available on request”</label>
+      </div>
+      <div style="margin-top:14px">
+        ${field("Declaration (optional)", "declaration", s.declaration, { area: true,
+          ph: "I hereby declare that the above information is true to the best of my knowledge." })}
+      </div>
+      <div class="field">
+        <label for="sigInput">Signature image (optional)</label>
+        <input type="file" id="sigInput" accept="image/*">
+        ${s.signature ? `<div style="margin-top:8px"><img src="${esc(s.signature)}" alt="Signature" style="max-height:56px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">
+          <button type="button" class="btn small danger-soft" id="btnRemoveSig">Remove signature</button></div>` : ""}
+      </div>
+    </section>`;
+  }
+  function designStep() {
+    const tpl = C.TEMPLATES.find(t => t.id === s.template) || C.TEMPLATES[2];
+    return `<section class="panel" id="panel-design">
+      <h2>Template &amp; design</h2>
       <p class="hint">Change template any time — your data stays. <a href="/templates/">See full-size previews</a>.
       Applying on job portals? Pick an ATS template.</p>
       <div class="tpl-mini-grid">${C.TEMPLATES.map(t =>
         `<button type="button" class="tpl-mini ${t.id === s.template ? "active" : ""}" data-tpl="${t.id}"
-          title="${esc(t.desc)}">${esc(t.name)}${t.ats ? " ✓ATS" : ""}</button>`).join("")}</div>
+          title="${esc(t.desc)}">${esc(t.name)}${t.ats ? " · ATS" : ""}</button>`).join("")}</div>
       <p class="hint" id="tplDesc" style="margin-top:10px">${esc(tpl.desc)}</p>
       <div class="field"><label>Accent colour</label>
         <div class="swatches" id="swatches"></div></div>
@@ -188,172 +376,33 @@
       </div>
       <label class="check"><input type="checkbox" id="showPhoto" ${s.showPhoto ? "checked" : ""}>
         Show photo (ATS and Minimal templates hide it automatically)</label>
-    </section>
-
-    <details class="panel" id="panel-personal" open>
-      <summary>Step 2 — Personal details</summary>
-      <div class="body">
-        <div class="photo-row field">
-          <div class="photo-preview" id="photoPreview">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(C.renderCV ? (p.name || "?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase() || "?" : "?")}</div>
-          <div style="flex:1;min-width:220px">
-            <label for="photoInput">Photo (optional — stays on your device)</label>
-            <input type="file" id="photoInput" accept="image/*">
-            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-              <button type="button" class="btn small soft" id="btnCropPhoto" ${p.photo ? "" : "hidden"}>Crop / resize</button>
-              <button type="button" class="btn small danger-soft" id="btnRemovePhoto" ${p.photo ? "" : "hidden"}>Remove photo</button>
-            </div>
-            <div class="crop-box" id="cropBox" hidden>
-              <canvas id="cropCanvas" width="480" height="480"></canvas>
-              <label for="cropZoom">Zoom</label>
-              <input type="range" id="cropZoom" min="1" max="3" step="0.05" value="1">
-              <p class="hint">Drag the photo to position it, then apply.</p>
-              <button type="button" class="btn small primary" id="btnApplyCrop">Apply crop</button>
-              <button type="button" class="btn small" id="btnCancelCrop">Cancel</button>
-            </div>
-          </div>
-        </div>
-        <div class="row2">
-          ${field("Full name *", "personal.name", p.name, { ph: "e.g. Ali Raza" })}
-          ${field("Professional title", "personal.title", p.title, { ph: "e.g. Sales Executive" })}
-        </div>
-        <div class="row2">
-          ${field("Email", "personal.email", p.email, { type: "email", ph: "you@example.com" })}
-          ${field("Phone", "personal.phone", p.phone, { ph: "+92 300 1234567" })}
-        </div>
-        <div class="row2">
-          ${field("WhatsApp (if different)", "personal.whatsapp", p.whatsapp)}
-          ${field("City", "personal.city", p.city)}
-        </div>
-        <div class="row2">
-          ${field("Country", "personal.country", p.country)}
-          ${field("Full address (optional)", "personal.address", p.address)}
-        </div>
-        <div class="row2">
-          ${field("LinkedIn", "personal.linkedin", p.linkedin, { ph: "linkedin.com/in/yourname" })}
-          ${field("GitHub", "personal.github", p.github, { ph: "github.com/yourname" })}
-        </div>
-        <div class="row2">
-          ${field("Portfolio / website", "personal.portfolio", p.portfolio)}
-          ${field("Other links (one per line)", "personal.otherLinks", p.otherLinks, { area: true })}
-        </div>
-        <label class="check"><input type="checkbox" id="showExtra" ${s.showExtra ? "checked" : ""}>
-          Show extra personal details (father's name, CNIC, date of birth… — only where asked, e.g. Pakistani bio-data or Gulf applications)</label>
-        <div id="extraFields" ${s.showExtra ? "" : "hidden"} style="margin-top:14px">
-          <div class="row2">
-            ${field("Father's name", "extra.fatherName", e.fatherName)}
-            ${field("CNIC", "extra.cnic", e.cnic, { ph: "00000-0000000-0" })}
-          </div>
-          <div class="row2">
-            ${field("Date of birth", "extra.dob", e.dob, { ph: "e.g. 12 March 1998" })}
-            ${field("Gender", "extra.gender", e.gender)}
-          </div>
-          <div class="row2">
-            ${field("Marital status", "extra.marital", e.marital)}
-            ${field("Nationality", "extra.nationality", e.nationality)}
-          </div>
-          <div class="row2">
-            ${field("Religion", "extra.religion", e.religion)}
-            ${field("Passport no.", "extra.passport", e.passport)}
-          </div>
-          <div class="row2">
-            ${field("Driving licence", "extra.licence", e.licence)}
-            ${field("Visa status", "extra.visa", e.visa)}
-          </div>
-          <p class="hint">These details are only printed on your CV. They are never sent to the AI.</p>
-        </div>
-      </div>
-    </details>
-
-    <details class="panel" id="panel-summary" open>
-      <summary>Professional summary / objective</summary>
-      <div class="body">
-        ${field("Professional summary (2–4 lines)", "summary", s.summary, { area: true,
-          ph: "Your experience, strongest skills and one real result." })}
-        ${field("Career objective (optional, fresh graduates)", "objective", s.objective, { area: true })}
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn small soft" data-ai="summary">AI: write from my details</button>
-          <button type="button" class="btn small soft" data-ai="grammar-summary">AI: fix grammar</button>
-          <button type="button" class="btn small soft" data-ai="shorter-summary">AI: make shorter</button>
-          <button type="button" class="btn small soft" data-ai="formal-summary">AI: more formal</button>
-        </div>
-      </div>
-    </details>
-
-    ${listPanel("experience", true)}
-    ${listPanel("education", false)}
-    ${listPanel("skills", false)}
-    ${listPanel("internships", false)}
-    ${listPanel("projects", false)}
-    ${listPanel("certifications", false)}
-    ${listPanel("courses", false)}
-    ${listPanel("training", false)}
-    ${listPanel("languages", false)}
-    ${listPanel("volunteer", false)}
-    ${listPanel("awards", false)}
-    ${listPanel("publications", false)}
-    ${listPanel("research", false)}
-    ${listPanel("memberships", false)}
-    ${listPanel("conferences", false)}
-    ${listPanel("hobbies", false)}
-
-    <details class="panel" id="panel-references">
-      <summary>References, declaration &amp; signature</summary>
-      <div class="body">
-        <div data-listwrap="references">${s.lists.references.map((it, i) => itemHtml("references", it, i)).join("")}</div>
-        <button type="button" class="add-btn" data-add="references">+ Add reference</button>
-        <div style="margin-top:14px">
-          <label class="check"><input type="checkbox" id="refsOnRequest" ${s.referencesOnRequest ? "checked" : ""}>
-            Or show “References available on request”</label>
-        </div>
-        <div style="margin-top:14px">
-          ${field("Declaration (optional)", "declaration", s.declaration, { area: true,
-            ph: "I hereby declare that the above information is true to the best of my knowledge." })}
-        </div>
-        <div class="field">
-          <label for="sigInput">Signature image (optional)</label>
-          <input type="file" id="sigInput" accept="image/*">
-          ${s.signature ? `<div style="margin-top:8px"><img src="${esc(s.signature)}" alt="Signature" style="max-height:56px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px">
-            <button type="button" class="btn small danger-soft" id="btnRemoveSig">Remove signature</button></div>` : ""}
-        </div>
-      </div>
-    </details>
-
-    <section class="panel" id="panel-sections">
-      <h2>Sections — order, rename, hide</h2>
-      <p class="hint">Move sections up or down, rename them, or hide them without deleting data.
-      Empty sections never appear on the CV.</p>
-      <div id="sectionRows"></div>
-      <button type="button" class="add-btn" id="btnAddCustom">+ Add custom section</button>
-      <div id="customWrap" style="margin-top:14px"></div>
-    </section>
-
-    <section class="panel" id="panel-ai">
-      <h2>Step 3 — AI help (optional)</h2>
-      <div id="aiArea"></div>
-    </section>
-
-    <section class="panel" id="panel-checker">
-      <h2>Step 4 — Check your CV</h2>
+    </section>`;
+  }
+  function downloadStep() {
+    return `<section class="panel" id="panel-checker">
+      <h2>Check your CV</h2>
       <p class="hint">Honest checklist, no fake score. Works without AI.</p>
-      <button type="button" class="btn primary" id="btnRunCheck">Check my CV</button>
+      <button type="button" class="btn" id="btnRunCheck">Check my CV</button>
       <div id="checkResults" style="margin-top:14px"></div>
     </section>
-
     <section class="panel" id="panel-download">
-      <h2>Step 5 — Download</h2>
+      <h2>Download</h2>
       <p class="hint">Free, no watermark. PDF text stays selectable (not a screenshot).</p>
-      <div class="dl-grid">
-        <button type="button" class="btn primary" id="btnPdf">Download PDF</button>
-        <button type="button" class="btn navy" id="btnDocx">Download DOCX (editable)</button>
-        <button type="button" class="btn" id="btnTxt">Download TXT</button>
-        <button type="button" class="btn" id="btnPrint">Print</button>
-      </div>
+      <details class="menu download-menu" id="downloadMenu">
+        <summary class="btn primary">Download</summary>
+        <div class="menu-panel">
+          <button type="button" class="menu-item" id="btnPdf">PDF</button>
+          <button type="button" class="menu-item" id="btnDocx">DOCX (editable)</button>
+          <button type="button" class="menu-item" id="btnTxt">TXT (plain text)</button>
+          <button type="button" class="menu-item" id="btnPrint">Print</button>
+        </div>
+      </details>
       <p class="hint" style="margin-top:12px">PDF: in the print window choose <strong>Save as PDF</strong>,
-      paper <strong id="pdfPaper">${esc(s.pageSize)}</strong>, margins <strong>None</strong>, and turn
-      <strong>Background graphics ON</strong> so colours print correctly.</p>
-      <p class="hint"><a href="/cover-letter/">Write a matching cover letter →</a></p>
+      paper <strong id="pdfPaper">${esc(s.pageSize)}</strong>, and turn
+      <strong>Background graphics ON</strong> so colours print correctly. Page margins are
+      built into the CV, so every page gets equal margins.</p>
+      <p class="hint"><a href="/cover-letter/">Write a matching cover letter</a></p>
     </section>
-
     <section class="panel">
       <h2>Backup &amp; privacy</h2>
       <p class="hint">Your CVs live only in this browser. Export a backup to move devices.
@@ -365,13 +414,42 @@
         <button type="button" class="btn danger-soft" id="btnDeleteAll">Delete all my data</button>
       </div>
     </section>`;
+  }
+  function renderEditor() {
+    const stepHtml = [
+      personalStep,
+      () => listPanel("experience"),
+      () => listPanel("education"),
+      skillsStep,
+      moreStep,
+      designStep,
+      downloadStep
+    ][step]();
+    $("editorCol").innerHTML = `
+    ${myCvsMenu()}
+    ${progressHtml()}
+    <div class="step-body">${stepHtml}</div>
+    ${stepNavBar()}`;
     renderSwatches();
     renderSectionRows();
     renderCustom();
-    renderAiArea();
     bindEditor();
     save();
   }
+  function goStep(n, focusFirst) {
+    step = Math.max(0, Math.min(STEPS.length - 1, n));
+    const layout = $("builderLayout");
+    if (layout) layout.dataset.view = "edit";
+    renderEditor();
+    renderPreview();
+    const col = $("editorCol");
+    if (col) col.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (focusFirst) {
+      const first = document.querySelector(".step-body input, .step-body textarea, .step-body select");
+      if (first) setTimeout(() => first.focus(), 350);
+    }
+  }
+
 
   const SWATCHES = ["#0e7c7b", "#123a63", "#0b2a4a", "#c2610e", "#8a6d1f",
     "#5a4a7a", "#7a2434", "#1e6b3a", "#111111"];
@@ -398,8 +476,8 @@
           aria-label="Section name">
         <label class="check" style="font-size:.85rem"><input type="checkbox" data-sechide="${esc(id)}"
           ${s.hiddenSections.includes(id) ? "" : "checked"}> Show</label>
-        <button type="button" class="mini-btn" data-secmove="up" data-idx="${i}" aria-label="Move section up">↑</button>
-        <button type="button" class="mini-btn" data-secmove="down" data-idx="${i}" aria-label="Move section down">↓</button>
+        <button type="button" class="mini-btn" data-secmove="up" data-idx="${i}" aria-label="Move section up">${ICON.up}</button>
+        <button type="button" class="mini-btn" data-secmove="down" data-idx="${i}" aria-label="Move section down">${ICON.down}</button>
       </div>`).join("");
     wrap.querySelectorAll("[data-secrename]").forEach(inp =>
       inp.addEventListener("input", () => {
@@ -435,8 +513,8 @@
           <div class="item-card">
             <div class="item-head"><b>Item ${ii + 1}</b>
               <div class="item-tools">
-                <button type="button" class="mini-btn" data-custom-up="${ci}:${ii}">↑</button>
-                <button type="button" class="mini-btn" data-custom-down="${ci}:${ii}">↓</button>
+                <button type="button" class="mini-btn" data-custom-up="${ci}:${ii}" aria-label="Move item up">${ICON.up}</button>
+                <button type="button" class="mini-btn" data-custom-down="${ci}:${ii}" aria-label="Move item down">${ICON.down}</button>
                 <button type="button" class="mini-btn" data-custom-dup="${ci}:${ii}">Duplicate</button>
                 <button type="button" class="mini-btn danger" data-custom-itemdel="${ci}:${ii}">Delete</button>
               </div></div>
@@ -497,42 +575,123 @@
     }));
   }
 
-  /* ---------- AI panel ---------- */
+  /* ---------- AI: one Improve button per text box ---------- */
   let aiUndo = null;
-  function renderAiArea() {
-    const el = $("aiArea");
-    if (!el) return;
+  let aiDialog = null;
+  function ensureAiDialog() {
+    if (aiDialog) return aiDialog;
+    aiDialog = document.createElement("dialog");
+    aiDialog.className = "modal ai-dialog";
+    aiDialog.innerHTML = `<div class="modal-body">
+      <h2 id="aiDialogTitle">Improve with AI</h2>
+      <p class="hint">AI only improves wording of what you wrote — it never invents
+      jobs, dates, skills or numbers. Your name, address, date of birth and other
+      personal details are removed from the text before sending.</p>
+      <div id="aiMenu" class="ai-menu"></div>
+      <div id="turnstileBox" style="margin:12px 0"></div>
+      <div id="aiResult"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="aiDialogClose">Close</button>
+      </div></div>`;
+    document.body.appendChild(aiDialog);
+    aiDialog.querySelector("#aiDialogClose").addEventListener("click", () => aiDialog.close());
+    return aiDialog;
+  }
+  function openAiDialog(title, menuItems) {
+    const dlg = ensureAiDialog();
+    dlg.querySelector("#aiDialogTitle").textContent = title;
+    const menu = dlg.querySelector("#aiMenu");
+    menu.innerHTML = "";
+    (menuItems || []).forEach(([label, fn]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn small soft"; b.textContent = label;
+      b.addEventListener("click", fn);
+      menu.appendChild(b);
+    });
+    aiShowResult("");
     if (!window.AbsloAI || !window.AbsloAI.configured()) {
-      el.innerHTML = `<div class="ai-off"><strong>AI help is not switched on yet.</strong>
-        <p>Everything else on AbsloCV works fully without AI — templates, checker,
-        PDF and DOCX download are all free right now. When AI is switched on, it will
-        only improve your wording and will never invent jobs, dates, skills or numbers.</p></div>`;
+      aiShowResult(`<div class="ai-off"><strong>AI help is not switched on yet.</strong>
+        <p>Everything else on AbsloCV works fully without AI.</p></div>`);
+    } else {
+      window.AbsloAI.loadTurnstile(dlg.querySelector("#turnstileBox"));
+    }
+    if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+    else dlg.setAttribute("open", "");
+  }
+  function getByBind(bind) {
+    const parts = bind.split(".");
+    if (parts[0] === "lists") {
+      const item = s.lists[parts[1]][Number(parts[2])];
+      return item ? item[parts[3]] : "";
+    }
+    let cur = s;
+    for (const p of parts) cur = cur ? cur[p] : "";
+    return cur || "";
+  }
+  function setByBind(bind, value) {
+    const parts = bind.split(".");
+    if (parts[0] === "lists") {
+      const item = s.lists[parts[1]][Number(parts[2])];
+      if (item) item[parts[3]] = value;
+    } else setByPath(s, bind, value);
+  }
+  function openImprove(bind) {
+    const isSummary = bind === "summary";
+    const isDuties = /\.duties$|\.achievements$/.test(bind);
+    const items = [];
+    if (isSummary) items.push(["Write from my details", () => runAi("summary")]);
+    if (isDuties) items.push(["Stronger bullets", () => runAiField(bind, "bullets")]);
+    items.push(["Fix grammar", () => isSummary ? runAi("grammar-summary") : runAiField(bind, "grammar")]);
+    items.push(["Make shorter", () => isSummary ? runAi("shorter-summary") : runAiField(bind, "shorter")]);
+    items.push(["More formal", () => isSummary ? runAi("formal-summary") : runAiField(bind, "formal")]);
+    items.push(["Roman Urdu to English", () => runAiField(bind, "romanUrdu")]);
+    openAiDialog("Improve this text", items);
+  }
+  async function runAiField(bind, task) {
+    const before = String(getByBind(bind) || "");
+    if (before.trim().length < 10) {
+      aiError(new Error("Write a line or two first — the AI improves your wording, it does not invent content."));
       return;
     }
-    const expOptions = s.lists.experience.map((x, i) =>
-      `<option value="${i}">${esc(x.title || x.company || ("Job " + (i + 1)))}</option>`).join("");
-    el.innerHTML = `
-      <p class="hint">AI only improves wording of what you wrote. Personal details are
-      stripped out before anything is sent. Limit: ${CFG.aiDailyPerVisitor || 8} AI requests
-      per visitor per day. Each request needs a fresh security check.</p>
-      <div id="turnstileBox" style="margin:10px 0"></div>
-      <div class="field"><label for="aiExpSelect">Improve bullets for</label>
-        <select id="aiExpSelect">${expOptions || '<option value="">Add a job first</option>'}</select></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-        <button type="button" class="btn small soft" data-ai="bullets">AI: stronger bullets</button>
-        <button type="button" class="btn small soft" data-ai="skills">AI: suggest skills</button>
-      </div>
-      <div class="field"><label for="aiJd">Tailor to a job description (paste it here)</label>
-        <textarea id="aiJd" placeholder="Paste the job ad. We compare keywords — nothing is added to your CV unless you tick it."></textarea></div>
-      <button type="button" class="btn small soft" data-ai="tailor" style="margin-bottom:14px">AI: compare with job description</button>
-      <div class="field"><label for="aiRoman">Write in Roman Urdu, get professional English</label>
-        <textarea id="aiRoman" placeholder="e.g. mein ne 2 saal dukaan par sales ki aur har month target pura kiya"></textarea></div>
-      <button type="button" class="btn small soft" data-ai="romanUrdu">AI: convert to English</button>
-      <div id="aiResult"></div>`;
-    window.AbsloAI.loadTurnstile($("turnstileBox"));
-    bindAiButtons(el);
+    aiShowResult(`<div class="ai-result"><p>Working…</p></div>`);
+    aiUndo = null;
+    try {
+      const jobTitle = bind.startsWith("lists.experience.")
+        ? (s.lists.experience[Number(bind.split(".")[2])] || {}).title : s.personal.title;
+      const { result, placeholderMap } = await window.AbsloAI.request(task, s,
+        { text: before, jobTitle: jobTitle || "" });
+      let after = "";
+      if (task === "bullets" && (result.bullets || []).length)
+        after = result.bullets.map(b => C.restorePlaceholders(b, placeholderMap)).join("\n");
+      else
+        after = C.restorePlaceholders(result.text ||
+          (result.bullets || []).join("\n"), placeholderMap);
+      if (!after.trim()) throw new Error("The AI returned an empty suggestion. Nothing was changed.");
+      aiShowResult(`<div class="ai-result"><h3>Suggestion</h3>
+        <p class="ai-before">${esc(before)}</p>
+        <p class="ai-after">${esc(after)}</p>
+        ${needsInfoHtml(result)}
+        <div class="ai-actions">
+          <button type="button" class="btn small primary" id="aiAccept">Accept</button>
+          <button type="button" class="btn small" id="aiEdit">Edit then accept</button>
+          <button type="button" class="btn small" id="aiReject">Reject</button>
+        </div></div>`);
+      const apply = value => {
+        aiUndo = () => { setByBind(bind, before); renderEditor(); renderPreview(); save(); };
+        setByBind(bind, value);
+        renderEditor(); renderPreview(); save();
+        aiShowResult(undoHtml("Text updated."));
+        bindUndo();
+      };
+      $("aiAccept").addEventListener("click", () => apply(after));
+      $("aiEdit").addEventListener("click", () => {
+        const edited = prompt("Edit the suggestion:", after);
+        if (edited !== null) apply(edited);
+      });
+      $("aiReject").addEventListener("click", () => aiShowResult(""));
+    } catch (err) { aiError(err); }
   }
-  function aiShowResult(html) {
+    function aiShowResult(html) {
     const el = $("aiResult");
     if (el) {
       el.innerHTML = html;
@@ -583,7 +742,7 @@
         return;
       }
       if (kind === "bullets") {
-        const idx = Number(($("aiExpSelect") || {}).value || 0);
+        const idx = 0;
         const job = s.lists.experience[idx];
         if (!job) throw new Error("Add a job first, then improve its bullets.");
         const before = [job.duties, job.achievements].filter(Boolean).join("\n");
@@ -698,7 +857,7 @@
           bindUndo();
         });
         $("aiCopy").addEventListener("click", async () => {
-          try { await navigator.clipboard.writeText(after); toast("Copied ✓"); }
+          try { await navigator.clipboard.writeText(after); toast("Copied"); }
           catch (e) { toast("Copy failed — select the text manually."); }
         });
         $("aiReject").addEventListener("click", () => aiShowResult(""));
@@ -730,10 +889,10 @@
       b.addEventListener("click", () => {
         if (!window.AbsloAI || !window.AbsloAI.configured()) {
           toast("AI help is not switched on yet — everything else works free.");
-          const panel = $("panel-ai");
-          if (panel) panel.scrollIntoView({ behavior: "smooth" });
+          openAiDialog("AI help", []);
           return;
         }
+        openAiDialog(b.dataset.ai === "skills" ? "Suggest skills" : "Compare with job description", []);
         runAi(b.dataset.ai);
       });
     });
@@ -772,7 +931,7 @@
       document.title = oldTitle;
       return false;
     }
-    toast("Choose Save as PDF · " + s.pageSize + " · margins None · Background graphics ON");
+    toast("Choose Save as PDF · " + s.pageSize + " · Background graphics ON");
     setTimeout(() => { window.print(); document.title = oldTitle; }, 450);
     return true;
   }
@@ -788,7 +947,7 @@
       `<p style="margin-bottom:12px"><strong>${bad ? bad + " must-fix, " : ""}${warn} suggestion(s).</strong>
        No score — just the list, most important first.</p>
        <ul class="check-list">${items.map(i => `
-        <li class="${i.level}"><span class="mark">${i.level === "ok" ? "✓" : i.level === "warn" ? "!" : "×"}</span>
+        <li class="${i.level}"><span class="mark" aria-hidden="true">${i.level === "ok" ? "✓" : i.level === "warn" ? "!" : "×"}</span>
           <p>${esc(i.text)}${i.detail ? `<small>${esc(i.detail)}</small>` : ""}</p>
           ${i.level !== "ok" && i.target
             ? `<button type="button" class="mini-btn" data-jump="${esc(i.target)}">Fix</button>` : ""}
@@ -797,11 +956,18 @@
       b.addEventListener("click", () => jumpTo(b.dataset.jump)));
   }
   function jumpTo(target) {
+    const stepMap = { personal: 0, summary: 0, experience: 1, education: 2,
+      skills: 3, design: 5 };
+    if (target in stepMap) step = stepMap[target];
+    else if (OPTIONAL_SECTIONS.includes(target)) {
+      step = 4;
+      if (!sectionVisible(target)) s.addedSections = [...(s.addedSections || []), target];
+    }
+    renderEditor(); renderPreview();
     const map = { personal: "panel-personal", summary: "panel-summary", design: "panel-design",
       experience: "panel-experience", education: "panel-education", skills: "panel-skills" };
     const el = document.getElementById(map[target] || ("panel-" + target));
     if (!el) return;
-    if (el.tagName === "DETAILS") el.open = true;
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     const first = el.querySelector("input, textarea, select");
     if (first) setTimeout(() => first.focus(), 450);
@@ -860,7 +1026,7 @@
       s.lists[list].push(C.blankItem(list));
       renderEditor(); renderPreview(); save();
       const panel = $("panel-" + list);
-      if (panel) { panel.open = true; panel.scrollIntoView({ behavior: "smooth" }); }
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
     }));
     col.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
       const list = b.dataset.list, idx = Number(b.dataset.idx), act = b.dataset.act;
@@ -1011,7 +1177,7 @@
       ctx.drawImage(cropImg, d.x, d.y, d.w, d.h);
       s.personal.photo = out.toDataURL("image/jpeg", 0.88);
       renderEditor(); renderPreview(); save();
-      toast("Photo updated ✓");
+      toast("Photo updated");
     });
     on("btnCancelCrop", "click", () => { $("cropBox").hidden = true; });
     on("sigInput", "change", e => {
@@ -1073,7 +1239,7 @@
     on("btnExport", "click", () => {
       downloadBlob(new Blob([JSON.stringify(store, null, 2)], { type: "application/json" }),
         "abslocv-backup.json");
-      toast("Backup downloaded ✓");
+      toast("Backup downloaded");
     });
     on("importJson", "change", async e => {
       const file = e.target.files[0];
@@ -1091,7 +1257,7 @@
           store.cvs.push(cv); store.activeId = cv.id; s = cv;
         } else throw new Error("bad backup");
         renderEditor(); renderPreview(); save();
-        toast("Backup imported ✓");
+        toast("Backup imported");
       } catch (err) {
         toast("That backup file is not valid. Choose an AbsloCV .json backup.");
       }
@@ -1107,6 +1273,7 @@
       store = C.loadStore();
       store.cvs = store.cvs.map(C.normalizeCV);
       s = C.activeCV(store);
+      step = 0; startDismissed = false;
       renderEditor(); renderPreview(); save();
       toast("All your data was deleted from this browser.");
     });
@@ -1118,25 +1285,48 @@
     on("btnDocx", "click", () => {
       if (!s.personal.name.trim()) { toast("Add your name first, then download."); return; }
       downloadBlob(C.buildDocx(s), C.fileBaseName(s) + ".docx");
-      toast("DOCX downloaded ✓");
+      toast("DOCX downloaded");
     });
     on("btnTxt", "click", () => {
       downloadBlob(new Blob([C.cvPlainText(s)], { type: "text/plain;charset=utf-8" }),
         C.fileBaseName(s) + ".txt");
-      toast("TXT downloaded ✓");
+      toast("TXT downloaded");
     });
 
-    /* mobile tabs */
+    /* step navigation */
     const layout = $("builderLayout");
-    on("tabEdit", "click", () => {
-      layout.dataset.view = "edit";
-      $("tabEdit").classList.add("active"); $("tabPreview").classList.remove("active");
+    col.querySelectorAll("[data-gostep]").forEach(b =>
+      b.addEventListener("click", () => goStep(Number(b.dataset.gostep))));
+    on("btnBack", "click", () => goStep(step - 1));
+    on("btnNext", "click", () => goStep(step + 1));
+    on("btnNextDownload", "click", printCv);
+    on("btnPreviewToggle", "click", () => {
+      const toPreview = layout.dataset.view !== "preview";
+      layout.dataset.view = toPreview ? "preview" : "edit";
+      $("btnPreviewToggle").textContent = toPreview ? "Edit" : "Preview";
+      if (toPreview) fitPreview();
     });
-    on("tabPreview", "click", () => {
-      layout.dataset.view = "preview";
-      $("tabPreview").classList.add("active"); $("tabEdit").classList.remove("active");
-      fitPreview();
+    /* start choices */
+    on("btnStartNew", "click", () => {
+      startDismissed = true; renderEditor(); renderPreview();
+      const el = document.querySelector('[data-bind="personal.name"]');
+      if (el) el.focus();
     });
+    on("btnStartUpload", "click", () => { const f = $("importFile"); if (f) f.click(); });
+    on("btnStartSample", "click", () => { const b = $("btnLoadSample"); if (b) b.click(); });
+    /* add optional section */
+    col.querySelectorAll("[data-addsection]").forEach(b =>
+      b.addEventListener("click", () => {
+        const id = b.dataset.addsection;
+        s.addedSections = [...new Set([...(s.addedSections || []), id])];
+        if (!s.lists[id].length && id !== "references") s.lists[id].push(C.blankItem(id));
+        renderEditor(); renderPreview(); save();
+        const panel = $("panel-" + id);
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }));
+    /* one Improve button per text box */
+    col.querySelectorAll("[data-improve]").forEach(b =>
+      b.addEventListener("click", () => openImprove(b.dataset.improve)));
     bindAiButtons(col);
   }
 
@@ -1147,9 +1337,12 @@
     const tpl = C.TEMPLATES.find(t => t.id === wanted);
     s.template = tpl.id; s.accent = tpl.accent; s.accentDark = tpl.dark;
   }
+  const previewPdfBtn = $("btnPreviewPdf");
+  if (previewPdfBtn) previewPdfBtn.addEventListener("click", printCv);
   renderEditor();
   renderPreview();
   save();
   /* expose for checker page / tests */
-  window.AbsloBuilder = { getStore: () => store, getCV: () => s, runChecker, printCv };
+  window.AbsloBuilder = { getStore: () => store, getCV: () => s, runChecker, printCv,
+    goStep, getStep: () => step };
 })();

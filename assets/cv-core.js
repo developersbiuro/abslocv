@@ -13,37 +13,37 @@
 
   /* ---------------- Templates ---------------- */
   const TEMPLATES = [
-    { id: "ats", name: "ATS Single Column", ats: true, layout: "single", accent: "#333333", dark: "#111111",
+    { id: "ats", name: "ATS Single Column", ats: true, layout: "single", tags: ["ats"], accent: "#333333", dark: "#111111",
       desc: "Safest for Rozee, Indeed and LinkedIn portals. One column, no photo, plain headings software can read." },
-    { id: "classic", name: "Classic Corporate", ats: true, layout: "single", accent: "#123a63", dark: "#0b2a4a",
+    { id: "classic", name: "Classic Corporate", ats: true, layout: "single", tags: ["ats"], accent: "#123a63", dark: "#0b2a4a",
       desc: "Traditional corporate layout with a serif name. Single column, portal-safe." },
-    { id: "modern", name: "Modern Two-Column", ats: false, layout: "cols2", accent: "#0e7c7b", dark: "#0b2a4a",
+    { id: "modern", name: "Modern Two-Column", ats: false, layout: "cols2", tags: [], accent: "#0e7c7b", dark: "#0b2a4a",
       desc: "Colour header with a skills sidebar. Great for emailing a person; portals may scramble two columns." },
-    { id: "executive", name: "Executive", ats: false, layout: "single", accent: "#8a6d1f", dark: "#14202e",
+    { id: "executive", name: "Executive", ats: false, layout: "single", tags: [], accent: "#8a6d1f", dark: "#14202e",
       desc: "Dark centred header with gold rules for senior and management roles." },
-    { id: "fresh", name: "Fresh Graduate", ats: false, layout: "cols2", accent: "#0e7c7b", dark: "#0b2a4a",
+    { id: "fresh", name: "Fresh Graduate", ats: false, layout: "cols2", tags: ["fresh"], accent: "#0e7c7b", dark: "#0b2a4a",
       desc: "Friendly layout that puts education, projects and skills first when experience is short." },
-    { id: "it", name: "IT / Developer", ats: false, layout: "cols2", accent: "#0e7c7b", dark: "#0d1b2a",
+    { id: "it", name: "IT / Developer", ats: false, layout: "cols2", tags: [], accent: "#0e7c7b", dark: "#0d1b2a",
       desc: "Mono-spaced, dark header, skills-forward. Built for developers and IT roles." },
-    { id: "teacher", name: "Teacher / Academic", ats: true, layout: "single", accent: "#5a4a7a", dark: "#33284d",
+    { id: "teacher", name: "Teacher / Academic", ats: true, layout: "single", tags: ["ats"], accent: "#5a4a7a", dark: "#33284d",
       desc: "Serif academic layout with room for publications, research and conferences." },
-    { id: "medical", name: "Medical", ats: false, layout: "cols2", accent: "#0e7c7b", dark: "#0a4a4a",
+    { id: "medical", name: "Medical", ats: false, layout: "cols2", tags: [], accent: "#0e7c7b", dark: "#0a4a4a",
       desc: "Clean clinical layout; licences and certifications are easy to scan." },
-    { id: "engineering", name: "Engineering", ats: false, layout: "cols2", accent: "#33546e", dark: "#22374c",
+    { id: "engineering", name: "Engineering", ats: false, layout: "cols2", tags: [], accent: "#33546e", dark: "#22374c",
       desc: "Structured, squared-off layout for engineers and technicians." },
-    { id: "finance", name: "Accounting / Finance", ats: true, layout: "single", accent: "#22374c", dark: "#16283a",
+    { id: "finance", name: "Accounting / Finance", ats: true, layout: "single", tags: ["ats"], accent: "#22374c", dark: "#16283a",
       desc: "Sober serif layout with aligned dates for accounting and finance roles." },
-    { id: "sales", name: "Sales / Marketing", ats: false, layout: "cols2", accent: "#c2610e", dark: "#7a3c08",
+    { id: "sales", name: "Sales / Marketing", ats: false, layout: "cols2", tags: [], accent: "#c2610e", dark: "#7a3c08",
       desc: "Warm colour header that leads with achievements and numbers." },
-    { id: "creative", name: "Creative (Restrained)", ats: false, layout: "single", accent: "#0e7c7b", dark: "#1d2733",
+    { id: "creative", name: "Creative (Restrained)", ats: false, layout: "single", tags: [], accent: "#0e7c7b", dark: "#1d2733",
       desc: "Large light name and quiet rules. Creative without looking unprofessional." },
-    { id: "gulf", name: "Gulf Job Style", ats: false, layout: "gulf", accent: "#0e7c7b", dark: "#0b2a4a",
+    { id: "gulf", name: "Gulf Job Style", ats: false, layout: "gulf", tags: ["gulf"], accent: "#0e7c7b", dark: "#0b2a4a",
       desc: "Photo sidebar with personal details, as commonly expected for UAE, Saudi and Qatar applications." },
-    { id: "biodata", name: "Pakistani Bio-Data", ats: false, layout: "single", accent: "#444444", dark: "#111111",
+    { id: "biodata", name: "Pakistani Bio-Data", ats: false, layout: "single", tags: ["pakistan"], accent: "#444444", dark: "#111111",
       desc: "Traditional bio-data tables: father's name, CNIC, date of birth and declaration." },
-    { id: "europass", name: "Europass-Inspired", ats: false, layout: "single", accent: "#123a63", dark: "#0b2a4a",
+    { id: "europass", name: "Europass-Inspired", ats: false, layout: "single", tags: [], accent: "#123a63", dark: "#0b2a4a",
       desc: "European-style section bands and personal-information table. Original layout, not an official Europass document." },
-    { id: "minimal", name: "Minimal Black & White", ats: true, layout: "single", accent: "#111111", dark: "#111111",
+    { id: "minimal", name: "Minimal Black & White", ats: true, layout: "single", tags: ["ats"], accent: "#111111", dark: "#111111",
       desc: "Plain black and white, no photo. Prints perfectly on any printer and parses cleanly." }
   ];
   const FONTS = [
@@ -92,7 +92,7 @@
   function blankCV(label) {
     return {
       id: uid(), label: label || "My CV", template: "modern",
-      accent: "#0e7c7b", accentDark: "#0b2a4a", font: "sans", fontSize: 14.5,
+      accent: "#b4552d", accentDark: "#14213d", font: "sans", fontSize: 14.5,
       spacing: 18, margin: 44, pageSize: "A4", showPhoto: true,
       personal: { name: "", title: "", photo: "", phone: "", email: "", whatsapp: "",
         address: "", city: "", country: "", linkedin: "", github: "", portfolio: "", otherLinks: "" },
@@ -105,7 +105,7 @@
         education: [blankItem("education")], skills: [], projects: [], certifications: [],
         courses: [], training: [], languages: [], awards: [], publications: [], research: [],
         memberships: [], conferences: [], hobbies: [], references: [] },
-      custom: [], referencesOnRequest: false, declaration: "", signature: ""
+      custom: [], referencesOnRequest: false, declaration: "", signature: "", addedSections: []
     };
   }
   function sampleCV() {
@@ -153,8 +153,10 @@
     } catch (e) { /* fall through */ }
     const migrated = migrateV1();
     if (migrated) return migrated;
-    const sample = sampleCV();
-    return { cvs: [sample], activeId: sample.id, aiConsent: false, coverLetters: {} };
+    /* New visitors start with an EMPTY CV. The fictional sample loads
+       only when the user asks for it ("Load sample" in My CVs). */
+    const blank = blankCV("My CV");
+    return { cvs: [blank], activeId: blank.id, aiConsent: false, coverLetters: {} };
   }
   function migrateV1() {
     try {
@@ -207,6 +209,7 @@
     });
     if (!Array.isArray(out.hiddenSections)) out.hiddenSections = [];
     if (!out.sectionTitles) out.sectionTitles = {};
+    if (!Array.isArray(out.addedSections)) out.addedSections = [];
     return out;
   }
 
@@ -522,18 +525,71 @@
     return items;
   }
 
-  /* ---------------- Privacy scrubbing for AI ---------------- */
-  function scrubText(text, placeholderMap) {
+  /* ---------------- Privacy scrubbing for AI ----------------
+     Everything personal the user typed ANYWHERE (including inside duties,
+     summary or a pasted job description) is removed before sending:
+     own name (full + each part), father's name, address, city/address
+     lines, date of birth (several formats), CNIC, passport number, phone,
+     email and links. Employer/school names become placeholders restored
+     locally. Automatic removal is strong but not perfect — the consent
+     notice says so plainly. */
+  function escapeRegExp(x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function personalIdentifiers(s) {
+    const p = s.personal || {}, e = s.extra || {};
+    const ids = [];
+    const push = (v, label) => { if (v && String(v).trim().length >= 2) ids.push([String(v).trim(), label]); };
+    push(p.name, "[name removed]");
+    String(p.name || "").split(/\s+/).forEach(part => { if (part.length >= 3) push(part, "[name removed]"); });
+    push(e.fatherName, "[name removed]");
+    String(e.fatherName || "").split(/\s+/).forEach(part => { if (part.length >= 3) push(part, "[name removed]"); });
+    push(p.address, "[address removed]");
+    String(p.address || "").split(/[,\n]/).forEach(part => { if (part.trim().length >= 4) push(part.trim(), "[address removed]"); });
+    push(e.dob, "[date of birth removed]");
+    /* DOB variants: 12 March 1998 / March 12, 1998 / 12/03/1998 / 1998-03-12 */
+    const dob = String(e.dob || "").trim();
+    const months = { jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12 };
+    const monthNames = ["", "January","February","March","April","May","June","July","August","September","October","November","December"];
+    let m = dob.match(/(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})/) ||
+            dob.match(/([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);
+    let d, mo, y;
+    if (m && /^\d/.test(m[1])) { d = +m[1]; mo = months[m[2].slice(0,3).toLowerCase()]; y = +m[3]; }
+    else if (m) { mo = months[m[1].slice(0,3).toLowerCase()]; d = +m[2]; y = +m[3]; }
+    else {
+      const n = dob.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/) || dob.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+      if (n && n[1].length === 4) { y = +n[1]; mo = +n[2]; d = +n[3]; }
+      else if (n) { d = +n[1]; mo = +n[2]; y = +n[3]; }
+    }
+    if (d && mo && y) {
+      const dd = String(d).padStart(2, "0"), mm = String(mo).padStart(2, "0");
+      [d + " " + monthNames[mo] + " " + y, monthNames[mo] + " " + d + ", " + y,
+       monthNames[mo] + " " + d + " " + y, dd + "/" + mm + "/" + y, d + "/" + mo + "/" + y,
+       dd + "-" + mm + "-" + y, y + "-" + mm + "-" + dd, mm + "/" + dd + "/" + y]
+        .forEach(v => push(v, "[date of birth removed]"));
+    }
+    push(e.cnic, "[id removed]");
+    push(e.passport, "[passport removed]");
+    push(p.phone, "[phone removed]"); push(p.whatsapp, "[phone removed]");
+    push(p.email, "[email removed]");
+    [p.linkedin, p.github, p.portfolio].forEach(v => push(v, "[link removed]"));
+    lines(p.otherLinks).forEach(v => push(v, "[link removed]"));
+    (s.lists && s.lists.references || []).forEach(r => { push(r.name, "[name removed]"); push(r.contact, "[contact removed]"); });
+    /* Longest first so full names/addresses win over their parts. */
+    return ids.sort((a, b) => b[0].length - a[0].length);
+  }
+  function scrubText(text, placeholderMap, identifiers) {
     let t = String(text || "");
+    (identifiers || []).forEach(([real, label]) => {
+      t = t.replace(new RegExp(escapeRegExp(real), "gi"), label);
+    });
     t = t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email removed]");
     t = t.replace(/https?:\/\/\S+|www\.\S+|linkedin\.com\/\S+|github\.com\/\S+/gi, "[link removed]");
     t = t.replace(/\b\d{5}-\d{7}-\d\b/g, "[id removed]");               // CNIC style
     t = t.replace(/(\+?\d[\d\s-]{8,}\d)/g, m =>
       m.replace(/\D/g, "").length >= 10 ? "[phone removed]" : m);        // phone-like
     if (placeholderMap) {
-      Object.entries(placeholderMap).forEach(([real, ph]) => {
+      Object.entries(placeholderMap).sort((a,b)=>b[0].length-a[0].length).forEach(([real, ph]) => {
         if (real && real.trim().length > 2)
-          t = t.split(real.trim()).join(ph);
+          t = t.replace(new RegExp(escapeRegExp(real.trim()), "gi"), ph);
       });
     }
     return t.trim();
@@ -556,25 +612,28 @@
     Object.entries(map || {}).forEach(([real, ph]) => { t = t.split(ph).join(real); });
     return t;
   }
-  /* Only job-related text leaves the browser. Never personal fields. */
+  /* Only job-related text leaves the browser. Never personal fields, and
+     personal identifiers typed inside job text are removed (see above). */
   function buildAiPayload(task, s, extra) {
     extra = extra || {};
     const map = buildPlaceholders(s);
+    const ids = personalIdentifiers(s);
+    const scrub = v => scrubText(v, map, ids);
     const duties = [];
     [...s.lists.experience, ...s.lists.internships, ...s.lists.volunteer].forEach(x => {
-      [...lines(x.duties), ...lines(x.achievements)].forEach(d => duties.push(scrubText(d, map)));
+      [...lines(x.duties), ...lines(x.achievements)].forEach(d => duties.push(scrub(d)));
     });
     const payload = {
-      jobTitle: scrubText(extra.jobTitle || s.personal.title || "", map),
-      targetJobTitle: scrubText(extra.targetJobTitle || "", map),
-      text: scrubText(extra.text || "", map),
+      jobTitle: scrub(extra.jobTitle || s.personal.title || ""),
+      targetJobTitle: scrub(extra.targetJobTitle || ""),
+      text: scrub(extra.text || ""),
       duties: duties.slice(0, 30),
-      skills: s.lists.skills.filter(x => x.name).map(x => scrubText(x.name, map)),
-      educationSubject: scrubText((s.lists.education[0] &&
+      skills: s.lists.skills.filter(x => x.name).map(x => scrub(x.name)),
+      educationSubject: scrub((s.lists.education[0] &&
         [s.lists.education[0].level, s.lists.education[0].degree, s.lists.education[0].major]
-          .filter(Boolean).join(", ")) || "", map),
-      yearsExperience: scrubText(extra.yearsExperience || "", map),
-      jobDescription: scrubText(extra.jobDescription || "", map),
+          .filter(Boolean).join(", ")) || ""),
+      yearsExperience: scrub(extra.yearsExperience || ""),
+      jobDescription: scrub(extra.jobDescription || ""),
       tone: extra.tone || ""
     };
     return { payload, placeholderMap: map };
@@ -908,7 +967,7 @@
     esc, uid, lines, hasUrdu, TEMPLATES, FONTS, SECTION_DEFS, LIST_FIELDS, EDU_LEVELS,
     ASIDE_SECTIONS, blankItem, blankCV, sampleCV, loadStore, saveStore, activeCV,
     normalizeCV, renderCV, sectionHtml, sectionTitle, cvPlainText, fileBaseName,
-    checkCV, parseDateLoose, scrubText, buildPlaceholders, restorePlaceholders,
+    checkCV, parseDateLoose, scrubText, personalIdentifiers, buildPlaceholders, restorePlaceholders,
     buildAiPayload, buildDocx, extractDocxText, extractPdfText, parseCvText, zipStore
   };
 })();

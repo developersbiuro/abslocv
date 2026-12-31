@@ -27,8 +27,13 @@
         <p><strong>What is sent:</strong> only your job title, duties, skills,
         education subject and any job description you paste. Employer and school
         names are replaced with placeholders like [Employer 1] before sending,
-        and restored on your device afterwards. Emails, phone numbers and links
-        found inside the text are removed.</p>
+        and restored on your device afterwards. Your own name, address, date of
+        birth, father's name, passport number, emails, phone numbers and links
+        found inside the text are removed automatically.</p>
+        <p><strong>Please know:</strong> automatic removal is strong but not
+        perfect. If you typed personal details in an unusual way, a fragment
+        could slip through — so do not type secrets into duties, summary or a
+        job description, and check the text before using AI help.</p>
         <p><strong>What is never sent:</strong> your name, photo, phone, email,
         address, date of birth, CNIC/passport, father's name, marital status,
         profile links or reference contacts.</p>
