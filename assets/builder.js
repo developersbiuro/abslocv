@@ -17,6 +17,10 @@
   let step = 0;
   let startDismissed = false;
   let zoomFactor = 1; /* 1 = fit width */
+  let aiTplChoice = { industry: "general", style: "corporate", colourTheme: "navy-blue",
+    layout: "sidebar-right", photo: "on", level: "experienced" };
+  let aiTplStatus = "";
+  let aiTplVariants = []; /* [{design, source}] — 3 previews to pick from */
   function isBlankCv() {
     return !s.personal.name.trim() && !s.summary.trim() &&
       !s.lists.experience.some(x => x.title || x.company) &&
@@ -434,16 +438,102 @@
       </div>
     </section>`;
   }
+  function aiTemplatePanel() {
+    const cd = s.template === "custom" && s.customDesign ? s.customDesign : null;
+    const sel = (id, label, opts) => `<div class="field"><label for="${id}">${label}</label>
+      <select id="${id}">${opts.map(([v, l]) =>
+        `<option value="${v}" ${aiTplChoice[id.replace("aiTpl_", "")] === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>`;
+    return `<div class="ai-template-panel" id="aiTemplatePanel">
+      <h3>${ICON.spark} AI se template banao</h3>
+      <p class="hint">Dropdowns se apni pasand choose karo — AI unhi choices se tumhara
+      Custom Made template design karega (colours, layout, font, headings).
+      AI sirf design banata hai, CV ka content kabhi invent nahi karta.
+      Sirf ye dropdown choices bheji jati hain, tumhari personal details nahi.</p>
+      <div class="row2">
+        ${sel("aiTpl_industry", "Industry / Field", [
+          ["general", "General"], ["corporate", "Corporate / Office"], ["it", "IT / Software"],
+          ["medical", "Medical / Healthcare"], ["education", "Education / Teaching"],
+          ["finance", "Finance / Accounting"], ["sales", "Sales / Marketing"],
+          ["engineering", "Engineering"], ["creative", "Creative / Design"], ["gulf", "Gulf jobs"]])}
+        ${sel("aiTpl_style", "Style", [
+          ["corporate", "Corporate"], ["creative", "Creative"], ["minimal", "Minimal"],
+          ["executive", "Executive"], ["fresh", "Fresh Graduate"]])}
+      </div>
+      <div class="row2">
+        ${sel("aiTpl_colourTheme", "Colour theme", [
+          ["navy-blue", "Navy Blue"], ["teal", "Teal"], ["emerald", "Emerald Green"],
+          ["gold", "Gold / Premium"], ["purple", "Purple"], ["maroon", "Maroon / Rose"],
+          ["orange", "Warm Orange"], ["black-white", "Black & White"], ["slate", "Slate Grey"]])}
+        ${sel("aiTpl_layout", "Layout", [
+          ["single", "Single column"], ["sidebar-right", "Two-column (sidebar right)"],
+          ["sidebar-left", "Sidebar left"], ["header-band", "Colour header band"]])}
+      </div>
+      <div class="row2">
+        ${sel("aiTpl_photo", "Photo", [["on", "Photo on"], ["off", "Photo off"]])}
+        ${sel("aiTpl_level", "Experience level", [
+          ["fresh", "Fresh / Student"], ["experienced", "Experienced"],
+          ["senior", "Senior / Manager"], ["executive", "Executive"]])}
+      </div>
+      <div id="aiTplTurnstile" style="margin:10px 0"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn primary" id="btnAiTemplate">${cd ? "AI se dobara banao (Regenerate)" : "AI se template banao"}</button>
+        <button type="button" class="btn soft" id="btnPresetTemplate">Preset style lagao (bina AI)</button>
+      </div>
+      ${cd ? `<div class="custom-design-current">
+        <span class="custom-design-swatches" aria-hidden="true">
+          <span style="background:${esc(cd.accent)}"></span><span style="background:${esc(cd.headingColor)}"></span>
+          <span style="background:${esc(cd.headerBg)}"></span></span>
+        <span><strong>${esc(cd.name)}</strong> · ${cd.source === "ai" ? "AI design" : "Local preset (AI nahi)"}
+        · ${esc(cd.layout)} · ${esc(cd.font)}</span></div>
+      <div class="row2">
+        <div class="field"><label for="cdAccent">Accent colour (manual)</label>
+          <input type="color" id="cdAccent" value="${esc(cd.accent)}"></div>
+        <div class="field"><label for="cdHeading">Heading colour (manual)</label>
+          <input type="color" id="cdHeading" value="${esc(cd.headingColor)}"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="cdLayout">Layout (manual)</label>
+          <select id="cdLayout">${[["single","Single column"],["sidebar-right","Sidebar right"],["sidebar-left","Sidebar left"],["header-band","Header band"]]
+            .map(([v,l]) => `<option value="${v}" ${cd.layout === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div class="field"><label for="cdPhotoShape">Photo shape (manual)</label>
+          <select id="cdPhotoShape">${[["circle","Circle"],["rounded","Rounded"],["square","Square"],["none","No photo"]]
+            .map(([v,l]) => `<option value="${v}" ${cd.photoShape === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      </div>` : ""}
+      ${aiTplVariants.length ? `<div class="ai-tpl-variants" id="aiTplVariants">
+        ${aiTplVariants.map((v, i) => {
+          const base = isBlankCv() ? C.sampleCV() : C.normalizeCV(JSON.parse(JSON.stringify(s)));
+          C.applyCustomDesign(base, v.design);
+          if (aiTplChoice.photo === "on" && v.design.photoShape !== "none") base.showPhoto = true;
+          if (aiTplChoice.photo === "off") base.showPhoto = false;
+          const picked = s.template === "custom" && s.customDesign &&
+            s.customDesign.name === v.design.name && s.customDesign.accent === v.design.accent;
+          return `<div class="ai-tpl-variant ${picked ? "picked" : ""}">
+            <div class="thumb-wrap"><div class="thumb-scale">${C.renderCV(base)}</div></div>
+            <div class="v-meta"><strong>Design ${i + 1}: ${esc(v.design.name)}</strong>
+              <span class="hint">${v.source === "ai" ? "AI design" : "Local preset (AI nahi)"} · ${esc(v.design.layout)} · ${esc(v.design.font)}${isBlankCv() ? " · sample data preview" : ""}</span>
+              <button type="button" class="btn ${picked ? "soft" : "primary"} small" data-pick-variant="${i}">
+                ${picked ? "Ye design laga hua hai" : "Ye design lagao"}</button></div></div>`;
+        }).join("")}
+      </div>` : ""}
+      <div class="ai-template-status" id="aiTplStatus" role="status">${aiTplStatus}</div>
+    </div>`;
+  }
   function designStep() {
-    const tpl = C.TEMPLATES.find(t => t.id === s.template) || C.TEMPLATES[2];
+    const tpl = C.TEMPLATES.find(t => t.id === s.template) ||
+      (s.template === "custom" && s.customDesign
+        ? { id: "custom", name: s.customDesign.name, desc: "Your Custom Made design. Regenerate with AI or tweak colours below — your CV data stays." }
+        : C.TEMPLATES[2]);
     return `<section class="panel" id="panel-design">
       <h2>Template &amp; design</h2>
       <p class="hint">Change template any time — your data stays. <a href="/templates/">See full-size previews</a>.
       Applying on job portals? Pick an ATS template.</p>
       <div class="tpl-mini-grid">${C.TEMPLATES.map(t =>
         `<button type="button" class="tpl-mini ${t.id === s.template ? "active" : ""}" data-tpl="${t.id}"
-          title="${esc(t.desc)}">${esc(t.name)}${t.ats ? " · ATS" : ""}</button>`).join("")}</div>
+          title="${esc(t.desc)}">${esc(t.name)}${t.ats ? " · ATS" : ""}</button>`).join("")}
+        ${s.customDesign ? `<button type="button" class="tpl-mini ${s.template === "custom" ? "active" : ""}" id="btnUseCustom"
+          title="Your Custom Made design">${esc(s.customDesign.name)} · Custom Made</button>` : ""}</div>
       <p class="hint" id="tplDesc" style="margin-top:10px">${esc(tpl.desc)}</p>
+      ${aiTemplatePanel()}
       <div class="field"><label>Accent colour</label>
         <div class="swatches" id="swatches"></div></div>
       <div class="row2">
@@ -1296,6 +1386,96 @@
         <p><strong>Only in this CV:</strong></p><ul>${d.onlyA.slice(0, 30).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
         <p><strong>Only in ${esc(other.label)}:</strong></p><ul>${d.onlyB.slice(0, 30).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>`;
     });
+
+    /* ---- AI Custom Made template (dropdowns only, no free prompt) ---- */
+    ["industry", "style", "colourTheme", "layout", "photo", "level"].forEach(k => {
+      on("aiTpl_" + k, "change", e => { aiTplChoice[k] = e.target.value; });
+    });
+    const tplTurnstile = $("aiTplTurnstile");
+    if (tplTurnstile && window.AbsloAI && window.AbsloAI.configured())
+      window.AbsloAI.loadTurnstile(tplTurnstile);
+    const applyDesign = (design, source, note) => {
+      const d = C.applyCustomDesign(s, Object.assign({}, design, { source }));
+      if (aiTplChoice.photo === "on" && d.photoShape !== "none") s.showPhoto = true;
+      if (aiTplChoice.photo === "off") s.showPhoto = false;
+      aiTplStatus = `<p class="hint"><strong>${esc(d.name)}</strong> lag gaya — ${note}
+        Preview mein dekho, pasand na aaye to dobara generate karo ya colours manually badlo.
+        PDF/DOCX download bhi isi design mein hoga.</p>`;
+      renderEditor(); renderPreview(); save();
+      toast(d.name + " template lag gaya.");
+    };
+    const showVariants = (designs, source, note) => {
+      aiTplVariants = designs.slice(0, 3).map(d => ({
+        design: C.validateCustomDesign(d, source), source }));
+      aiTplStatus = `<p class="hint"><strong>${aiTplVariants.length} design tayyar hain</strong> — ${note}
+        Jo pasand aaye us ke neeche “Ye design lagao” dabao.</p>`;
+      renderEditor(); renderPreview(); save();
+    };
+    col.querySelectorAll("[data-pick-variant]").forEach(b =>
+      b.addEventListener("click", () => {
+        const v = aiTplVariants[Number(b.dataset.pickVariant)];
+        if (v) applyDesign(v.design, v.source,
+          v.source === "ai" ? "AI design tum ne choose kiya hai." : "ye local preset hai, AI nahi.");
+      }));
+    on("btnPresetTemplate", "click", () => {
+      showVariants(C.presetDesignsFromChoices(aiTplChoice), "preset",
+        "ye local presets hain, AI nahi (bina internet/AI ke kaam karte hain).");
+    });
+    on("btnUseCustom", "click", () => {
+      if (s.customDesign) { C.applyCustomDesign(s, s.customDesign); renderEditor(); renderPreview(); save(); }
+    });
+    on("btnAiTemplate", "click", async () => {
+      const btn = $("btnAiTemplate"), status = $("aiTplStatus");
+      if (!window.AbsloAI || !window.AbsloAI.configured()) {
+        aiTplStatus = `<div class="ai-off"><strong>AI abhi on nahi hai.</strong>
+          <p>Preset style lagao wala button bina AI ke 3 design de dega.</p></div>`;
+        if (status) status.innerHTML = aiTplStatus;
+        return;
+      }
+      btn.disabled = true; btn.textContent = "AI design bana raha hai…";
+      try {
+        const { designs } = await window.AbsloAI.requestTemplateDesign(s, aiTplChoice);
+        showVariants(designs, "ai", "AI ne tumhari dropdown choices se design banaye hain.");
+      } catch (err) {
+        const unknownTask = err && (err.code === "bad_request" || /unknown.*task/i.test(err.message || ""));
+        aiTplStatus = unknownTask
+          ? `<div class="ai-off"><strong>AI template abhi setup update mangta hai.</strong>
+             <p>Server (Cloudflare Worker) par naya code paste karna baqi hai, is liye AI design
+             abhi nahi ban saka. Tab tak neeche wala preset tumhari choices se design laga dega —
+             ye preset hai, AI nahi.</p>
+             <button type="button" class="btn soft" id="btnPresetFallback">Preset style lagao</button></div>`
+          : `<div class="ai-off"><strong>AI design nahi ban saka.</strong>
+             <p>${esc(err.message || "Dobara try karo.")}</p>
+             <button type="button" class="btn soft" id="btnPresetFallback">Preset style lagao (bina AI)</button></div>`;
+        if (status) {
+          status.innerHTML = aiTplStatus;
+          const fb = $("btnPresetFallback");
+          if (fb) fb.addEventListener("click", () =>
+            showVariants(C.presetDesignsFromChoices(aiTplChoice), "preset",
+              "ye local presets hain, AI nahi."));
+        }
+      } finally {
+        const b2 = $("btnAiTemplate");
+        if (b2) { b2.disabled = false; }
+      }
+    });
+    /* manual tweak of custom design */
+    const tweak = patch => {
+      if (!s.customDesign) return;
+      C.applyCustomDesign(s, Object.assign({}, s.customDesign, patch));
+      renderPreview(); save();
+    };
+    on("cdAccent", "input", e => tweak({ accent: e.target.value }));
+    on("cdHeading", "input", e => tweak({ headingColor: e.target.value }));
+    on("cdLayout", "change", e => {
+      tweak({ layout: e.target.value, sidebar: e.target.value.startsWith("sidebar") });
+      renderEditor(); renderPreview(); save();
+    });
+    on("cdPhotoShape", "change", e => {
+      tweak({ photoShape: e.target.value });
+      if (e.target.value !== "none") s.showPhoto = true;
+      renderEditor(); renderPreview(); save();
+    });
     on("fontSelect", "change", e => { s.font = e.target.value; update(); });
     on("pageSelect", "change", e => {
       s.pageSize = e.target.value;
@@ -1577,6 +1757,7 @@
       store.cvs.push(cv); store.activeId = cv.id; s = cv;
     } else if (s.label === "My CV") s.label = "Custom Made CV";
   }
+  if (params.get("blank") === "custom" && !s.customDesign) step = 7; /* Design: AI template panel */
   const wanted = params.get("template");
   if (wanted && C.TEMPLATES.some(t => t.id === wanted) && s.template !== wanted) {
     const tpl = C.TEMPLATES.find(t => t.id === wanted);

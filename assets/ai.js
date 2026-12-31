@@ -46,6 +46,10 @@
         <p>The AI only improves wording. It will not invent jobs, dates,
         degrees, skills or numbers — if something is missing, it asks you.
         Always check suggestions before accepting them.</p>
+        <p><strong>AI template design:</strong> if you use “AI se template
+        banao”, only your dropdown choices (industry, style, colour, layout,
+        photo, level) are sent — no CV text or personal details. The AI returns design
+        colours/layout only; it never writes your CV content.</p>
         <label class="check"><input type="checkbox" id="aiAgeCheck">
           <span>I am 18 or older and I understand what is sent.</span></label>
         <div class="modal-actions">
@@ -140,20 +144,37 @@
       const msg = data && data.error && data.error.message
         ? data.error.message
         : "AI help is unavailable right now. Your CV still works without it.";
-      throw new Error(msg);
+      const err = new Error(msg);
+      err.code = data && data.error ? data.error.code : "";
+      err.status = resp.status;
+      throw err;
     }
     const r = data.result || {};
     /* Validate shape; never trust the model blindly. */
     const clean = {};
+    if (r.design && typeof r.design === "object" && !Array.isArray(r.design)) clean.design = r.design;
+    if (Array.isArray(r.designs)) clean.designs = r.designs.filter(d => d && typeof d === "object" && !Array.isArray(d)).slice(0, 3);
     if (typeof r.text === "string") clean.text = r.text;
     ["bullets", "skills", "matchingKeywords", "missingKeywords", "needsInfo"].forEach(k => {
       if (Array.isArray(r[k])) clean[k] = r[k].filter(x => typeof x === "string");
     });
-    if (!clean.text && !(clean.bullets || []).length && !(clean.skills || []).length &&
+    if (!clean.design && !(clean.designs || []).length && !clean.text && !(clean.bullets || []).length && !(clean.skills || []).length &&
         !(clean.matchingKeywords || []).length && !(clean.missingKeywords || []).length)
       throw new Error("The AI returned an empty suggestion. Nothing was changed — try again or write it yourself.");
     return { result: clean, usage: data.usage || null, placeholderMap };
   }
 
-  window.AbsloAI = { configured, hasConsent, ensureConsent, loadTurnstile, request };
+  async function requestTemplateDesign(state, choices) {
+    const { result, usage } = await request("templateDesign", state, { choices });
+    const designs = (result.designs && result.designs.length)
+      ? result.designs : (result.design ? [result.design] : []);
+    if (!designs.length) {
+      const err = new Error("The AI did not return a design. Nothing was changed.");
+      err.code = "no_design";
+      throw err;
+    }
+    return { designs, design: designs[0], usage };
+  }
+
+  window.AbsloAI = { configured, hasConsent, ensureConsent, loadTurnstile, request, requestTemplateDesign };
 })();

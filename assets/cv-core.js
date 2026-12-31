@@ -107,7 +107,7 @@
         education: [blankItem("education")], skills: [], projects: [], certifications: [],
         courses: [], training: [], languages: [], awards: [], publications: [], research: [],
         memberships: [], conferences: [], hobbies: [], references: [] },
-      custom: [], referencesOnRequest: false, referencesPublic: false, declaration: "", signature: "", addedSections: []
+      custom: [], customDesign: null, referencesOnRequest: false, referencesPublic: false, declaration: "", signature: "", addedSections: []
     };
   }
   function sampleCV() {
@@ -142,6 +142,169 @@
     s.lists.projects = [Object.assign(blankItem("projects"),
       { name: "Customer Follow-up Tracker", desc: "Built a simple Excel tracker that reduced missed follow-ups and improved repeat orders." })];
     return s;
+  }
+
+
+  /* ---------------- Custom Made design tokens (AI or local preset) ----------------
+     AI may ONLY choose design tokens from safe lists below. It never writes
+     CV content. Every value is validated/clamped here before use, so a bad
+     or hostile model response cannot inject CSS/HTML or unreadable colours. */
+  const CUSTOM_LAYOUTS = ["single", "sidebar-right", "sidebar-left", "header-band"];
+  const CUSTOM_HEADINGS = ["rule", "band", "accent-bar", "small-caps", "boxed"];
+  const CUSTOM_PHOTO_SHAPES = ["circle", "rounded", "square", "none"];
+  const CUSTOM_SPACING = { compact: 12, comfortable: 18, spacious: 24 };
+  function hexOk(v) { return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v.trim()); }
+  function hexRgb(v) { const n = parseInt(v.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function luminance(v) {
+    const c = hexRgb(v).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a, b) {
+    const l1 = luminance(a), l2 = luminance(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function mixHex(a, b, amt) {
+    const A = hexRgb(a), B = hexRgb(b);
+    return "#" + A.map((x, i) => Math.round(x + (B[i] - x) * amt).toString(16).padStart(2, "0")).join("");
+  }
+  function darkenUntil(v, bg, min) {
+    let out = v.toLowerCase(), guard = 0;
+    while (contrast(out, bg) < min && guard++ < 24) out = mixHex(out, "#000000", 0.12);
+    return out;
+  }
+  function validateCustomDesign(raw, source) {
+    raw = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+    const pick = (v, list, dflt) => list.includes(v) ? v : dflt;
+    const col = (v, dflt) => hexOk(v) ? v.trim().toLowerCase() : dflt;
+    let layout = pick(raw.layout, CUSTOM_LAYOUTS, "single");
+    const sidebar = raw.sidebar === true || layout.startsWith("sidebar");
+    if (sidebar && layout === "single") layout = "sidebar-right";
+    if (!sidebar && layout.startsWith("sidebar")) layout = "single";
+    const accent = darkenUntil(col(raw.accent, "#355c9a"), "#ffffff", 3);
+    const headingColor = darkenUntil(col(raw.headingColor, "#1e293b"), "#ffffff", 4.5);
+    const textColor = darkenUntil(col(raw.textColor, "#334155"), "#ffffff", 7);
+    const headerBg = col(raw.headerBg, layout === "header-band" ? accent : "#ffffff");
+    let headerText = col(raw.headerText, contrast(headerBg, "#ffffff") >= contrast(headerBg, "#111827") ? "#ffffff" : "#111827");
+    if (contrast(headerBg, headerText) < 4.5)
+      headerText = contrast(headerBg, "#ffffff") >= contrast(headerBg, "#111827") ? "#ffffff" : "#111827";
+    const spacingName = pick(raw.spacing, Object.keys(CUSTOM_SPACING), "comfortable");
+    const fontSize = Math.max(13, Math.min(15.5, Number(raw.fontSize) || 14.5));
+    return {
+      name: String(raw.name || "Custom Made").replace(/[<>"']/g, "").trim().slice(0, 40) || "Custom Made",
+      layout, sidebar,
+      accent, headingColor, textColor, headerBg, headerText,
+      sidebarBg: mixHex(accent, "#ffffff", 0.92),
+      font: pick(raw.font, FONTS.map(f => f.id), "sans"),
+      headingStyle: pick(raw.headingStyle, CUSTOM_HEADINGS, "rule"),
+      spacing: spacingName,
+      photoShape: pick(raw.photoShape, CUSTOM_PHOTO_SHAPES, "circle"),
+      fontSize,
+      source: source === "ai" ? "ai" : "preset"
+    };
+  }
+  /* Honest local fallback: keyword-matched style presets. NOT AI. */
+  function presetDesignFromDescription(desc, industry, level) {
+    const d = (" " + String(desc || "") + " " + String(industry || "") + " " + String(level || "") + " ").toLowerCase();
+    const has = (...ws) => ws.some(w => d.includes(w));
+    let raw;
+    if (has("dark blue", "navy", "corporate", "bank", "finance", "executive", "formal"))
+      raw = { name: "Navy Corporate", layout: "header-band", accent: "#355c9a", headingColor: "#17365d", textColor: "#2b3a4a", headerBg: "#14213d", headerText: "#ffffff", font: "sans", headingStyle: "rule", spacing: "comfortable", photoShape: "rounded" };
+    else if (has("teal", "creative", "design", "colourful", "colorful", "modern", "fresh"))
+      raw = { name: "Creative Teal", layout: "sidebar-right", sidebar: true, accent: "#0e7c7b", headingColor: "#0b4f4e", textColor: "#2f3e46", headerBg: "#ffffff", font: "humanist", headingStyle: "accent-bar", spacing: "comfortable", photoShape: "circle" };
+    else if (has("minimal", "simple", "clean", "black", "white", "ats", "plain"))
+      raw = { name: "Minimal Clean", layout: "single", accent: "#111111", headingColor: "#111111", textColor: "#222222", headerBg: "#ffffff", font: "sans", headingStyle: "small-caps", spacing: "spacious", photoShape: "none" };
+    else if (has("green", "medical", "health", "nurse", "doctor"))
+      raw = { name: "Clinical Green", layout: "sidebar-right", sidebar: true, accent: "#1e6b3a", headingColor: "#14532d", textColor: "#2f3e46", headerBg: "#eef7f0", font: "sans", headingStyle: "band", spacing: "comfortable", photoShape: "rounded" };
+    else if (has("gold", "luxury", "premium", "senior", "director", "manager"))
+      raw = { name: "Executive Gold", layout: "header-band", accent: "#8a6d1f", headingColor: "#5c4a08", textColor: "#33302a", headerBg: "#1c2733", headerText: "#ffffff", font: "serif", headingStyle: "rule", spacing: "spacious", photoShape: "circle" };
+    else if (has("purple", "violet", "teacher", "academic", "education"))
+      raw = { name: "Academic Violet", layout: "single", accent: "#5a4a7a", headingColor: "#33284d", textColor: "#34313d", headerBg: "#ffffff", font: "serif", headingStyle: "boxed", spacing: "comfortable", photoShape: "rounded" };
+    else if (has("orange", "sales", "marketing", "warm", "bold"))
+      raw = { name: "Warm Sales", layout: "header-band", accent: "#c2610e", headingColor: "#7a3c08", textColor: "#3a2f28", headerBg: "#c2610e", headerText: "#ffffff", font: "humanist", headingStyle: "accent-bar", spacing: "comfortable", photoShape: "circle" };
+    else if (has("developer", "software", "it ", "tech", "engineer", "code"))
+      raw = { name: "Tech Slate", layout: "sidebar-left", sidebar: true, accent: "#0e7c7b", headingColor: "#0d1b2a", textColor: "#2b3a4a", headerBg: "#0d1b2a", headerText: "#ffffff", font: "mono", headingStyle: "small-caps", spacing: "compact", photoShape: "square" };
+    else if (has("gulf", "dubai", "uae", "saudi", "qatar", "photo"))
+      raw = { name: "Gulf Photo", layout: "sidebar-left", sidebar: true, accent: "#0e7c7b", headingColor: "#0b2a4a", textColor: "#2b3a4a", headerBg: "#0b2a4a", headerText: "#ffffff", font: "sans", headingStyle: "rule", spacing: "comfortable", photoShape: "rounded" };
+    else if (has("pink", "rose", "maroon", "red"))
+      raw = { name: "Rose Professional", layout: "sidebar-right", sidebar: true, accent: "#7a2434", headingColor: "#5c1a28", textColor: "#3a2b2e", headerBg: "#ffffff", font: "humanist", headingStyle: "accent-bar", spacing: "comfortable", photoShape: "circle" };
+    else
+      raw = { name: "Custom Blue", layout: "sidebar-right", sidebar: true, accent: "#355c9a", headingColor: "#17365d", textColor: "#2b3a4a", headerBg: "#ffffff", font: "sans", headingStyle: "rule", spacing: "comfortable", photoShape: "circle" };
+    return validateCustomDesign(raw, "preset");
+  }
+  const AI_TPL_CHOICES = {
+    industry: ["general", "corporate", "it", "medical", "education", "finance", "sales", "engineering", "creative", "gulf"],
+    style: ["corporate", "creative", "minimal", "executive", "fresh"],
+    colourTheme: ["navy-blue", "teal", "emerald", "gold", "purple", "maroon", "orange", "black-white", "slate"],
+    layout: ["single", "sidebar-right", "sidebar-left", "header-band"],
+    photo: ["on", "off"],
+    level: ["fresh", "experienced", "senior", "executive"]
+  };
+  function cleanTplChoices(c) {
+    c = (c && typeof c === "object") ? c : {};
+    const out = {};
+    Object.keys(AI_TPL_CHOICES).forEach(k => {
+      out[k] = AI_TPL_CHOICES[k].includes(c[k]) ? c[k] : AI_TPL_CHOICES[k][0];
+    });
+    if (!AI_TPL_CHOICES.layout.includes(c.layout)) out.layout = "sidebar-right";
+    if (!AI_TPL_CHOICES.colourTheme.includes(c.colourTheme)) out.colourTheme = "navy-blue";
+    if (!AI_TPL_CHOICES.level.includes(c.level)) out.level = "experienced";
+    if (!AI_TPL_CHOICES.photo.includes(c.photo)) out.photo = "on";
+    return out;
+  }
+  /* Honest local fallback from dropdown choices. NOT AI. */
+  function presetDesignFromChoices(choices) {
+    const c = cleanTplChoices(choices);
+    const palettes = {
+      "navy-blue": ["#355c9a", "#17365d", "#14213d"], "teal": ["#0e7c7b", "#0b4f4e", "#0b3b3a"],
+      "emerald": ["#1e6b3a", "#14532d", "#123524"], "gold": ["#8a6d1f", "#5c4a08", "#1c2733"],
+      "purple": ["#5a4a7a", "#33284d", "#2a2140"], "maroon": ["#7a2434", "#5c1a28", "#3d1220"],
+      "orange": ["#c2610e", "#7a3c08", "#8a4508"], "black-white": ["#111111", "#111111", "#111111"],
+      "slate": ["#475569", "#1e293b", "#202a36"]
+    };
+    const [accent, heading, headerBg] = palettes[c.colourTheme];
+    const fonts = { corporate: "sans", creative: "humanist", minimal: "sans", executive: "serif", fresh: "humanist" };
+    const headings = { corporate: "rule", creative: "accent-bar", minimal: "small-caps", executive: "rule", fresh: "band" };
+    const names = { corporate: "Corporate", creative: "Creative", minimal: "Minimal", executive: "Executive", fresh: "Fresh" };
+    return validateCustomDesign({
+      name: names[c.style] + " " + c.colourTheme.replace(/-/g, " ").replace(/\b\w/g, x => x.toUpperCase()),
+      layout: c.style === "minimal" && c.layout !== "header-band" ? "single" : c.layout,
+      sidebar: c.layout.startsWith("sidebar"),
+      accent, headingColor: heading, textColor: "#2b3a4a",
+      headerBg: c.layout === "header-band" ? headerBg : "#ffffff",
+      headerText: "#ffffff",
+      font: c.industry === "it" ? "mono" : fonts[c.style],
+      headingStyle: headings[c.style],
+      spacing: c.level === "fresh" ? "comfortable" : (c.style === "executive" ? "spacious" : "comfortable"),
+      photoShape: c.photo === "off" ? "none" : (c.style === "corporate" ? "rounded" : "circle")
+    }, "preset");
+  }
+  function presetDesignsFromChoices(choices) {
+    const c = cleanTplChoices(choices);
+    const base = presetDesignFromChoices(c);
+    const altLayout = c.layout === "single" ? "header-band"
+      : c.layout === "header-band" ? "sidebar-right"
+      : c.layout === "sidebar-right" ? "sidebar-left" : "sidebar-right";
+    const v2 = validateCustomDesign(Object.assign({}, base, {
+      name: base.name + " II", layout: altLayout, sidebar: altLayout.startsWith("sidebar"),
+      headingStyle: base.headingStyle === "rule" ? "accent-bar" : "rule",
+      headerBg: altLayout === "header-band" ? base.headingColor : "#ffffff"
+    }), "preset");
+    const v3 = validateCustomDesign(Object.assign({}, base, {
+      name: base.name + " III", layout: "single", sidebar: false,
+      headingStyle: "band", spacing: "spacious",
+      font: base.font === "serif" ? "sans" : "serif",
+      headerBg: "#ffffff"
+    }), "preset");
+    return [base, v2, v3];
+  }
+  function applyCustomDesign(s, design) {
+    const d = validateCustomDesign(design, design && design.source);
+    s.customDesign = d;
+    s.template = "custom";
+    s.accent = d.accent; s.accentDark = d.headingColor;
+    s.font = d.font; s.spacing = CUSTOM_SPACING[d.spacing]; s.fontSize = d.fontSize;
+    if (d.photoShape === "none") s.showPhoto = false;
+    return d;
   }
 
   /* ---------------- Storage (multiple CVs) ---------------- */
@@ -213,6 +376,8 @@
     if (!Array.isArray(out.hiddenSections)) out.hiddenSections = [];
     if (!out.sectionTitles) out.sectionTitles = {};
     if (!Array.isArray(out.addedSections)) out.addedSections = [];
+    out.customDesign = out.customDesign ? validateCustomDesign(out.customDesign, out.customDesign.source) : null;
+    if (out.template === "custom" && !out.customDesign) out.template = "modern";
     return out;
   }
 
@@ -333,7 +498,13 @@
   }
   function renderCV(s, opts) {
     opts = opts || {};
-    const tpl = TEMPLATES.find(t => t.id === s.template) || TEMPLATES[2];
+    const cd = (s.template === "custom" && s.customDesign)
+      ? validateCustomDesign(s.customDesign, s.customDesign.source) : null;
+    const tpl = cd
+      ? { id: "custom", name: cd.name, ats: false, cat: "Custom Made",
+          layout: cd.layout.startsWith("sidebar") ? "cols2" : "single",
+          accent: cd.accent, dark: cd.headingColor, desc: "Your custom-made design." }
+      : (TEMPLATES.find(t => t.id === s.template) || TEMPLATES[2]);
     const font = FONTS.find(f => f.id === s.font) || FONTS[0];
     const p = s.personal;
     const contactBits = [[p.callingCode, p.phone].filter(Boolean).join(" "), p.email,
@@ -341,7 +512,7 @@
       [p.address, p.city, p.region, p.postal, p.country].filter(Boolean).join(", "),
       p.linkedin, p.github, p.portfolio, p.website, ...lines(p.otherLinks)
     ].filter(x => x && String(x).trim());
-    const photo = s.showPhoto
+    const photo = (s.showPhoto && !(cd && cd.photoShape === "none"))
       ? (p.photo ? `<img class="photo" src="${esc(p.photo)}" alt="">`
                  : `<div class="photo-fallback" aria-hidden="true">${esc(initials(p.name))}</div>`)
       : "";
@@ -359,13 +530,16 @@
     }
     if (!mainHtml && !asideHtml)
       mainHtml = `<section><p class="empty-note">Fill in your details and your CV will appear here.</p></section>`;
-    const layoutClass = tpl.layout === "cols2" ? " cols-2" : "";
+    const layoutClass = tpl.layout === "cols2"
+      ? (cd && cd.layout === "sidebar-left" ? " cols-2 cols-2r" : " cols-2") : "";
     const headAside = tpl.layout === "gulf" && asideHtml ? `<aside>${asideHtml}</aside>` : "";
     const bodyAside = tpl.layout === "cols2" && asideHtml ? `<aside>${asideHtml}</aside>` : "";
-    const style = `--accent:${esc(s.accent || tpl.accent)};--accent-dark:${esc(s.accentDark || tpl.dark)};` +
+    const style = `--accent:${esc(cd ? cd.accent : (s.accent || tpl.accent))};--accent-dark:${esc(cd ? cd.headingColor : (s.accentDark || tpl.dark))};` +
+      (cd ? `--cv-text:${cd.textColor};--cv-heading:${cd.headingColor};--cv-header-bg:${cd.headerBg};--cv-header-text:${cd.headerText};--cv-sidebar-bg:${cd.sidebarBg};` : "") +
       `--cv-font:${font.stack};--cv-pad:${Number(s.margin) || 44}px;--cv-gap:${Number(s.spacing) || 18}px;` +
       `font-size:${Number(s.fontSize) || 14.5}px`;
-    return `<div class="cv t-${tpl.id}${layoutClass}${s.pageSize === "Letter" ? " letter" : ""}" style="${style}" ${opts.id ? `id="${esc(opts.id)}"` : ""}>
+    const customClass = cd ? ` layout-${cd.layout} heading-${cd.headingStyle} photo-${cd.photoShape}` : "";
+    return `<div class="cv t-${tpl.id}${customClass}${layoutClass}${s.pageSize === "Letter" ? " letter" : ""}" style="${style}" ${opts.id ? `id="${esc(opts.id)}"` : ""}>
       <div class="cv-head"><div class="head-flex">${photo}<div>
         <h1 class="name"${dirAttr(p.name)}>${esc((p.name || "").trim() || "Your Name")}</h1>
         ${p.title && p.title.trim() ? `<div class="role">${esc(p.title.trim())}</div>` : ""}
@@ -526,7 +700,9 @@
     if (pageInfo && pageInfo.pages > 2)
       add("warn", "CV is " + pageInfo.pages + " pages", "1 page suits under 5 years of experience; 2 pages is the usual maximum.", "design");
     else if (pageInfo) add("ok", "Fits on " + pageInfo.pages + (pageInfo.pages === 1 ? " page" : " pages"), "", "design");
-    const tpl = TEMPLATES.find(t => t.id === s.template);
+    const tpl = s.template === "custom"
+      ? { id: "custom", ats: false, name: (s.customDesign && s.customDesign.name) || "Custom Made" }
+      : TEMPLATES.find(t => t.id === s.template);
     if (tpl && !tpl.ats)
       add("warn", "Template is design-led, not ATS-first",
         "Two columns and photos can be scrambled by job portals. For Rozee/Indeed/LinkedIn, switch to ATS Single Column or Minimal.", "design");
@@ -644,6 +820,11 @@
      personal identifiers typed inside job text are removed (see above). */
   function buildAiPayload(task, s, extra) {
     extra = extra || {};
+    if (task === "templateDesign") {
+      /* Design only: dropdown choices. No free-text prompt, no CV text,
+         no personal data is sent. */
+      return { payload: cleanTplChoices(extra.choices || extra), placeholderMap: {} };
+    }
     const map = buildPlaceholders(s);
     const ids = personalIdentifiers(s);
     const scrub = v => scrubText(v, map, ids);
@@ -758,10 +939,10 @@
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
-  function docxParagraph(text, style, bold, size) {
+  function docxParagraph(text, style, bold, size, color) {
     const pStyle = style ? `<w:pStyle w:val="${style}"/>` : "";
-    const rPr = (bold || size)
-      ? `<w:rPr>${bold ? "<w:b/>" : ""}${size ? `<w:sz w:val="${size}"/>` : ""}</w:rPr>` : "";
+    const rPr = (bold || size || color)
+      ? `<w:rPr>${bold ? "<w:b/>" : ""}${color ? `<w:color w:val="${color}"/>` : ""}${size ? `<w:sz w:val="${size}"/>` : ""}</w:rPr>` : "";
     return `<w:p><w:pPr>${pStyle}</w:pPr><w:r>${rPr}<w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r></w:p>`;
   }
   function buildDocx(s, coverText) {
@@ -770,8 +951,12 @@
       coverText.split(/\n/).forEach(l => body.push(docxParagraph(l, null, false, 22)));
     } else {
       const p = s.personal;
-      body.push(docxParagraph(p.name || "Your Name", "Title", true, 40));
-      if (p.title) body.push(docxParagraph(p.title, null, true, 26));
+      const cd = (s.template === "custom" && s.customDesign)
+        ? validateCustomDesign(s.customDesign, s.customDesign.source) : null;
+      const headCol = cd ? cd.headingColor.slice(1).toUpperCase() : null;
+      const accentCol = cd ? cd.accent.slice(1).toUpperCase() : null;
+      body.push(docxParagraph(p.name || "Your Name", "Title", true, 40, headCol));
+      if (p.title) body.push(docxParagraph(p.title, null, true, 26, accentCol));
       const contact = [p.phone, p.email, p.whatsapp,
         [p.address, p.city, p.country].filter(Boolean).join(", "),
         p.linkedin, p.github, p.portfolio].filter(Boolean).join(" | ");
@@ -817,15 +1002,22 @@
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body.join("")}
 <w:sectPr><w:pgSz w:w="${s && s.pageSize === "Letter" ? 12240 : 11906}" w:h="${s && s.pageSize === "Letter" ? 15840 : 16838}"/>
 <w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>`;
+    const cdStyles = (s && s.template === "custom" && s.customDesign)
+      ? validateCustomDesign(s.customDesign, s.customDesign.source) : null;
+    const docxFont = cdStyles
+      ? ({ sans: "Calibri", serif: "Georgia", humanist: "Trebuchet MS", mono: "Consolas" }[cdStyles.font] || "Calibri")
+      : "Calibri";
+    const docxHeading = cdStyles ? cdStyles.headingColor.slice(1).toUpperCase() : "0B2A4A";
+    const docxText = cdStyles ? cdStyles.textColor.slice(1).toUpperCase() : null;
     const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>
-<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr></w:style>
+<w:rPr><w:rFonts w:ascii="${docxFont}" w:hAnsi="${docxFont}"/><w:sz w:val="22"/>${docxText ? `<w:color w:val="${docxText}"/>` : ""}</w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/>
 <w:rPr><w:b/><w:sz w:val="40"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/>
 <w:pPr><w:spacing w:before="280" w:after="100"/><w:keepNext/></w:pPr>
-<w:rPr><w:b/><w:sz w:val="26"/><w:color w:val="0B2A4A"/></w:rPr></w:style>
+<w:rPr><w:b/><w:sz w:val="26"/><w:color w:val="${docxHeading}"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/>
 <w:pPr><w:spacing w:before="180" w:after="60"/><w:keepNext/></w:pPr>
 <w:rPr><w:b/><w:sz w:val="23"/></w:rPr></w:style></w:styles>`;
@@ -996,6 +1188,6 @@
     ASIDE_SECTIONS, blankItem, blankCV, sampleCV, loadStore, saveStore, activeCV,
     normalizeCV, renderCV, sectionHtml, sectionTitle, cvPlainText, fileBaseName,
     checkCV, parseDateLoose, scrubText, personalIdentifiers, buildPlaceholders, restorePlaceholders,
-    buildAiPayload, buildDocx, extractDocxText, extractPdfText, parseCvText, zipStore
+    buildAiPayload, buildDocx, validateCustomDesign, presetDesignFromDescription, presetDesignFromChoices, presetDesignsFromChoices, cleanTplChoices, AI_TPL_CHOICES, applyCustomDesign, CUSTOM_LAYOUTS, CUSTOM_HEADINGS, CUSTOM_PHOTO_SHAPES, extractDocxText, extractPdfText, parseCvText, zipStore
   };
 })();

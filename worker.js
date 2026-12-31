@@ -56,6 +56,7 @@ const TASKS = new Set([
   "tailor",
   "coverLetter",
   "romanUrdu",
+  "templateDesign",
 ]);
 
 // EEA + UK + Switzerland. Google's free-tier Gemini terms do not allow
@@ -68,6 +69,12 @@ const BLOCKED_COUNTRIES = new Set([
 ]);
 
 const STRING_FIELDS = [
+  "industry",
+  "style",
+  "colourTheme",
+  "layout",
+  "photo",
+  "level",
   "jobTitle",
   "targetJobTitle",
   "text",
@@ -90,6 +97,7 @@ const SYSTEM_INSTRUCTION = [
   'For the "skills" task: suggest skills commonly expected for the job title, but mark them as suggestions by putting them in the skills array only; do not claim the user already has them.',
   'For the "tailor" task: matchingKeywords are keywords present in both the job description and the user text; missingKeywords are job-description keywords not in the user text; do not claim the user has the missing ones.',
   'For the "romanUrdu" task: translate the Roman Urdu input into professional English CV wording, adding nothing new.',
+  'For the "templateDesign" task: return ONLY design tokens in the designs array (exactly 3 different variants). Never write CV content, names, jobs or text for the CV. Choose only from the allowed token values listed in the task instruction.',
   "Output ONLY the JSON object.",
 ].join(" ");
 
@@ -112,6 +120,8 @@ const TASK_INSTRUCTIONS = {
     "Draft a concise cover letter in the text field for the target job, using only the supplied facts and keeping placeholders such as [Employer 1] exactly as given. Use the supplied tone if present. Do not invent a recipient name, company facts, dates or achievements.",
   romanUrdu:
     "Translate the Roman Urdu input into professional English CV wording in the text field, adding nothing new.",
+  templateDesign:
+    "Design 3 different professional CV template variants from the dropdown choices (industry, style, colourTheme, layout, photo, level). Return exactly 3 objects in the designs array. Each design may ONLY use these values: layout one of single|sidebar-right|sidebar-left|header-band (respect the requested layout for variant 1, vary sensibly for 2 and 3); accent, headingColor, textColor, headerBg, headerText as #rrggbb hex colours matching the requested colourTheme, readable on white paper (textColor dark); font one of sans|serif|humanist|mono; headingStyle one of rule|band|accent-bar|small-caps|boxed; spacing one of compact|comfortable|spacious; photoShape one of circle|rounded|square|none (none only if photo is off); sidebar true only for sidebar layouts; name a short design name (max 4 words); fontSize between 13 and 15.5. Never include CV content, personal details or any other fields.",
 };
 
 // Gemini structured-output schema matching the contract result object.
@@ -125,6 +135,27 @@ const RESULT_SCHEMA = {
     matchingKeywords: { type: "ARRAY", items: { type: "STRING" } },
     missingKeywords: { type: "ARRAY", items: { type: "STRING" } },
     needsInfo: { type: "ARRAY", items: { type: "STRING" } },
+    designs: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          layout: { type: "STRING", enum: ["single", "sidebar-right", "sidebar-left", "header-band"] },
+          sidebar: { type: "BOOLEAN" },
+          accent: { type: "STRING" },
+          headingColor: { type: "STRING" },
+          textColor: { type: "STRING" },
+          headerBg: { type: "STRING" },
+          headerText: { type: "STRING" },
+          font: { type: "STRING", enum: ["sans", "serif", "humanist", "mono"] },
+          headingStyle: { type: "STRING", enum: ["rule", "band", "accent-bar", "small-caps", "boxed"] },
+          spacing: { type: "STRING", enum: ["compact", "comfortable", "spacious"] },
+          photoShape: { type: "STRING", enum: ["circle", "rounded", "square", "none"] },
+          fontSize: { type: "NUMBER" },
+        },
+      },
+    },
   },
 };
 
@@ -157,6 +188,7 @@ export default {
           aiConfigured: Boolean(env && env.GEMINI_API_KEY),
           turnstileConfigured: Boolean(env && env.TURNSTILE_SECRET),
           model: modelName(env),
+          templateDesign: true,
         },
         allowedOrigin
       );
@@ -558,8 +590,37 @@ function validateResult(value) {
     if (clean.length > 0) result[field] = clean;
   }
 
+  if (value.designs !== undefined && value.designs !== null) {
+    if (!Array.isArray(value.designs)) return null;
+    const designs = value.designs.slice(0, 3).map(validateDesign).filter(Boolean);
+    if (designs.length) result.designs = designs;
+  }
   if (Object.keys(result).length === 0) return null;
   return result;
+}
+
+// Design tokens are re-validated server-side too; the client clamps again.
+function validateDesign(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+  const pick = (v, list, dflt) => (list.includes(v) ? v : dflt);
+  const col = (v, dflt) =>
+    (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v.trim()) ? v.trim().toLowerCase() : dflt);
+  const layout = pick(d.layout, ["single", "sidebar-right", "sidebar-left", "header-band"], "single");
+  return {
+    name: String(d.name || "Custom Made").replace(/[<>"']/g, "").trim().slice(0, 40) || "Custom Made",
+    layout,
+    sidebar: layout.startsWith("sidebar"),
+    accent: col(d.accent, "#355c9a"),
+    headingColor: col(d.headingColor, "#1e293b"),
+    textColor: col(d.textColor, "#334155"),
+    headerBg: col(d.headerBg, "#ffffff"),
+    headerText: col(d.headerText, "#111827"),
+    font: pick(d.font, ["sans", "serif", "humanist", "mono"], "sans"),
+    headingStyle: pick(d.headingStyle, ["rule", "band", "accent-bar", "small-caps", "boxed"], "rule"),
+    spacing: pick(d.spacing, ["compact", "comfortable", "spacious"], "comfortable"),
+    photoShape: pick(d.photoShape, ["circle", "rounded", "square", "none"], "circle"),
+    fontSize: Math.max(13, Math.min(15.5, Number(d.fontSize) || 14.5)),
+  };
 }
 
 // --- Small helpers --------------------------------------------------------------
