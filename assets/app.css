@@ -853,30 +853,31 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
 
 /* ---------- v2.6 International Career Studio: home ---------- */
 .eyebrow.teal{background:var(--soft-teal);color:var(--teal-text)}
-/* hero: layered composition with a transform-only circular orbit.
-   Settled slots match the JS orbit; while spinning JS writes transform,
-   opacity and z-index per frame and CSS transitions stay out of the way. */
+/* hero: TRUE 360-degree 3D ring. Three templates sit on a circle at
+   rotateY 0deg / 120deg / 240deg, pushed out by --ring-radius; JS rotates
+   the whole ring around Y (football-style spin). Each card is double-sided
+   (front + flipped back face) so rear templates read correctly, not
+   mirrored. */
 .hero-stage{min-height:520px}
-.hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+.hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y;
+  perspective:1250px;perspective-origin:50% 46%;
+  --card-w:280px;--card-h:408px;--ring-radius:232px}
 .hero-carousel.dragging{cursor:grabbing}
-.hero-carousel.spinning .hero-preview,
-.hero-carousel.spinning .hero-preview .thumb-wrap{transition:none}
-.hero-carousel.spinning .hero-preview{transform-origin:top left;will-change:transform,opacity}
-.hero-carousel.spinning .hero-preview:hover{transform:inherit}
-.hero-carousel .hero-preview{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.hero-ring{position:absolute;left:50%;top:47%;width:0;height:0;
+  transform-style:preserve-3d;will-change:transform}
+.hero-carousel .hero-preview{position:absolute;left:calc(var(--card-w) / -2);
+  top:calc(var(--card-h) / -2);width:var(--card-w);height:var(--card-h);
+  transform-style:preserve-3d;-webkit-user-drag:none;user-select:none;
+  -webkit-user-select:none}
 .hero-carousel.dragging .hero-preview{pointer-events:none}
-.hero-preview{transition:transform .9s cubic-bezier(.22,.61,.36,1),opacity .9s ease}
-.hero-preview.pos-0{left:2%;top:3%;width:56%;z-index:30;transform:none;opacity:1}
-.hero-preview.pos-0 .thumb-wrap{height:460px}
-.hero-preview.pos-1{left:50%;top:9%;width:47%;z-index:20;transform:rotate(3deg);opacity:.96}
-.hero-preview.pos-1 .thumb-wrap{height:386px}
-.hero-preview.pos-2{left:26%;top:33%;width:38%;z-index:10;transform:rotate(-3deg);opacity:.88}
-.hero-preview.pos-2 .thumb-wrap{height:313px}
-.hero-preview.pos-0:hover{transform:translateY(-4px)}
-.hero-preview.pos-1:hover{transform:rotate(3deg) translateY(-4px)}
-.hero-preview.pos-2:hover{transform:rotate(-3deg) translateY(-4px)}
+.hero-face{position:absolute;inset:0;display:block;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hero-face-back{transform:rotateY(180deg)}
+.hero-face .thumb-wrap{display:block;height:100%;overflow:hidden;background:#fff;
+  border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 24px 48px rgba(20,35,59,.22)}
 .hero-preview-name{display:none}
-.carousel-controls{position:absolute;left:2%;bottom:-6px;z-index:5;display:flex;align-items:center;gap:2px;opacity:.75}
+.carousel-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;z-index:5;display:flex;align-items:center;gap:2px;opacity:.75}
 .carousel-controls:hover,.carousel-controls:focus-within{opacity:1}
 .carousel-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
   background:var(--surface);color:var(--muted);display:grid;place-items:center;
@@ -888,16 +889,11 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
   transition:width .35s,background .35s}
 .carousel-dot.active span{width:22px;background:var(--primary)}
 @media(max-width:1020px){.hero-stage{min-height:470px}
-  .hero-preview.pos-0 .thumb-wrap{height:420px}.hero-preview.pos-1 .thumb-wrap{height:353px}
-  .hero-preview.pos-2 .thumb-wrap{height:286px}}
+  .hero-carousel{--card-w:252px;--card-h:368px;--ring-radius:208px;perspective:1100px}}
 @media(max-width:520px){.hero-stage{min-height:430px}
-  .hero-preview.pos-0{width:62%}.hero-preview.pos-0 .thumb-wrap{height:360px}
-  .hero-preview.pos-1{left:47%;top:10%;width:51%}.hero-preview.pos-1 .thumb-wrap{height:295px}
-  .hero-preview.pos-2{left:23%;top:35%;width:41%}
-  .hero-preview.pos-2 .thumb-wrap{height:238px}
-  .carousel-controls{left:0;bottom:-10px}}
-@media(prefers-reduced-motion:reduce){.hero-preview,.hero-preview .thumb-wrap,
-  .carousel-dot span{transition:none}}
+  .hero-carousel{--card-w:198px;--card-h:290px;--ring-radius:138px;perspective:850px}
+  .carousel-controls{bottom:-10px}}
+@media(prefers-reduced-motion:reduce){.carousel-dot span{transition:none}}
 /* gallery: 3-col desktop, 4 wide, white preview areas, filter scroll mobile */
 .tpl-strip{grid-template-columns:repeat(3,1fr)}
 @media(min-width:1500px){.wrap{max-width:1320px}.tpl-strip{grid-template-columns:repeat(4,1fr)}}
