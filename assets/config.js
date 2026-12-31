@@ -11,8 +11,8 @@ window.ABSLOCV_CONFIG = {
   contactEmail: "info@abslorank.top",
 
   /* AI (Cloudflare Worker + Gemini). Empty = AI honestly shown as off. */
-  workerUrl: "",          // e.g. "https://abslocv-ai.<account>.workers.dev"
-  turnstileSiteKey: "",   // public site key from Cloudflare Turnstile (not a secret)
+  workerUrl: "https://abslocv-ai.abslorank.workers.dev",          // e.g. "https://abslocv-ai.<account>.workers.dev"
+  turnstileSiteKey: "0x4AAAAAAHK7dW2DSRND29Xv",   // public site key from Cloudflare Turnstile (not a secret)
   aiModelLabel: "Gemini Flash",
   aiDailyPerVisitor: 8,   // must match worker DAILY_AI_PER_VISITOR
   aiSiteDailyCap: 150,    // must match worker SITE_DAILY_AI_CAP
@@ -24,5 +24,5 @@ window.ABSLOCV_CONFIG = {
   adsensePublisherId: "",
 
   storageKey: "abslocv-v2",
-  version: "2.0.0"
+  version: "2.0.1"
 };
