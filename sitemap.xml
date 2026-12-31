@@ -1,8 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://cv.abslorank.top/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://cv.abslorank.top/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://cv.abslorank.top/templates/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cv.abslorank.top/builder/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://cv.abslorank.top/cover-letter/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-checker/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-examples/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-examples/sales-executive/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-examples/teacher/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-examples/nurse/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-examples/software-developer/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-examples/accountant/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/cv-examples/customer-service/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/how-to-write-a-cv/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/how-to-write-a-cv-in-pakistan/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/ats-friendly-cv-guide/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/cv-for-fresh-graduates-no-experience/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/cv-for-gulf-jobs-dubai-saudi-qatar/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/cv-mistakes-that-reject-you/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/professional-summary-examples/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/skills-section-cv-guide/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/blog/cv-vs-resume-difference/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/faq/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/about/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/contact/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/privacy/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/terms/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://cv.abslorank.top/disclaimer/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>
