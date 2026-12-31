@@ -13,37 +13,37 @@
 
   /* ---------------- Templates ---------------- */
   const TEMPLATES = [
-    { id: "ats", name: "ATS Single Column", ats: true, layout: "single", tags: ["ats", "corporate"], accent: "#333333", dark: "#111111",
+    { id: "ats", name: "ATS Single Column", ats: true, cat: "ATS-Friendly", layout: "single", tags: ["ats", "corporate"], accent: "#333333", dark: "#111111",
       desc: "Safest for Rozee, Indeed and LinkedIn portals. One column, no photo, plain headings software can read." },
-    { id: "classic", name: "Classic Corporate", ats: true, layout: "single", tags: ["ats", "corporate"], accent: "#123a63", dark: "#0b2a4a",
+    { id: "classic", name: "Classic Corporate", ats: true, cat: "ATS-Friendly", layout: "single", tags: ["ats", "corporate"], accent: "#123a63", dark: "#0b2a4a",
       desc: "Traditional corporate layout with a serif name. Single column, portal-safe." },
-    { id: "modern", name: "Modern Two-Column", ats: false, layout: "cols2", tags: ["creative"], accent: "#0e7c7b", dark: "#0b2a4a",
+    { id: "modern", name: "Modern Two-Column", ats: false, cat: "Corporate", layout: "cols2", tags: ["creative"], accent: "#0e7c7b", dark: "#0b2a4a",
       desc: "Colour header with a skills sidebar. Great for emailing a person; portals may scramble two columns." },
-    { id: "executive", name: "Executive", ats: false, layout: "single", tags: ["corporate"], accent: "#8a6d1f", dark: "#14202e",
+    { id: "executive", name: "Executive", ats: false, cat: "Corporate", layout: "single", tags: ["corporate"], accent: "#8a6d1f", dark: "#14202e",
       desc: "Dark centred header with gold rules for senior and management roles." },
-    { id: "fresh", name: "Fresh Graduate", ats: false, layout: "cols2", tags: ["fresh"], accent: "#0e7c7b", dark: "#0b2a4a",
+    { id: "fresh", name: "Fresh Graduate", ats: false, cat: "ATS-Friendly", layout: "cols2", tags: ["fresh"], accent: "#0e7c7b", dark: "#0b2a4a",
       desc: "Friendly layout that puts education, projects and skills first when experience is short." },
-    { id: "it", name: "IT / Developer", ats: false, layout: "cols2", tags: ["creative"], accent: "#0e7c7b", dark: "#0d1b2a",
+    { id: "it", name: "IT / Developer", ats: false, cat: "Industry", layout: "cols2", tags: ["creative"], accent: "#0e7c7b", dark: "#0d1b2a",
       desc: "Mono-spaced, dark header, skills-forward. Built for developers and IT roles." },
-    { id: "teacher", name: "Teacher / Academic", ats: true, layout: "single", tags: ["ats", "corporate"], accent: "#5a4a7a", dark: "#33284d",
+    { id: "teacher", name: "Teacher / Academic", ats: true, cat: "Industry", layout: "single", tags: ["ats", "corporate"], accent: "#5a4a7a", dark: "#33284d",
       desc: "Serif academic layout with room for publications, research and conferences." },
-    { id: "medical", name: "Medical", ats: false, layout: "cols2", tags: ["corporate"], accent: "#0e7c7b", dark: "#0a4a4a",
+    { id: "medical", name: "Medical", ats: false, cat: "Industry", layout: "cols2", tags: ["corporate"], accent: "#0e7c7b", dark: "#0a4a4a",
       desc: "Clean clinical layout; licences and certifications are easy to scan." },
-    { id: "engineering", name: "Engineering", ats: false, layout: "cols2", tags: ["corporate"], accent: "#33546e", dark: "#22374c",
+    { id: "engineering", name: "Engineering", ats: false, cat: "Industry", layout: "cols2", tags: ["corporate"], accent: "#33546e", dark: "#22374c",
       desc: "Structured, squared-off layout for engineers and technicians." },
-    { id: "finance", name: "Accounting / Finance", ats: true, layout: "single", tags: ["ats", "corporate"], accent: "#22374c", dark: "#16283a",
+    { id: "finance", name: "Accounting / Finance", ats: true, cat: "Corporate", layout: "single", tags: ["ats", "corporate"], accent: "#22374c", dark: "#16283a",
       desc: "Sober serif layout with aligned dates for accounting and finance roles." },
-    { id: "sales", name: "Sales / Marketing", ats: false, layout: "cols2", tags: ["creative"], accent: "#c2610e", dark: "#7a3c08",
+    { id: "sales", name: "Sales / Marketing", ats: false, cat: "Industry", layout: "cols2", tags: ["creative"], accent: "#c2610e", dark: "#7a3c08",
       desc: "Warm colour header that leads with achievements and numbers." },
-    { id: "creative", name: "Creative (Restrained)", ats: false, layout: "single", tags: ["creative"], accent: "#0e7c7b", dark: "#1d2733",
+    { id: "creative", name: "Creative (Restrained)", ats: false, cat: "Industry", layout: "single", tags: ["creative"], accent: "#0e7c7b", dark: "#1d2733",
       desc: "Large light name and quiet rules. Creative without looking unprofessional." },
-    { id: "gulf", name: "Gulf Job Style", ats: false, layout: "gulf", tags: ["gulf"], accent: "#0e7c7b", dark: "#0b2a4a",
+    { id: "gulf", name: "Gulf Job Style", ats: false, cat: "Regional", layout: "gulf", tags: ["gulf"], accent: "#0e7c7b", dark: "#0b2a4a",
       desc: "Photo sidebar with personal details, as commonly expected for UAE, Saudi and Qatar applications." },
-    { id: "biodata", name: "Pakistani Bio-Data", ats: false, layout: "single", tags: ["pakistan"], accent: "#444444", dark: "#111111",
+    { id: "biodata", name: "Pakistani Bio-Data", ats: false, cat: "Regional", layout: "single", tags: ["pakistan"], accent: "#444444", dark: "#111111",
       desc: "Traditional bio-data tables: father's name, CNIC, date of birth and declaration." },
-    { id: "europass", name: "Europass-Inspired", ats: false, layout: "single", tags: ["corporate"], accent: "#123a63", dark: "#0b2a4a",
+    { id: "europass", name: "Europass-Inspired", ats: false, cat: "Regional", layout: "single", tags: ["corporate"], accent: "#123a63", dark: "#0b2a4a",
       desc: "European-style section bands and personal-information table. Original layout, not an official Europass document." },
-    { id: "minimal", name: "Minimal Black & White", ats: true, layout: "single", tags: ["ats"], accent: "#111111", dark: "#111111",
+    { id: "minimal", name: "Minimal Black & White", ats: true, cat: "ATS-Friendly", layout: "single", tags: ["ats"], accent: "#111111", dark: "#111111",
       desc: "Plain black and white, no photo. Prints perfectly on any printer and parses cleanly." }
   ];
   const FONTS = [
@@ -64,10 +64,10 @@
   ];
   const ASIDE_SECTIONS = ["skills", "languages", "certifications", "hobbies", "memberships"];
   const LIST_FIELDS = {
-    experience: [["title", "Job title"], ["company", "Company"], ["city", "City"], ["start", "Start (e.g. Jan 2023)"], ["end", "End (e.g. Dec 2025)"], ["current", "Currently working here", "check"], ["duties", "Duties (one per line)", "area"], ["achievements", "Achievements (one per line, add numbers if you have them)", "area"]],
+    experience: [["title", "Job title"], ["company", "Company"], ["city", "City"], ["country", "Country"], ["employmentType", "Employment type", "emptype"], ["workMode", "Work mode", "workmode"], ["start", "Start (e.g. Jan 2023)"], ["end", "End (e.g. Dec 2025)"], ["current", "Currently working here", "check"], ["duties", "Responsibilities (one per line)", "area"], ["achievements", "Achievements (one per line, add numbers if you have them)", "area"], ["skillsUsed", "Skills / technologies used (comma separated)"]],
     internships: [["title", "Role"], ["company", "Organisation"], ["city", "City"], ["start", "Start"], ["end", "End"], ["current", "Currently here", "check"], ["duties", "What you did (one per line)", "area"]],
     volunteer: [["title", "Role"], ["company", "Organisation"], ["city", "City"], ["start", "Start"], ["end", "End"], ["current", "Currently here", "check"], ["duties", "What you did (one per line)", "area"]],
-    education: [["level", "Level", "level"], ["degree", "Degree / Qualification"], ["major", "Major / Subjects"], ["institute", "Institute"], ["board", "Board / University"], ["city", "City"], ["start", "Start year"], ["end", "End year"], ["grade", "Grade / CGPA / Percentage"], ["thesis", "Thesis / Final project (optional)"]],
+    education: [["eduCountry", "Country of education", "educountry"], ["level", "Qualification preset (or type custom below)", "level"], ["degree", "Qualification / Degree (exact name as awarded)"], ["major", "Field of study / Major"], ["minor", "Minor / Specialization (optional)"], ["institute", "Institution (school / college / university)"], ["board", "Board / Awarding authority"], ["city", "City"], ["start", "Start date / year"], ["end", "End date / year"], ["studying", "Currently studying", "check"], ["expectedGrad", "Expected graduation (if studying)"], ["grade", "Grade / GPA / Percentage"], ["gradeScale", "Grade scale (e.g. 4.0, 100%)"], ["classification", "Classification / Division / Honors"], ["coursework", "Relevant coursework (optional)"], ["thesis", "Thesis / Research (optional)"], ["eduAchievements", "Achievements (optional)", "area"], ["eduDesc", "Description (optional)", "area"]],
     skills: [["name", "Skill"], ["category", "Category", "skillcat"], ["level", "Level (optional)", "skilllevel"]],
     projects: [["name", "Project name"], ["link", "Link (optional)"], ["desc", "Description", "area"]],
     certifications: [["name", "Certificate"], ["issuer", "Issued by"], ["year", "Year"]],
@@ -93,9 +93,11 @@
     return {
       id: uid(), label: label || "My CV", template: "modern",
       accent: "#b4552d", accentDark: "#14213d", font: "sans", fontSize: 14.5,
-      spacing: 18, margin: 44, pageSize: "A4", showPhoto: true,
-      personal: { name: "", title: "", photo: "", phone: "", email: "", whatsapp: "",
-        address: "", city: "", country: "", linkedin: "", github: "", portfolio: "", otherLinks: "" },
+      spacing: 18, margin: 44, pageSize: "A4", showPhoto: false,
+      targetCountry: "", residenceCountry: "", uiLang: "en",
+      personal: { name: "", title: "", photo: "", phone: "", callingCode: "", email: "", whatsapp: "",
+        address: "", city: "", region: "", postal: "", country: "", linkedin: "", github: "",
+        portfolio: "", website: "", otherLinks: "" },
       extra: { fatherName: "", cnic: "", dob: "", gender: "", marital: "", nationality: "",
         religion: "", passport: "", licence: "", visa: "" },
       showExtra: false, summary: "", objective: "",
@@ -105,7 +107,7 @@
         education: [blankItem("education")], skills: [], projects: [], certifications: [],
         courses: [], training: [], languages: [], awards: [], publications: [], research: [],
         memberships: [], conferences: [], hobbies: [], references: [] },
-      custom: [], referencesOnRequest: false, declaration: "", signature: "", addedSections: []
+      custom: [], referencesOnRequest: false, referencesPublic: false, declaration: "", signature: "", addedSections: []
     };
   }
   function sampleCV() {
@@ -114,6 +116,7 @@
       phone: "+92 300 1234567", email: "ali.raza@example.com", whatsapp: "+92 300 1234567",
       address: "", city: "Lahore", country: "Pakistan",
       linkedin: "linkedin.com/in/aliraza", github: "", portfolio: "", otherLinks: "" };
+    s.targetCountry = "Pakistan"; s.residenceCountry = "Pakistan";
     s.summary = "Sales executive with 3 years of experience in retail and B2B sales. Known for building long-term customer relationships, consistently beating monthly targets and keeping accurate records in CRM tools.";
     s.lists.experience = [
       Object.assign(blankItem("experience"), { title: "Sales Executive", company: "ABC Traders", city: "Lahore",
@@ -262,7 +265,7 @@
         inner = `<p class="summary"${dirAttr(s.declaration)}>${esc(s.declaration.trim())}</p>`;
       if (s.signature) inner += `<div class="sig"><img src="${esc(s.signature)}" alt="Signature"></div>`;
     } else if (id === "references") {
-      const refs = L.references.filter(r => r.name);
+      const refs = s.referencesPublic ? L.references.filter(r => r.name) : [];
       if (refs.length) inner = refs.map(r =>
         `<div class="entry"><h3>${esc(r.name)}</h3><p>${esc([r.role, r.contact].filter(Boolean).join(" · "))}</p></div>`).join("");
       else if (s.referencesOnRequest) inner = `<p class="summary">References available on request.</p>`;
@@ -279,17 +282,25 @@
       if (h.length) inner = `<ul class="plain">${h.map(x => `<li>${esc(x.name)}</li>`).join("")}</ul>`;
     } else if (["experience", "internships", "volunteer"].includes(id)) {
       inner = L[id].filter(x => x.title || x.company).map(x =>
-        entryHtml(x.title, [x.company, x.city].filter(Boolean).join(", "), dateRange(x),
-          [...lines(x.duties), ...lines(x.achievements)])).join("");
+        entryHtml(x.title, [x.company, x.city, x.country,
+          [x.employmentType, x.workMode].filter(Boolean).join(" · ")].filter(Boolean).join(", "),
+          dateRange(x),
+          [...lines(x.duties), ...lines(x.achievements),
+           x.skillsUsed ? "Skills: " + x.skillsUsed : ""])).join("");
     } else if (id === "education") {
       inner = L.education.filter(x => x.degree || x.institute).map(x => {
-        const org = [x.institute, x.board, x.city].filter(Boolean).join(", ");
+        const org = [x.institute, x.board, x.city, x.eduCountry].filter(Boolean).join(", ");
         const bits = [];
         if (x.major) bits.push("Major: " + x.major);
-        if (x.grade) bits.push("Grade: " + x.grade);
+        if (x.minor) bits.push("Minor: " + x.minor);
+        if (x.grade) bits.push("Grade: " + x.grade + (x.gradeScale ? " (" + x.gradeScale + ")" : ""));
+        if (x.classification) bits.push(x.classification);
+        if (x.coursework) bits.push("Coursework: " + x.coursework);
         if (x.thesis) bits.push("Thesis: " + x.thesis);
-        return entryHtml([x.level, x.degree].filter(Boolean).join(" — ") || x.degree, org,
-          [x.start, x.end].filter(Boolean).join(" — "), bits);
+        bits.push(...lines(x.eduAchievements), ...lines(x.eduDesc));
+        const endLbl = x.studying ? ("Expected " + (x.expectedGrad || "graduation")) : x.end;
+        return entryHtml(x.degree || x.level, org,
+          [x.start, endLbl].filter(Boolean).join(" — "), bits);
       }).join("");
     } else if (id === "projects") {
       inner = L.projects.filter(x => x.name).map(x =>
@@ -325,10 +336,10 @@
     const tpl = TEMPLATES.find(t => t.id === s.template) || TEMPLATES[2];
     const font = FONTS.find(f => f.id === s.font) || FONTS[0];
     const p = s.personal;
-    const contactBits = [p.phone, p.email,
+    const contactBits = [[p.callingCode, p.phone].filter(Boolean).join(" "), p.email,
       p.whatsapp && p.whatsapp !== p.phone ? "WhatsApp: " + p.whatsapp : "",
-      [p.address, p.city, p.country].filter(Boolean).join(", "),
-      p.linkedin, p.github, p.portfolio, ...lines(p.otherLinks)
+      [p.address, p.city, p.region, p.postal, p.country].filter(Boolean).join(", "),
+      p.linkedin, p.github, p.portfolio, p.website, ...lines(p.otherLinks)
     ].filter(x => x && String(x).trim());
     const photo = s.showPhoto
       ? (p.photo ? `<img class="photo" src="${esc(p.photo)}" alt="">`
@@ -522,6 +533,23 @@
     else add("ok", "ATS-friendly template", "", "design");
     if (hasUrdu(JSON.stringify(s.personal) + s.summary))
       add("warn", "Urdu-script text detected", "Check the PDF carefully after download — some printers and portals handle Urdu script poorly.", "personal");
+    /* ATS readability additions (still no score) */
+    const stdTitles = new Set(SECTION_DEFS.map(d => d[1].toLowerCase()));
+    const unusual = Object.values(s.sectionTitles || {}).filter(t => t && !stdTitles.has(String(t).toLowerCase()));
+    if (unusual.length) add("warn", "Unusual section title(s): " + unusual.join(", "),
+      "Portals recognise standard headings (Work Experience, Education, Skills). Creative titles can be missed.", "design");
+    else add("ok", "Standard section headings", "", "design");
+    if (s.showPhoto && p.photo && tpl && tpl.ats)
+      add("warn", "Photo on an ATS template", "Many portals ignore or mishandle photos. Keep the photo version for direct email where a photo is expected.", "design");
+    const bulletTexts = s.lists.experience.flatMap(x => [...lines(x.duties), ...lines(x.achievements)]);
+    const noVerb = bulletTexts.filter(b => b.length > 12 && !/^[A-Z][a-z]+(ed|d|s)?\b/.test(b) && !/^\d/.test(b)).length;
+    if (bulletTexts.length >= 3 && noVerb > bulletTexts.length / 2)
+      add("warn", "Many bullets do not start with an action verb",
+        "Start bullets with verbs like Managed, Built, Reduced, Trained — then the result.", "experience");
+    if (!s.targetCountry)
+      add("warn", "No target job market selected",
+        "Choose where you are applying (Personal step) for paper-size, photo and terminology guidance.", "personal");
+    else add("ok", "Target job market: " + s.targetCountry, "", "personal");
     return items;
   }
 

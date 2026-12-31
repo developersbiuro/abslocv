@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const C = window.AbsloCV, CFG = window.ABSLOCV_CONFIG || {};
+  const G = window.AbsloGlobal, EDU = window.AbsloEducation;
   const esc = C.esc;
   let store = C.loadStore();
   store.cvs = store.cvs.map(C.normalizeCV);
@@ -116,7 +117,14 @@
       if (kind === "check")
         return `<div class="field"><label class="check"><input type="checkbox" data-bind="${bind}" ${item[f] ? "checked" : ""}> ${esc(label)}</label></div>`;
       if (kind === "area") return field(label, bind, item[f], { area: true });
-      if (kind === "level") return field(label, bind, item[f], { select: ["", ...C.EDU_LEVELS] });
+      if (kind === "level") return field(label, bind, item[f],
+        { select: ["", ...(EDU ? EDU.qualificationsFor(item.eduCountry || s.targetCountry || "") : C.EDU_LEVELS)] });
+      if (kind === "educountry") return field(label, bind, item[f],
+        { select: ["", ...(G ? G.COUNTRIES : [])] });
+      if (kind === "emptype") return field(label, bind, item[f],
+        { select: ["", "Full-time", "Part-time", "Contract", "Freelance", "Internship", "Temporary"] });
+      if (kind === "workmode") return field(label, bind, item[f],
+        { select: ["", "On-site", "Remote", "Hybrid"] });
       if (kind === "skillcat") return field(label, bind, item[f], { select: ["", "Technical", "Soft", "Tools"] });
       if (kind === "skilllevel") return field(label, bind, item[f], { select: ["", "Beginner", "Intermediate", "Advanced", "Expert"] });
       if (kind === "langlevel") return field(label, bind, item[f], { select: ["", "Basic", "Conversational", "Professional", "Fluent", "Native"] });
@@ -170,25 +178,64 @@
       <span class="save-state" id="saveState" role="status"></span>
     </div>`;
   }
+  function uiT() { return (G && G.I18N[s.uiLang || "en"]) || G.I18N.en; }
   function progressHtml() {
+    const steps = uiT().t.steps;
     return `<nav class="step-nav" aria-label="CV builder steps">
       <ol class="step-pills">${STEPS.map((name, i) =>
         `<li><button type="button" class="step-pill ${i === step ? "active" : ""} ${i < step ? "done" : ""}"
           data-gostep="${i}" ${i === step ? 'aria-current="step"' : ""}>
           <span class="step-num">${i + 1}</span> ${name}</button></li>`).join("")}</ol>
       <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS.length}"
-        aria-valuenow="${step + 1}" aria-label="Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}">
+        aria-valuenow="${step + 1}" aria-label="Step ${step + 1} of ${STEPS.length}: ${steps[step]}">
         <span style="width:${Math.round(((step + 1) / STEPS.length) * 100)}%"></span></div>
     </nav>`;
   }
   function stepNavBar() {
     return `<div class="step-bar">
-      <button type="button" class="btn" id="btnBack" ${step === 0 ? "disabled" : ""}>Back</button>
-      <button type="button" class="btn preview-toggle" id="btnPreviewToggle">Preview</button>
+      <button type="button" class="btn" id="btnBack" ${step === 0 ? "disabled" : ""}>${uiT().t.back}</button>
+      <button type="button" class="btn preview-toggle" id="btnPreviewToggle">${uiT().t.preview}</button>
       ${step < STEPS.length - 1
-        ? `<button type="button" class="btn primary" id="btnNext">Next: ${STEPS[step + 1]}</button>`
+        ? `<button type="button" class="btn primary" id="btnNext">${uiT().t.next}: ${uiT().t.steps[step + 1]}</button>`
         : `<button type="button" class="btn primary" id="btnNextDownload">Download PDF</button>`}
     </div>`;
+  }
+
+  function countryOptions(selected) {
+    if (!G) return "";
+    return G.REGIONS.map(([region, list]) =>
+      `<optgroup label="${esc(region)}">${list.map(c =>
+        `<option value="${esc(c)}" ${c === selected ? "selected" : ""}>${esc(c)}</option>`).join("")}</optgroup>`).join("");
+  }
+  function guidanceHtml() {
+    if (!G || !s.targetCountry) return `<p class="hint">Choose a target job market to see guidance on terminology, paper size, photo and personal details. Guidance only — practices vary between employers and countries, and you can customise everything.</p>`;
+    const pr = G.profileFor(s.targetCountry);
+    const tplNames = pr.templates.map(id => (C.TEMPLATES.find(t => t.id === id) || {}).name).filter(Boolean).join(", ");
+    return `<div class="callout"><p><strong>${esc(pr.label)}</strong> · Call it a <strong>${esc(pr.term)}</strong> ·
+      Paper: <strong>${esc(pr.paper)}</strong> (you can override in Design) · Dates: ${esc(pr.dateFormat)}</p>
+      <p><strong>Photo:</strong> ${esc(pr.photo)}</p>
+      <p><strong>Personal details:</strong> ${esc(pr.personal)}</p>
+      <p><strong>Spelling:</strong> ${esc(pr.spelling)}</p>
+      <p><strong>Suggested section order:</strong> ${pr.order.join(" → ")}</p>
+      <p><strong>Recommended templates:</strong> ${esc(tplNames)}</p>
+      <p class="hint">Guidance profile, not a legal rule. Sensitive details stay optional and off unless you add them.</p></div>`;
+  }
+  function countryPanel() {
+    return `<section class="panel" id="panel-country">
+      <h2>Target job market</h2>
+      <p class="hint">Where are you applying? This is separate from your nationality,
+      where you live, and where you studied. Search by typing in the list.</p>
+      <div class="row2">
+        <div class="field"><label for="targetCountry">Target job country / market</label>
+          <select id="targetCountry"><option value="">— Choose —</option>${countryOptions(s.targetCountry)}</select></div>
+        <div class="field"><label for="residenceCountry">Country you live in (optional)</label>
+          <select id="residenceCountry"><option value="">— Choose —</option>${countryOptions(s.residenceCountry)}</select></div>
+      </div>
+      <div class="field"><label for="uiLang">Builder interface language (your CV content stays unchanged)</label>
+        <select id="uiLang">${Object.entries(G ? G.I18N : {en:{name:"English"}}).map(([k, v]) =>
+          `<option value="${k}" ${(s.uiLang || "en") === k ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></div>
+      <div id="countryGuidance">${guidanceHtml()}</div>
+    </section>`;
   }
   function personalStep() {
     const p = s.personal, e = s.extra;
@@ -202,7 +249,7 @@
       <p class="hint">Or <button type="button" class="link-btn" id="btnStartSample">load the fictional sample</button>
       to see how a finished CV looks. Nothing is uploaded — files are read in your browser.</p>
     </section>` : "";
-    return `${start}
+    return `${start}${countryPanel()}
     <section class="panel" id="panel-personal">
       <h2>Personal details</h2>
       <p class="hint">Only your name and one contact method are essential. Everything else is optional.</p>
@@ -216,20 +263,24 @@
       </div>
       <div class="row2">
         ${field("WhatsApp (if different)", "personal.whatsapp", p.whatsapp)}
-        ${field("City", "personal.city", p.city)}
+        ${field("Country calling code", "personal.callingCode", p.callingCode, { ph: "+92" })}
       </div>
       <details class="sub-details">
         <summary>More contact details (optional)</summary>
         <div class="row2">
-          ${field("Country", "personal.country", p.country)}
-          ${field("Full address (optional)", "personal.address", p.address)}
+          ${field("City", "personal.city", p.city)}
+          ${field("Region / State (optional)", "personal.region", p.region)}
         </div>
         <div class="row2">
           ${field("LinkedIn", "personal.linkedin", p.linkedin, { ph: "linkedin.com/in/yourname" })}
           ${field("GitHub", "personal.github", p.github, { ph: "github.com/yourname" })}
         </div>
         <div class="row2">
-          ${field("Portfolio / website", "personal.portfolio", p.portfolio)}
+          ${field("Country", "personal.country", p.country)}
+          ${field("Postal code (optional)", "personal.postal", p.postal)}
+          ${field("Full address (optional — not required)", "personal.address", p.address)}
+          ${field("Portfolio", "personal.portfolio", p.portfolio)}
+          ${field("Personal website", "personal.website", p.website)}
           ${field("Other links (one per line)", "personal.otherLinks", p.otherLinks, { area: true })}
         </div>
       </details>
@@ -287,10 +338,39 @@
       ${field("Professional summary", "summary", s.summary, { area: true,
         ph: "Your experience, strongest skills and one real result." })}
       ${field("Career objective (optional, fresh graduates)", "objective", s.objective, { area: true })}
+    </section>
+    <section class="panel"><h2>Summary builder (prompts)</h2>
+      <p class="hint">Answer with your own true facts. The draft only joins your answers — nothing is invented. Edit it before use.</p>
+      <div class="row2">
+        <div class="field"><label for="sumLevel">Career level</label>
+          <select id="sumLevel"><option>Fresh graduate</option><option>Experienced professional</option><option>Senior / executive</option><option>Career changer</option></select></div>
+        <div class="field"><label for="sumYears">Years of experience (if any)</label><input id="sumYears" placeholder="e.g. 3"></div>
+      </div>
+      <div class="field"><label for="sumStrengths">Your strongest skills (comma separated)</label><input id="sumStrengths" placeholder="e.g. B2B sales, negotiation, CRM"></div>
+      <div class="field"><label for="sumResult">One real result (optional, true numbers only)</label><input id="sumResult" placeholder="e.g. increased monthly sales by 30%"></div>
+      <button type="button" class="btn soft" id="btnSummaryDraft">Draft summary from my answers</button>
     </section>`;
   }
   function skillsStep() {
+    const sug = G ? G.skillSuggestions(s.personal.title) : { profession: "General", skills: [] };
+    const have = new Set(s.lists.skills.map(x => x.name.toLowerCase()));
     return `${listPanel("skills")}
+    <section class="panel"><h2>Skill suggestions (${esc(sug.profession)})</h2>
+      <p class="hint">Local suggestions based on your job title. Tick only skills you truly have — nothing is added automatically.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${sug.skills.filter(x => !have.has(x.toLowerCase())).map(x =>
+        `<button type="button" class="btn small soft" data-addskill="${esc(x)}">+ ${esc(x)}</button>`).join("") || "<p class=hint>All suggestions already added.</p>"}</div>
+    </section>
+    <section class="panel" id="panel-jd"><h2>Job Description Matcher</h2>
+      <p class="hint">Paste a job description. Analysis is local and rule-based: skills present, skills missing,
+      keyword coverage. Missing skills are never inserted for you — add only what is true.</p>
+      <div class="field"><label for="jdText">Job description</label>
+        <textarea id="jdText" placeholder="Paste the job ad here…"></textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn teal" id="btnJdMatch">Match against my CV</button>
+        <button type="button" class="btn soft" id="btnJdDuplicate">Duplicate CV for this job</button>
+      </div>
+      <div id="jdResults" style="margin-top:14px"></div>
+    </section>
     <section class="panel" id="panel-ai-skills">
       <h2>AI help (optional)</h2>
       <p class="hint">AI only improves wording and suggests skills for you to tick.
@@ -339,6 +419,8 @@
       <div style="margin-top:14px">
         <label class="check"><input type="checkbox" id="refsOnRequest" ${s.referencesOnRequest ? "checked" : ""}>
           Or show “References available on request”</label>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="refsPublic" ${s.referencesPublic ? "checked" : ""}>
+          Include reference names/contacts on the CV (off = kept private in this browser only)</label>
       </div>
       <div style="margin-top:14px">
         ${field("Declaration (optional)", "declaration", s.declaration, { area: true,
@@ -411,6 +493,25 @@
       built into the CV, so every page gets equal margins.</p>
       <p class="hint"><a href="/cover-letter/">Write a matching cover letter</a></p>
     </section>
+    <section class="panel" id="panel-dashboard"><h2>Career dashboard</h2>
+      ${(() => { const c = G ? G.completion(s) : { percent: 0, missing: [] };
+        return `<p><strong>Profile completion: ${c.percent}%</strong> (checklist only, not a quality score)</p>
+        <div class="progress" role="progressbar" aria-valuenow="${c.percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${c.percent}%"></span></div>
+        ${c.missing.length ? `<p class="hint">Missing: ${esc(c.missing.join(", "))}</p>` : `<p class="hint">All checklist items complete.</p>`}
+        <p class="hint">Saved CV versions: ${store.cvs.length} · Downloads on this device: ${store.downloads || 0}</p>`; })()}
+      <h3>Master Career Profile</h3>
+      <p class="hint">Reuse this CV as your master profile: create a tailored copy for another job,
+      country or language, then choose which sections show in each version (Arrange sections).
+      Data stays in this browser (localStorage) — clearing browser storage or switching devices
+      can lose it, so export a backup below. No cloud backup is claimed.</p>
+      <button type="button" class="btn soft" id="btnMasterCopy">Create tailored copy from this profile</button>
+      <h3 style="margin-top:18px">Compare CV versions</h3>
+      <div class="field"><label for="compareSelect">Compare this CV with</label>
+        <select id="compareSelect">${store.cvs.filter(c => c.id !== s.id).map(c =>
+          `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("") || '<option value="">No other CV yet</option>'}</select></div>
+      <button type="button" class="btn soft" id="btnCompare">Compare</button>
+      <div id="compareResults" style="margin-top:12px"></div>
+    </section>
     <section class="panel">
       <h2>Backup &amp; privacy</h2>
       <p class="hint">Your CVs live only in this browser. Export a backup to move devices.
@@ -424,10 +525,24 @@
     </section>`;
   }
   function renderEditor() {
+    if (G && s.uiLang) { document.documentElement.lang = s.uiLang;
+      document.documentElement.dir = (G.I18N[s.uiLang] || {}).dir || "ltr"; }
     const stepHtml = [
       personalStep,
       summaryStep,
-      () => listPanel("experience"),
+      () => listPanel("experience") + `<section class="panel"><h2>Achievement-writing assistant</h2>
+        <p class="hint">Strong bullet = Action + Task + Result + measurable impact (only true numbers).
+        Fill the boxes; the draft joins your words and never invents figures.</p>
+        <div class="row2">
+          <div class="field"><label for="achAction">Action verb</label><input id="achAction" placeholder="e.g. Increased"></div>
+          <div class="field"><label for="achTask">Task / what</label><input id="achTask" placeholder="e.g. monthly sales"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="achResult">Result</label><input id="achResult" placeholder="e.g. by 30%"></div>
+          <div class="field"><label for="achImpact">Impact / timeframe</label><input id="achImpact" placeholder="e.g. within the first year"></div>
+        </div>
+        <button type="button" class="btn soft" id="btnAchDraft">Draft bullet</button>
+        <p class="hint" id="achOut" role="status" style="margin-top:10px"></p></section>`,
       () => listPanel("education"),
       skillsStep,
       () => listPanel("projects"),
@@ -1042,6 +1157,7 @@
           if (item) item[parts[3]] = value;
         } else setByPath(s, bind, value);
         validateField(bind, String(value));
+        if (bind.endsWith(".eduCountry")) { renderEditor(); renderPreview(); save(); return; }
         update();
       });
       validateField(bind, inp.type === "checkbox" ? "" : inp.value);
@@ -1100,6 +1216,86 @@
       toast(tpl.name + " template applied — your data is unchanged.");
     }));
     const on = (id, evt, fn) => { const el = $(id); if (el) el.addEventListener(evt, fn); };
+    /* ---- global / country / i18n ---- */
+    on("targetCountry", "change", e => {
+      s.targetCountry = e.target.value;
+      if (G && s.targetCountry) {
+        const pr = G.profileFor(s.targetCountry);
+        s.pageSize = pr.paper; /* recommendation; manual override in Design */
+        toast(pr.label + " guidance applied — paper set to " + pr.paper + " (changeable in Design).");
+      }
+      renderEditor(); renderPreview(); save();
+    });
+    on("residenceCountry", "change", e => { s.residenceCountry = e.target.value; save(); });
+    on("uiLang", "change", e => {
+      s.uiLang = e.target.value;
+      const lang = G && G.I18N[s.uiLang];
+      document.documentElement.lang = s.uiLang;
+      document.documentElement.dir = lang ? lang.dir : "ltr";
+      renderEditor(); renderPreview(); save();
+    });
+    on("refsPublic", "change", e => { s.referencesPublic = e.target.checked; update(); });
+    col.querySelectorAll("[data-addskill]").forEach(b => b.addEventListener("click", () => {
+      s.lists.skills.push(Object.assign(C.blankItem("skills"), { name: b.dataset.addskill }));
+      renderEditor(); renderPreview(); save();
+    }));
+    on("btnJdMatch", "click", () => {
+      const jd = ($("jdText") || {}).value || "";
+      const out = $("jdResults"); if (!out) return;
+      if (!jd.trim()) { out.innerHTML = '<p class="hint">Paste a job description first.</p>'; return; }
+      const r = G.matchJobDescription(C.cvPlainText(s), jd);
+      out.innerHTML = `<p><strong>Recognised skill-term coverage: ${r.coverage === null ? "no recognised terms found" : r.coverage + "%"}</strong></p>
+        <p class="hint">${esc(r.note)}</p>
+        <p><strong>Already in your CV:</strong> ${esc(r.present.join(", ") || "none of the recognised terms")}</p>
+        <p><strong>In the job ad, not in your CV:</strong> ${esc(r.missing.join(", ") || "none")}</p>
+        <p class="hint">Add a missing skill only if you truly have it, and explain where you used it.</p>
+        <p><strong>Top job-ad keywords:</strong> ${r.keywords.map(k =>
+          esc(k.word) + (k.inCv ? " ✓" : "")).join(", ")}</p>`;
+    });
+    on("btnJdDuplicate", "click", () => {
+      const copy = C.normalizeCV(JSON.parse(JSON.stringify(s)));
+      copy.id = C.uid(); copy.label = (s.label || "My CV") + " — tailored";
+      store.cvs.push(copy); store.activeId = copy.id; s = copy;
+      renderEditor(); renderPreview(); save();
+      toast("Tailored copy created. Edit it for this job; your original is unchanged.");
+    });
+    on("btnSummaryDraft", "click", () => {
+      const level = $("sumLevel").value, years = $("sumYears").value.trim();
+      const strengths = $("sumStrengths").value.trim(), result = $("sumResult").value.trim();
+      const title = s.personal.title.trim();
+      let draft = (title ? title : level) +
+        (years ? " with " + years + " years of experience" : "") + ".";
+      if (strengths) draft += " Strongest skills: " + strengths + ".";
+      if (result) draft += " Proven result: " + result + ".";
+      s.summary = draft;
+      renderEditor(); renderPreview(); save();
+      toast("Draft summary added from your answers — edit it in your own words.");
+    });
+    on("btnAchDraft", "click", () => {
+      const parts = ["achAction", "achTask", "achResult", "achImpact"]
+        .map(id => ($(id) || {}).value.trim()).filter(Boolean);
+      const out = $("achOut");
+      if (out) out.textContent = parts.length
+        ? "Draft bullet: " + parts.join(" ") + " — paste it into Achievements and edit."
+        : "Fill at least Action + Task + Result.";
+    });
+    on("btnMasterCopy", "click", () => {
+      const copy = C.normalizeCV(JSON.parse(JSON.stringify(s)));
+      copy.id = C.uid(); copy.label = (s.label || "My CV") + " — copy";
+      store.cvs.push(copy); store.activeId = copy.id; s = copy;
+      renderEditor(); renderPreview(); save();
+      toast("Tailored copy created from your master profile.");
+    });
+    on("btnCompare", "click", () => {
+      const sel = $("compareSelect"), out = $("compareResults");
+      if (!sel || !sel.value || !out) return;
+      const other = store.cvs.find(c => c.id === sel.value);
+      if (!other) return;
+      const d = G.diffLines(C.cvPlainText(s), C.cvPlainText(C.normalizeCV(other)));
+      out.innerHTML = `<p class="hint">${d.common} identical lines.</p>
+        <p><strong>Only in this CV:</strong></p><ul>${d.onlyA.slice(0, 30).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
+        <p><strong>Only in ${esc(other.label)}:</strong></p><ul>${d.onlyB.slice(0, 30).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>`;
+    });
     on("fontSelect", "change", e => { s.font = e.target.value; update(); });
     on("pageSelect", "change", e => {
       s.pageSize = e.target.value;
@@ -1317,11 +1513,11 @@
 
     /* checker + download */
     on("btnRunCheck", "click", runChecker);
-    on("btnPdf", "click", printCv);
+    on("btnPdf", "click", () => { store.downloads = (store.downloads || 0) + 1; save(); printCv(); });
     on("btnPrint", "click", printCv);
     on("btnDocx", "click", () => {
       if (!s.personal.name.trim()) { toast("Add your name first, then download."); return; }
-      downloadBlob(C.buildDocx(s), C.fileBaseName(s) + ".docx");
+      store.downloads = (store.downloads || 0) + 1; save(); downloadBlob(C.buildDocx(s), C.fileBaseName(s) + ".docx");
       toast("DOCX downloaded");
     });
     on("btnTxt", "click", () => {

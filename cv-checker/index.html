@@ -18,8 +18,8 @@
 <meta property="og:url" content="https://cv.abslorank.top/cv-checker/">
 <meta property="og:image" content="https://cv.abslorank.top/og-image.svg">
 <meta name="twitter:card" content="summary">
-<script src="/assets/theme-init.js?v=2.4.1"></script>
-<link rel="stylesheet" href="/assets/app.css?v=2.4.1">
+<script src="/assets/theme-init.js?v=2.5.0"></script>
+<link rel="stylesheet" href="/assets/app.css?v=2.5.0">
 
 </head>
 <body>
@@ -68,6 +68,15 @@
       <p class="hint" id="checkerImportNote" role="status"></p>
     </details>
   </div>
+  <div class="panel" style="margin-top:18px"><h2>Job Description Matcher</h2>
+    <p class="hint">Paste a job description to compare recognised skill terms with the CV saved
+    in this browser. Local analysis only; keyword coverage is not an ATS score, and missing
+    skills are never inserted for you.</p>
+    <div class="field"><label for="checkerJd">Job description</label>
+      <textarea id="checkerJd" placeholder="Paste the job ad here…"></textarea></div>
+    <button type="button" class="btn teal" id="btnCheckerJd">Match job description</button>
+    <div id="checkerJdResults" style="margin-top:12px"></div>
+  </div>
   <div id="checkerSummary"></div>
   <div class="checker-grid">
     <div id="checkerResults"></div>
@@ -103,6 +112,7 @@
     </div>
     <div><h3>Learn</h3>
       <a href="/how-to-write-a-cv/">How to Write a CV</a>
+      <a href="/guides/">Country CV Guides</a>
       <a href="/cv-examples/">CV Examples</a>
       <a href="/blog/">Blog</a>
       <a href="/faq/">FAQ</a>
@@ -125,8 +135,8 @@
     <a href="/disclaimer/" style="display:inline;padding:0">Disclaimer</a>
   </div>
 </footer>
-<script src="/assets/config.js?v=2.4.1"></script>
-<script src="/assets/app.js?v=2.4.1" defer></script>
-<script src="/assets/cv-core.js?v=2.4.1" defer></script><script src="/assets/pages.js?v=2.4.1" defer></script>
+<script src="/assets/config.js?v=2.5.0"></script>
+<script src="/assets/app.js?v=2.5.0" defer></script>
+<script src="/assets/education-data.js?v=2.5.0" defer></script><script src="/assets/global.js?v=2.5.0" defer></script><script src="/assets/cv-core.js?v=2.5.0" defer></script><script src="/assets/pages.js?v=2.5.0" defer></script>
 </body>
 </html>

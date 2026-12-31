@@ -29,7 +29,7 @@
       <div class="tpl-meta">
         <p class="tpl-name">${esc(t.name)}</p>
         <p class="tpl-desc">${esc(t.desc)}</p>
-        <span class="tpl-tags"><span class="badge ${t.ats ? "ats" : "design"}">${t.ats ? "ATS-friendly" : "Design-led"}</span>${(t.tags||[]).filter(x=>x!=="ats").map(x=>`<span class="badge cat">${esc(x[0].toUpperCase()+x.slice(1))}</span>`).join("")}</span>
+        <span class="tpl-tags"><span class="badge ${t.ats ? "ats" : "design"}">${t.ats ? "ATS-friendly" : "Design-led"}</span>${t.cat ? `<span class="badge cat">${esc(t.cat)}</span>` : ""}${(t.tags||[]).filter(x=>x!=="ats").map(x=>`<span class="badge cat">${esc(x[0].toUpperCase()+x.slice(1))}</span>`).join("")}</span>
         <a class="btn small primary" href="/builder/?template=${t.id}">Use This Template</a>
       </div></article>`;
   }
@@ -37,6 +37,7 @@
     if (filter === "all") return true;
     if (filter === "ats") return t.ats;
     if (filter === "design") return !t.ats;
+    if (["ATS-Friendly","Corporate","Industry","Regional"].includes(filter)) return t.cat === filter;
     return (t.tags || []).includes(filter);
   }
 
@@ -192,4 +193,17 @@
     render();
     window.addEventListener("resize", fit);
   }
+
+  const jdBtn = document.getElementById("btnCheckerJd");
+  if (jdBtn && window.AbsloGlobal) jdBtn.addEventListener("click", () => {
+    const jd = document.getElementById("checkerJd").value;
+    const out = document.getElementById("checkerJdResults");
+    if (!jd.trim()) { out.innerHTML = '<p class="hint">Paste a job description first.</p>'; return; }
+    const store2 = C.loadStore(); const cv = C.normalizeCV(C.activeCV(store2));
+    const r = window.AbsloGlobal.matchJobDescription(C.cvPlainText(cv), jd);
+    out.innerHTML = `<p><strong>Recognised skill-term coverage: ${r.coverage === null ? "no recognised terms" : r.coverage + "%"}</strong></p>
+      <p class="hint">${esc(r.note)}</p>
+      <p><strong>Present:</strong> ${esc(r.present.join(", ") || "none")}</p>
+      <p><strong>Missing:</strong> ${esc(r.missing.join(", ") || "none")}</p>`;
+  });
 })();

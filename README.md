@@ -1,4 +1,4 @@
-# AbsloCV v2.4 — Free Professional CV / Resume Maker
+# AbsloCV v2.5 — Worldwide Professional CV / Resume Builder
 
 Live domain: https://cv.abslorank.top/ · Repo: developersbiuro/abslocv (GitHub Pages)
 Sister site of AbsloPix, AbsloVid and AbsloCheck, by ABSLORANK.
@@ -10,11 +10,28 @@ Optional AI help (Gemini via a Cloudflare Worker) only improves wording,
 never invents facts. AI is configured and live (workerUrl + Turnstile site key
 in assets/config.js); it shows an honest off-state only if config is emptied.
 
-## Design system (v2.4 premium redesign)
+## Worldwide features (v2.5)
+
+Country-aware builder (searchable target job market, separate from nationality/
+residence/education country; guidance profiles for US/Canada/UK/Europe/Australia/
+NZ/Gulf/Pakistan/India/General), country-wise education presets in
+`assets/education-data.js` (US/UK/Pakistan/India/Europe/General + custom, original
+names preserved, no equivalency conversion), expanded work-experience fields +
+achievement assistant, template categories (ATS/Corporate/Industry/Regional),
+ATS readability additions, local Job Description Matcher (builder + checker),
+interface languages EN/Urdu/Arabic/Spanish/French/German with RTL (chrome labels;
+CV content unchanged), master-profile tailored copies, version comparison,
+skill suggestions, summary builder, private-by-default references, career
+dashboard (completion checklist, versions, local download count), and 9 genuine
+country guide pages under `/guides/` (38 sitemap URLs). Storage remains
+localStorage (IndexedDB not adopted — would risk existing data; backup export
+is the migration path, and the UI warns local data can be lost).
+
+## Design system (v2.5)
 
 One authoritative token system in assets/app.css: corporate blue #3156C9 +
-teal #0E8A83 on #F4F7FB (light, default on first visit) and a refined dark
-theme (#0E1726), manual choice remembered, no theme flash. Inter is embedded
+teal #0E8A83 on #F3F6FC (light, default on first visit) and a medium-dark
+slate-blue theme (#172337, cards #22324A), manual choice remembered, no theme flash. Inter is embedded
 locally (base64 woff2, OFL). Legacy navy/ivory/copper and white/black/green
 override blocks were removed in the v2.4 refactor (app.css 142KB -> 115KB
 including the embedded font). CV document templates keep their own colours;
