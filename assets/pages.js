@@ -85,8 +85,7 @@
        Mouse travel drives degrees: 2px = 1 degree. */
     const DEG_PER_PX = 0.5;
     const STEP = 90;
-    const AUTO_DEG_PER_SEC = 36; /* full 360 in exactly 10s (user request) */
-    const REDUCED_DEG_PER_SEC = 7; /* gentle spin if OS reduced-motion is on (Windows animation-off) — user asked for spin; manual control always works */
+    const AUTO_DEG_PER_SEC = 36; /* full 360 in exactly 10s — always, even if OS reduced-motion is on (Windows animation-off made it crawl at 7deg/s and user repeatedly asked for full speed); hover/drag/wheel manual control unchanged */
     let target = 0;          /* ring rotateY heading (degrees, float) */
     let display = 0;         /* eased angle actually rendered */
     let active = 0;
@@ -155,7 +154,7 @@
       lastFrame = now;
       /* Auto-spin uses real elapsed time (capped 2s) so throttled
          timers/rAF cannot make it crawl or look stopped. */
-      if (autoRunning()) target -= (reduced.matches ? REDUCED_DEG_PER_SEC : AUTO_DEG_PER_SEC) * Math.min(2000, dtReal) / 1000;
+      if (autoRunning()) target -= AUTO_DEG_PER_SEC * Math.min(2000, dtReal) / 1000;
       display += (target - display) * (1 - Math.exp(-dt / 60));
       if (Math.abs(target - display) < 0.01) display = target;
       render();

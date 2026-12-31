@@ -63,8 +63,20 @@
   };
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    /* Force-update: check for a new SW on every load and reload once
+       when a new version takes control, so fixes reach visitors
+       without a hard-refresh struggle. */
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => { /* offline is a bonus */ });
+      navigator.serviceWorker.register("/sw.js")
+        .then(reg => reg.update())
+        .catch(() => { /* offline is a bonus */ });
     });
   }
 })();
