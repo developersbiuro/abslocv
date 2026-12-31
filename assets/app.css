@@ -853,29 +853,28 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
 
 /* ---------- v2.6 International Career Studio: home ---------- */
 .eyebrow.teal{background:var(--soft-teal);color:var(--teal-text)}
-/* hero: pre-v2.6 layered composition, smooth circular rotation.
-   All positions use left/top/width so previews glide between slots. */
+/* hero: layered composition with a transform-only circular orbit.
+   Settled slots match the JS orbit; while spinning JS writes transform,
+   opacity and z-index per frame and CSS transitions stay out of the way. */
 .hero-stage{min-height:520px}
 .hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
 .hero-carousel.dragging{cursor:grabbing}
-/* JS-driven continuous spin: positions set inline per frame, no CSS easing */
 .hero-carousel.spinning .hero-preview,
 .hero-carousel.spinning .hero-preview .thumb-wrap{transition:none}
+.hero-carousel.spinning .hero-preview{transform-origin:top left;will-change:transform,opacity}
 .hero-carousel.spinning .hero-preview:hover{transform:inherit}
 .hero-carousel .hero-preview{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .hero-carousel.dragging .hero-preview{pointer-events:none}
-.hero-preview{transition:left .9s cubic-bezier(.22,.61,.36,1),top .9s cubic-bezier(.22,.61,.36,1),
-  width .9s cubic-bezier(.22,.61,.36,1),transform .9s cubic-bezier(.22,.61,.36,1),opacity .9s ease}
-.hero-preview .thumb-wrap{transition:height .9s cubic-bezier(.22,.61,.36,1)}
-.hero-preview.pos-0{left:2%;top:4%;width:56%;z-index:3;transform:none;opacity:1}
+.hero-preview{transition:transform .9s cubic-bezier(.22,.61,.36,1),opacity .9s ease}
+.hero-preview.pos-0{left:2%;top:3%;width:56%;z-index:30;transform:none;opacity:1}
 .hero-preview.pos-0 .thumb-wrap{height:460px}
-.hero-preview.pos-1{left:52%;top:12%;width:48%;z-index:2;transform:rotate(2.5deg);opacity:1}
-.hero-preview.pos-1 .thumb-wrap{height:400px}
-.hero-preview.pos-2{left:44%;top:37%;width:42%;z-index:1;transform:rotate(-2deg);opacity:1}
-.hero-preview.pos-2 .thumb-wrap{height:340px}
+.hero-preview.pos-1{left:50%;top:9%;width:47%;z-index:20;transform:rotate(3deg);opacity:.96}
+.hero-preview.pos-1 .thumb-wrap{height:386px}
+.hero-preview.pos-2{left:26%;top:33%;width:38%;z-index:10;transform:rotate(-3deg);opacity:.88}
+.hero-preview.pos-2 .thumb-wrap{height:313px}
 .hero-preview.pos-0:hover{transform:translateY(-4px)}
-.hero-preview.pos-1:hover{transform:rotate(2.5deg) translateY(-4px)}
-.hero-preview.pos-2:hover{transform:rotate(-2deg) translateY(-4px)}
+.hero-preview.pos-1:hover{transform:rotate(3deg) translateY(-4px)}
+.hero-preview.pos-2:hover{transform:rotate(-3deg) translateY(-4px)}
 .hero-preview-name{display:none}
 .carousel-controls{position:absolute;left:2%;bottom:-6px;z-index:5;display:flex;align-items:center;gap:2px;opacity:.75}
 .carousel-controls:hover,.carousel-controls:focus-within{opacity:1}
@@ -889,13 +888,13 @@ html[data-theme="dark"] .cta-band .btn{background:var(--primary);color:var(--on-
   transition:width .35s,background .35s}
 .carousel-dot.active span{width:22px;background:var(--primary)}
 @media(max-width:1020px){.hero-stage{min-height:470px}
-  .hero-preview.pos-0 .thumb-wrap{height:420px}.hero-preview.pos-1 .thumb-wrap{height:360px}
-  .hero-preview.pos-2{top:34%}.hero-preview.pos-2 .thumb-wrap{height:300px}}
+  .hero-preview.pos-0 .thumb-wrap{height:420px}.hero-preview.pos-1 .thumb-wrap{height:353px}
+  .hero-preview.pos-2 .thumb-wrap{height:286px}}
 @media(max-width:520px){.hero-stage{min-height:430px}
   .hero-preview.pos-0{width:62%}.hero-preview.pos-0 .thumb-wrap{height:360px}
-  .hero-preview.pos-1{left:48%;width:52%}.hero-preview.pos-1 .thumb-wrap{height:300px}
-  .hero-preview.pos-2{left:40%;top:40%;width:46%}
-  .hero-preview.pos-2 .thumb-wrap{height:250px}
+  .hero-preview.pos-1{left:47%;top:10%;width:51%}.hero-preview.pos-1 .thumb-wrap{height:295px}
+  .hero-preview.pos-2{left:23%;top:35%;width:41%}
+  .hero-preview.pos-2 .thumb-wrap{height:238px}
   .carousel-controls{left:0;bottom:-10px}}
 @media(prefers-reduced-motion:reduce){.hero-preview,.hero-preview .thumb-wrap,
   .carousel-dot span{transition:none}}

@@ -68,10 +68,10 @@
     const stage = hero.querySelector(".hero-carousel");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const N = slides.length;
-    /* Continuous proportional spin: position is a float; 220px of mouse
+    /* Continuous proportional spin: position is a float; 120px of mouse
        travel = one full template step. Slides interpolate circularly
        between the three layered slots, so it spins like a round wheel. */
-    const PX_PER_STEP = 220;
+    const PX_PER_STEP = 120;
     let target = 0;          /* where the spin is heading (float) */
     let display = 0;         /* eased position actually rendered */
     let active = 0;
@@ -80,21 +80,31 @@
     let snapTimer = null, rafId = null, lastFrame = 0, suppressClick = false;
 
     const mod = (a, n) => ((a % n) + n) % n;
-    /* Slot geometry must match app.css .pos-0/1/2 at each breakpoint. */
-    const slots = () => {
+    /* Circular orbit geometry. One fixed-size card is moved only with
+       transform, so the three previews visibly pass front -> right -> back
+       -> front without layout work or CSS transitions fighting rAF. */
+    const orbit = () => {
       const w = window.innerWidth;
-      if (w <= 520) return [
-        { left: 2, top: 4, width: 62, height: 360, rotate: 0 },
-        { left: 48, top: 12, width: 52, height: 300, rotate: 2.5 },
-        { left: 40, top: 40, width: 46, height: 250, rotate: -2 }];
-      if (w <= 1020) return [
-        { left: 2, top: 4, width: 56, height: 420, rotate: 0 },
-        { left: 52, top: 12, width: 48, height: 360, rotate: 2.5 },
-        { left: 44, top: 34, width: 42, height: 300, rotate: -2 }];
-      return [
-        { left: 2, top: 4, width: 56, height: 460, rotate: 0 },
-        { left: 52, top: 12, width: 48, height: 400, rotate: 2.5 },
-        { left: 44, top: 37, width: 42, height: 340, rotate: -2 }];
+      if (w <= 520) return { baseWidth: 62, baseHeight: 360, slots: [
+        { x: .02, y: .03, scale: 1, rotate: 0, opacity: 1, z: 30 },
+        { x: .47, y: .10, scale: .82, rotate: 3, opacity: .96, z: 20 },
+        { x: .23, y: .35, scale: .66, rotate: -3, opacity: .88, z: 10 }] };
+      if (w <= 1020) return { baseWidth: 56, baseHeight: 420, slots: [
+        { x: .02, y: .03, scale: 1, rotate: 0, opacity: 1, z: 30 },
+        { x: .50, y: .09, scale: .84, rotate: 3, opacity: .96, z: 20 },
+        { x: .26, y: .33, scale: .68, rotate: -3, opacity: .88, z: 10 }] };
+      return { baseWidth: 56, baseHeight: 460, slots: [
+        { x: .02, y: .03, scale: 1, rotate: 0, opacity: 1, z: 30 },
+        { x: .50, y: .09, scale: .84, rotate: 3, opacity: .96, z: 20 },
+        { x: .26, y: .33, scale: .68, rotate: -3, opacity: .88, z: 10 }] };
+    };
+    const scaleHeroBase = () => {
+      const o = orbit();
+      const px = stage.clientWidth * o.baseWidth / 100;
+      slides.forEach(el => {
+        const thumb = el.querySelector("[data-thumb]");
+        if (thumb && px) thumb.style.transform = "scale(" + (px / 794) + ")";
+      });
     };
     const setActive = i => {
       if (i === active && hero.dataset.activeSlide !== undefined) return;
@@ -110,22 +120,30 @@
       hero.dataset.activeSlide = active;
     };
     const render = () => {
-      const S = slots();
+      const o = orbit(), S = o.slots;
+      const stageW = stage.clientWidth, stageH = stage.clientHeight;
+      if (!stage.classList.contains("spinning")) scaleHeroBase();
       stage.classList.add("spinning");
       slides.forEach((el, j) => {
-        const rel = mod(j - display, N);          /* 0=front … wraps round */
-        const a = S[Math.floor(rel) % N], b = S[(Math.floor(rel) + 1) % N];
+        const rel = mod(j - display, N);          /* 0=front, 1=right, 2=back */
+        const i = Math.floor(rel) % N;
+        const a = S[i], b = S[(i + 1) % N];
         let f = rel - Math.floor(rel);
-        f = f * f * (3 - 2 * f);                  /* smoothstep easing */
+        /* Cosine interpolation keeps velocity continuous around the loop. */
+        f = .5 - .5 * Math.cos(Math.PI * f);
         const mix = (x, y) => x + (y - x) * f;
-        el.style.left = mix(a.left, b.left) + "%";
-        el.style.top = mix(a.top, b.top) + "%";
-        el.style.width = mix(a.width, b.width) + "%";
-        el.style.transform = "rotate(" + mix(a.rotate, b.rotate) + "deg)";
-        el.style.zIndex = rel < 0.5 || rel > N - 0.5 ? 3 : rel < 1.5 ? 2 : 1;
-        el.querySelector(".thumb-wrap").style.height = mix(a.height, b.height) + "px";
+        el.style.left = "0";
+        el.style.top = "0";
+        el.style.width = o.baseWidth + "%";
+        el.style.opacity = mix(a.opacity, b.opacity).toFixed(3);
+        el.style.zIndex = Math.round(mix(a.z, b.z));
+        el.style.transform =
+          "translate3d(" + (mix(a.x, b.x) * stageW).toFixed(2) + "px," +
+          (mix(a.y, b.y) * stageH).toFixed(2) + "px,0) rotate(" +
+          mix(a.rotate, b.rotate).toFixed(3) + "deg) scale(" +
+          mix(a.scale, b.scale).toFixed(4) + ")";
+        el.querySelector(".thumb-wrap").style.height = o.baseHeight + "px";
       });
-      scaleThumbs(hero);
       setActive(mod(Math.round(display), N));
       hero.dataset.position = display.toFixed(4);
     };
@@ -151,7 +169,7 @@
         if (Math.abs(target - Math.round(target)) > 0.0006) return;
         display = target;
       }
-      else display += (target - display) * (1 - Math.exp(-dt / 80));
+      else display += (target - display) * (1 - Math.exp(-dt / 55));
       if (Math.abs(target - display) < 0.0006) {
         display = target;
         if (Number.isInteger(mod(target, N)) || Math.abs(target - Math.round(target)) < 0.0006) {
@@ -163,7 +181,7 @@
       rafId = requestAnimationFrame(frame);
     };
     const kick = () => { if (!rafId) { lastFrame = 0; rafId = requestAnimationFrame(frame); } };
-    const scheduleSnap = (delay = 550) => {
+    const scheduleSnap = (delay = 900) => {
       clearTimeout(snapTimer);
       snapTimer = setTimeout(() => {
         target = Math.round(target);
@@ -196,7 +214,8 @@
     /* Hover spin: horizontal mouse movement turns the wheel in proportion.
        Moving left brings the next template forward (same as dragging left);
        moving right spins it back. No button press needed. */
-    stage.addEventListener("mousemove", e => {
+    hero.addEventListener("pointermove", e => {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
       if (reduced.matches || drag || e.buttons !== 0) { lastMouseX = e.clientX; return; }
       if (e.target.closest(".carousel-controls")) { lastMouseX = e.clientX; return; }
       if (lastMouseX === null) { lastMouseX = e.clientX; return; }
@@ -227,7 +246,7 @@
     });
     const endDrag = () => {
       if (!drag) return;
-      if (drag.moved) { suppressClick = true; scheduleSnap(80); }
+      if (drag.moved) { suppressClick = true; scheduleSnap(450); }
       drag = null;
       stage.classList.remove("dragging");
     };
@@ -244,7 +263,7 @@
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
       target += (raw * unit) / PX_PER_STEP;
       interact();
-      scheduleSnap(350);
+      scheduleSnap(900);
       kick();
     }, { passive: false });
     hero.addEventListener("mouseenter", e => {
@@ -252,7 +271,7 @@
     });
     hero.addEventListener("mouseleave", () => {
       hovering = false; lastMouseX = null;
-      scheduleSnap(120);
+      scheduleSnap(350);
     });
     hero.addEventListener("focusin", () => { focusWithin = true; });
     hero.addEventListener("focusout", () => {
@@ -279,7 +298,9 @@
       autoResumeAt = performance.now() + 4500;
       kick();
     }, 400);
-    window.__absloCarousel = { show, get active() { return active; },
+    window.__absloCarousel = { show,
+      refresh() { if (stage.classList.contains("spinning")) render(); else scaleThumbs(hero); },
+      get active() { return active; },
       get position() { return display; }, get target() { return target; },
       get running() { return autoRunning(); }, sensitivity: PX_PER_STEP };
     settle();
@@ -325,7 +346,8 @@
       gQuery = search.value.trim().toLowerCase(); renderGallery(); });
   }
   window.addEventListener("resize", () => {
-    if (hero) scaleThumbs(hero);
+    if (hero && window.__absloCarousel) window.__absloCarousel.refresh();
+    else if (hero) scaleThumbs(hero);
     if (strip) scaleThumbs(strip);
     if (gallery) scaleThumbs(gallery);
   });
