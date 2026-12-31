@@ -80,6 +80,13 @@
         d.setAttribute("aria-current", j === active ? "true" : "false");
       });
       hero.dataset.activeSlide = active;
+      /* keep inner CV scale in step while previews glide between slots */
+      const t0 = performance.now();
+      const stepScale = now => {
+        scaleThumbs(hero);
+        if (now - t0 < 950) requestAnimationFrame(stepScale);
+      };
+      requestAnimationFrame(stepScale);
     };
     const stop = () => { if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; } };
     const start = () => {
