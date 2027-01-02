@@ -1363,3 +1363,54 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 @media(max-width:1100px){.tpl-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.tpl-grid{grid-template-columns:1fr}}
 @media print{@page{size:A4;margin:15mm}.cv{padding:0;zoom:.92}}
+
+/* ---------- v3.2: full detail + strong colour identity (hero locked;
+   cone-card rules above outrank these for the three hero templates) ---------- */
+.cv h2.sec{color:var(--accent-dark);border-bottom:3px solid var(--accent)}
+.cv .entry .org{color:var(--accent-dark)}
+.cv .entry .dates{color:var(--accent);font-weight:700}
+.cv .chip{background:color-mix(in srgb,var(--accent) 13%,#fff);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,#fff);color:var(--accent-dark)}
+.cv ul.plain li::before{color:var(--accent)}
+.cv .role{color:var(--accent)}
+/* tinted colour headers (design-led, non-hero) */
+.cv.t-data .cv-head,.cv.t-product .cv-head,.cv.t-hr .cv-head,.cv.t-designer .cv-head,
+.cv.t-medical .cv-head,.cv.t-education .cv-head,.cv.t-operations .cv-head,
+.cv.t-leader .cv-head,.cv.t-board .cv-head,.cv.t-editorial .cv-head,.cv.t-fresh .cv-head{
+  background:color-mix(in srgb,var(--accent) 14%,#fff);border-bottom:4px solid var(--accent)}
+.cv.t-fresh .cv-head{background:#123a63}
+.cv.t-leader .cv-head{background:linear-gradient(120deg,#16283a,#274156)}
+/* ATS single-column: strong colour rules, no photo, standard headings */
+.cv.t-ats-essential .cv-head,.cv.t-ats-modern .cv-head,.cv.t-hybrid .cv-head,
+.cv.t-compact .cv-head,.cv.t-consulting .cv-head,.cv.t-us .cv-head{
+  background:color-mix(in srgb,var(--accent) 10%,#fff);border-bottom:4px solid var(--accent)}
+.cv.t-ats-essential h1.name,.cv.t-ats-modern h1.name,.cv.t-hybrid h1.name,
+.cv.t-compact h1.name,.cv.t-consulting h1.name,.cv.t-us h1.name{color:var(--accent-dark)}
+.cv.t-classic-chron .cv-head{border-bottom:4px double var(--accent)}
+.cv.t-classic-chron h1.name{color:var(--accent-dark)}
+.cv.t-minimal .cv-head{border-top:8px solid var(--accent)}
+.cv.t-minimal h2.sec{border-bottom:3px solid #111;color:#111}
+.cv.t-skills-focus .chip{background:linear-gradient(90deg,var(--accent) 72%,color-mix(in srgb,var(--accent) 18%,#fff) 72%);color:#fff;border:none}
+.cv.t-finance .chip{background:linear-gradient(90deg,var(--accent) 65%,color-mix(in srgb,var(--accent) 18%,#fff) 65%);color:#fff;border:none}
+/* band headings for a distinct subset */
+.cv.t-hybrid h2.sec,.cv.t-europass h2.sec,.cv.t-fresh h2.sec,.cv.t-operations h2.sec{
+  background:var(--accent-dark);color:#fff;border-bottom:none;padding:6px 12px;border-radius:4px}
+.cv.t-fresh h2.sec{background:#123a63}
+/* gallery-only colour boost for hero three (hero itself untouched) */
+.tpl-card .cv.t-executive .cv-head{background:#101c30;color:#fff;border-bottom:6px solid #c9a44c}
+.tpl-card .cv.t-executive h1.name{color:#fff}.tpl-card .cv.t-executive .role{color:#e3c878}
+.tpl-card .cv.t-executive .contact{color:#d5dde6}
+.tpl-card .cv.t-modern .cv-head{background:#0a4a4a;color:#fff}
+.tpl-card .cv.t-modern h1.name{color:#fff}.tpl-card .cv.t-modern .role{color:#9fe8e0}
+.tpl-card .cv.t-modern .contact{color:#e8f4f3}
+.tpl-card .cv.t-sales .cv-head{background:linear-gradient(90deg,#3c1e6e 238px,#f3eafd 238px)}
+/* typography variation across templates (name 24-31pt range) */
+.cv.t-executive h1.name,.cv.t-graphic h1.name,.cv.t-designer h1.name{font-size:2.55rem}
+.cv.t-editorial h1.name,.cv.t-minimal h1.name{font-size:2.4rem}
+.cv.t-board h1.name,.cv.t-legal h1.name,.cv.t-teacher h1.name{font-size:2.05rem}
+.cv.t-compact h1.name,.cv.t-mono h1.name{font-size:1.7rem}
+.cv.t-data,.cv.t-devops{font-family:"Consolas","SF Mono",Menlo,monospace}
+.cv.t-hr,.cv.t-education,.cv.t-medical{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif}
+.cv.t-finance,.cv.t-classic-chron{font-family:Georgia,"Times New Roman",serif}
+.cv.t-leader h1.name{color:#fff}.cv.t-leader .contact{color:#dbe6f2}
+.cv.t-fresh h1.name{color:#fff}
