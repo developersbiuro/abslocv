@@ -41,9 +41,8 @@
     return (t.tags || []).includes(filter);
   }
 
-  /* ---- Home: professional document-frame showcase + strip ---- */
+  /* ---- Home: cone-spin template showcase + strip ---- */
   const hero = document.getElementById("heroPreviews");
-  let carouselTimer = null;
   if (hero) {
     const picks = ["executive", "modern", "sales"] /* distinctly different professional styles: navy/gold executive, teal two-column, orange sales */.map(id => C.TEMPLATES.find(t => t.id === id))
       .concat([{ id: "custom", name: "Custom Made", custom: true }]);
@@ -54,21 +53,14 @@
            <strong>Custom Made</strong><span class="custom-rule" aria-hidden="true"></span>
            <small>Start from blank</small></span></span>`
       : `<span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>`;
-    hero.innerHTML = `<div class="hero-showcase" role="region" aria-roledescription="carousel"
+    hero.innerHTML = `<div class="hero-showcase cone-showcase" role="region" aria-roledescription="carousel"
         aria-label="Featured CV templates">
-      <div class="doc-frame">
-        <div class="doc-frame-bar" aria-hidden="true">
-          <span class="doc-dots"><i></i><i></i><i></i></span>
-          <span class="doc-frame-title" id="docFrameTitle">${esc(picks[0].name)} template</span>
-          <span class="doc-frame-badge">Free</span>
-        </div>
-        <div class="doc-frame-body" id="docFrameBody">` +
+      <div class="cone-stage" id="coneStage">` +
       picks.map((t, i) =>
-        `<a class="hero-slide${i === 0 ? " active" : ""}" href="${t.custom ? "/builder/?blank=custom" : "/builder/?template=" + t.id}" data-slide="${i}"
-           aria-label="${t.custom ? "Start from a blank custom CV" : "Use the " + esc(t.name) + " template"}"
-           aria-hidden="${i !== 0}" tabindex="${i === 0 ? 0 : -1}">${face(t)}</a>`).join("") +
+        `<a class="cone-card" href="${t.custom ? "/builder/?blank=custom" : "/builder/?template=" + t.id}" data-slide="${i}"
+           aria-label="${t.custom ? "Start from a blank custom CV" : "Use the " + esc(t.name) + " template"}">${face(t)}
+           <span class="cone-card-name">${esc(t.name)}</span></a>`).join("") +
       `</div>
-      </div>
       <div class="carousel-controls">
          <button type="button" class="carousel-btn" id="carouselPrev" aria-label="Previous template">&#8592;</button>
          <div class="carousel-dots" role="tablist" aria-label="Choose template">` +
@@ -79,121 +71,158 @@
          <button type="button" class="carousel-btn" id="carouselNext" aria-label="Next template">&#8594;</button>
        </div></div>`;
     scaleThumbs(hero);
-    const slides = [...hero.querySelectorAll(".hero-slide")];
+    const cards = [...hero.querySelectorAll(".cone-card")];
     const dots = [...hero.querySelectorAll(".carousel-dot")];
-    const stage = hero.querySelector(".hero-showcase");
-    const title = hero.querySelector("#docFrameTitle");
-    const N = slides.length;
-    /* Premium professional showcase: one large template in an elegant
-       document frame, soft crossfade + slight slide between slides.
-       Auto-advance every 3.75s (4 slides = 15s cycle), hover/focus
-       pauses, dots/arrows/drag/horizontal-wheel change manually.
-       No tilt, no overlap, no see-through. */
-    const INTERVAL = 3750;
-    let active = 0, hovering = false, focusWithin = false;
-    let drag = null, touch = null, suppressClick = false, wheelLock = 0;
+    const stage = hero.querySelector(".cone-stage");
+    const showcase = hero.querySelector(".hero-showcase");
+    const N = cards.length;
+    /* Cone spin: cards travel a cone/frustum path. The front card is
+       lower, larger and perfectly straight (flat, no tilt); side cards
+       rise slightly and tilt a little (rotateY + a touch of rotateZ);
+       the back card sits higher and smaller, peeking over the top.
+       Continuous auto-spin 24deg/s = full 360 in 15s. Hover stops the
+       auto-spin and mouse movement then spins it by hand; drag and
+       horizontal wheel also rotate. Cards are fully opaque. */
+    const AUTO_DEG_PER_SEC = 24; /* 360 / 15s */
+    let angle = 0, targetAngle = null, hovering = false, focusWithin = false;
+    let lastX = null, drag = null, touch = null, suppressClick = false;
+    let lastMoveAt = 0, active = 0;
     const mod = (a, n) => ((a % n) + n) % n;
     const paused = () => hovering || focusWithin || document.hidden;
-    const restartProgress = () => {
-      dots.forEach((d, j) => {
-        const fill = d.querySelector("i");
-        fill.style.animation = "none";
-        void fill.offsetWidth;
-        fill.style.animation = "";
-        fill.style.animationPlayState = (j === active && !paused()) ? "running" : "paused";
+    function layout() {
+      const w = stage.clientWidth || 600;
+      const cardW = cards[0].offsetWidth || 280;
+      const rx = Math.max(64, Math.min(228, w / 2 - cardW * 0.30));
+      const lift = w < 520 ? 26 : 38; /* cone height: front low, back high */
+      cards.forEach((el, i) => {
+        const th = (angle + i * 90) * Math.PI / 180;
+        const s = Math.sin(th), d = Math.cos(th); /* d: 1 front, -1 back */
+        const t = (d + 1) / 2;                   /* 1 front, 0 back */
+        const cone = 0.80 + 0.20 * t;            /* cone: wider at front */
+        const x = s * rx * cone;
+        const y = t * lift * 0.62 - Math.pow(1 - t, 2) * lift * 3.4;
+        const scale = 0.60 + 0.42 * Math.pow(t, 1.15);
+        const rotY = -s * 26;                    /* sides tilt a little */
+        const rotZ = s * 3.5;
+        el.style.transform =
+          `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` +
+          ` perspective(1100px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)` +
+          ` scale(${scale.toFixed(3)})`;
+        el.style.zIndex = String(Math.round(10 + d * 9));
+        el.style.filter = `brightness(${(0.945 + 0.055 * t).toFixed(3)}) saturate(${(0.94 + 0.06 * t).toFixed(3)})`;
+        el.classList.toggle("is-front", d > 0.92);
       });
+      const front = mod(Math.round(-angle / 90), N);
+      if (front !== active) {
+        active = front;
+        dots.forEach((dt, j) => {
+          dt.classList.toggle("active", j === active);
+          dt.setAttribute("aria-current", j === active ? "true" : "false");
+        });
+        hero.dataset.activeSlide = active;
+      }
+    }
+    let lastT = performance.now(), rafId = null, stallTimer = null;
+    function frame(now) {
+      rafId = requestAnimationFrame(frame);
+      const dt = Math.min(0.25, (now - lastT) / 1000);
+      lastT = now;
+      if (targetAngle !== null) {
+        const diff = targetAngle - angle;
+        if (Math.abs(diff) < 0.05) { angle = targetAngle; targetAngle = null; }
+        else angle += diff * Math.min(1, dt * 7);
+      } else if (!paused()) {
+        angle -= AUTO_DEG_PER_SEC * dt;
+      }
+      layout();
+    }
+    function startLoop() {
+      if (rafId === null) { lastT = performance.now(); rafId = requestAnimationFrame(frame); }
+    }
+    startLoop();
+    /* Revive a stalled rAF loop (background tab / throttling). */
+    stallTimer = setInterval(() => {
+      if (performance.now() - lastT > 1200 && !document.hidden) {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = null; startLoop();
+      }
+    }, 1000);
+    const goTo = i => {
+      const want = -mod(i, N) * 90;
+      let delta = mod(want - angle + 180, 360) - 180;
+      targetAngle = angle + delta;
     };
-    const show = (i, dir) => {
-      const next = mod(i, N);
-      if (next === active && hero.dataset.activeSlide !== undefined) { restartProgress(); return; }
-      const prev = active;
-      active = next;
-      slides.forEach((el, j) => {
-        el.classList.toggle("active", j === active);
-        el.classList.toggle("leaving", j === prev && j !== active);
-        el.style.setProperty("--slide-dir", (dir === undefined ? 1 : dir) + "");
-        el.setAttribute("aria-hidden", j !== active ? "true" : "false");
-        el.tabIndex = j === active ? 0 : -1;
-      });
-      dots.forEach((d, j) => {
-        d.classList.toggle("active", j === active);
-        d.setAttribute("aria-current", j === active ? "true" : "false");
-      });
-      title.textContent = picks[active].name + (picks[active].custom ? "" : " template");
-      hero.dataset.activeSlide = active;
-      restartProgress();
-    };
-    const stepBy = d => { show(active + d, d); restartTimer(); };
-    const restartTimer = () => {
-      clearInterval(carouselTimer);
-      carouselTimer = setInterval(() => { if (!paused()) show(active + 1, 1); }, INTERVAL);
-      restartProgress();
-    };
+    const stepBy = d => { targetAngle = (targetAngle === null ? angle : targetAngle) - d * 90; };
     hero.querySelector("#carouselNext").addEventListener("click", () => stepBy(1));
     hero.querySelector("#carouselPrev").addEventListener("click", () => stepBy(-1));
-    dots.forEach(d => d.addEventListener("click", () => {
-      const i = +d.dataset.dot;
-      show(i, i >= active ? 1 : -1); restartTimer();
-    }));
-    slides.forEach(el => el.addEventListener("click", e => {
+    dots.forEach(dt => dt.addEventListener("click", () => goTo(+dt.dataset.dot)));
+    cards.forEach(el => el.addEventListener("click", e => {
       if (suppressClick) { e.preventDefault(); suppressClick = false; }
     }));
-    hero.addEventListener("mouseenter", () => { hovering = true; restartProgress(); });
-    hero.addEventListener("mouseleave", () => { hovering = false; restartProgress(); });
-    hero.addEventListener("focusin", () => { focusWithin = true; restartProgress(); });
-    hero.addEventListener("focusout", () => { focusWithin = false; restartProgress(); });
-    document.addEventListener("visibilitychange", restartProgress);
-    /* Drag / swipe: horizontal movement past a threshold changes slide. */
-    stage.addEventListener("pointerdown", e => {
+    /* Hover stops auto-spin; moving the mouse then spins by hand. */
+    showcase.addEventListener("mouseenter", e => { hovering = true; lastX = e.clientX; });
+    showcase.addEventListener("mouseleave", () => { hovering = false; lastX = null; });
+    showcase.addEventListener("mousemove", e => {
+      if (!hovering || drag) { lastX = e.clientX; return; }
+      if (lastX !== null) {
+        const dx = e.clientX - lastX;
+        if (dx) { targetAngle = null; angle -= dx * 0.5; lastMoveAt = performance.now(); }
+      }
+      lastX = e.clientX;
+    });
+    hero.addEventListener("focusin", () => { focusWithin = true; });
+    hero.addEventListener("focusout", () => { focusWithin = false; });
+    /* Drag / swipe rotates the cone. */
+    showcase.addEventListener("pointerdown", e => {
       if (e.button !== 0 || e.target.closest(".carousel-controls")) return;
       drag = { x: e.clientX, moved: false };
+      showcase.classList.add("dragging");
     });
     window.addEventListener("pointermove", e => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 8) { drag.moved = true; stage.classList.add("dragging"); }
+      if (Math.abs(dx) > 6) drag.moved = true;
+      if (drag.moved) { targetAngle = null; angle -= (e.movementX || 0) * 0.5; }
     });
-    const endDrag = e => {
+    const endDrag = () => {
       if (!drag) return;
-      const dx = e.clientX - drag.x;
-      if (drag.moved && Math.abs(dx) > 48) {
-        suppressClick = true;
-        stepBy(dx < 0 ? 1 : -1);
-      } else if (drag.moved) suppressClick = true;
+      if (drag.moved) suppressClick = true;
       drag = null;
-      stage.classList.remove("dragging");
+      showcase.classList.remove("dragging");
     };
     window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", () => { drag = null; stage.classList.remove("dragging"); });
-    stage.addEventListener("dragstart", e => e.preventDefault());
-    stage.addEventListener("touchstart", e => {
+    window.addEventListener("pointercancel", endDrag);
+    showcase.addEventListener("dragstart", e => e.preventDefault());
+    showcase.addEventListener("touchstart", e => {
       touch = { x: e.changedTouches[0].clientX };
     }, { passive: true });
-    stage.addEventListener("touchend", e => {
+    showcase.addEventListener("touchmove", e => {
       if (!touch) return;
-      const dx = e.changedTouches[0].clientX - touch.x;
-      if (Math.abs(dx) > 48) stepBy(dx < 0 ? 1 : -1);
-      touch = null;
+      const x = e.changedTouches[0].clientX;
+      targetAngle = null; angle -= (x - touch.x) * 0.5;
+      touch.x = x;
     }, { passive: true });
-    /* Horizontal wheel / trackpad swipe (or Shift+wheel) changes slide;
-       normal vertical scrolling is left alone. */
-    stage.addEventListener("wheel", e => {
+    showcase.addEventListener("touchend", () => { touch = null; }, { passive: true });
+    /* Horizontal wheel / trackpad (or Shift+wheel) rotates; vertical
+       page scrolling is left alone. */
+    showcase.addEventListener("wheel", e => {
       const raw = e.shiftKey ? e.deltaY : e.deltaX;
       if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       if (!raw) return;
       e.preventDefault();
-      const now = performance.now();
-      if (now < wheelLock) return;
-      wheelLock = now + 700;
-      stepBy(raw > 0 ? 1 : -1);
+      targetAngle = null;
+      angle -= raw * 0.35;
     }, { passive: false });
-    window.__absloCarousel = { show: i => { show(i, 1); restartTimer(); },
-      refresh() { scaleThumbs(hero); },
+    window.__absloCarousel = {
+      show: i => goTo(i),
+      setAngle: a => { targetAngle = null; angle = a; layout(); },
+      refresh() { scaleThumbs(hero); layout(); },
       get active() { return active; },
-      get running() { return !paused(); },
-      get hovering() { return hovering; }, count: N, interval: INTERVAL };
+      get angle() { return angle; },
+      get running() { return !paused() && targetAngle === null; },
+      get hovering() { return hovering; }, count: N, speed: AUTO_DEG_PER_SEC };
     hero.dataset.activeSlide = 0;
-    restartTimer();
+    layout();
   }
   const strip = document.getElementById("homeTplStrip");
   if (strip) {
