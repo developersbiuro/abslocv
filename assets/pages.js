@@ -41,7 +41,7 @@
     return (t.tags || []).includes(filter);
   }
 
-  /* ---- Home: merry-go-round spin carousel + filterable strip ---- */
+  /* ---- Home: rotating prism spin carousel + filterable strip ---- */
   const hero = document.getElementById("heroPreviews");
   let carouselTimer = null;
   if (hero) {
@@ -79,12 +79,14 @@
     const ring = hero.querySelector("#heroRing");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const N = slides.length;
-    /* Football-style 360 spin: four pages orbit a circle at
-       0deg / 90deg / 180deg / 270deg, billboard-style — faces always
-       front. Continuous slow auto-spin (full 360 in ~24s) runs until
-       the user hovers: hover stops it dead at the current angle and
-       mouse move / drag / horizontal wheel then spin it manually.
-       Mouse travel drives degrees: 2px = 1 degree. */
+    /* Rotating PRISM spin (user: "or bnao spin wala"): the four
+       templates are faces of a 3D prism turning around its vertical
+       axis. Front face flat, big and readable; side faces angled
+       away with soft shading; back face hidden (backface-visibility)
+       so no mirrored text ever shows. Continuous auto-spin (full
+       360 in 15s) runs until the user hovers: hover stops it dead
+       at the current angle and mouse move / drag / horizontal wheel
+       then rotate it manually. Mouse travel: 2px = 1 degree. */
     const DEG_PER_PX = 0.5;
     const STEP = 90;
     const AUTO_DEG_PER_SEC = 24; /* full 360 in exactly 15s (360/15) — always, even if OS reduced-motion is on (Windows animation-off made it crawl at 7deg/s and user repeatedly asked for full speed); hover/drag/wheel manual control unchanged */
@@ -116,48 +118,34 @@
     let geom = null;
     const measure = () => {
       const cs = getComputedStyle(stage);
-      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 236;
+      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 252;
       const stageW = stage.clientWidth || 640;
-      const fit = Math.min(1, stageW * 0.42 / cardW); /* front card dominant */
-      const k = Math.max(0.55, Math.min(1, stageW / 500)); /* slot offsets scale */
-      geom = { fit, k };
+      const fit = Math.min(1, stageW * 0.46 / cardW); /* front face dominant */
+      /* Prism apothem: a touch over half the card width so the four
+         faces meet at clean corners with a hairline gap. */
+      const radius = cardW * 0.57;
+      geom = { fit, radius };
+      /* Static face placement — only the ring rotates per frame. */
+      slides.forEach((el, j) => {
+        el.style.transform = "translate(-50%,-50%) rotateY(" + (j * STEP) +
+          "deg) translateZ(" + radius.toFixed(1) + "px)";
+      });
     };
-    /* Playful layered FAN, like the original hero (user: "koi maze
-       dar sa bnao jesa pehla tha"): three templates fanned/tilted in
-       layers, front big. The four cards smoothly cycle through the
-       fan slots — front -> right tilt -> left-back tilt -> hidden
-       behind -> front again. Layered overlap is intentional (fan
-       look) but cards are opaque, so no aar-paar transparency.
-       Soft/smooth/clean, not weird or over. Only transform +
-       opacity animated (compositor props) — no jitter. */
-    const SLOTS = [
-      { x: -28, y: 0,  s: 1.00, r: -2, o: 1,    z: 30 }, /* front, big */
-      { x: 138, y: 16, s: 0.80, r: 5,  o: 1,    z: 20 }, /* right, tilted */
-      { x: -148, y: 28, s: 0.66, r: -7, o: 0.95, z: 10 }, /* left-back, tilted */
-      { x: 0,   y: 36, s: 0.55, r: 0,  o: 0,    z: 5 }   /* hidden behind */
-    ];
-    const smoother = t => t * t * t * (t * (t * 6 - 15) + 10);
+    /* Rotating prism: ring rotateY is the only per-frame transform
+       (compositor prop, buttery). Side faces get a soft shade
+       overlay by facing angle; cards stay fully opaque (opacity < 1
+       would flatten preserve-3d), back face hidden by CSS. */
     const render = () => {
       if (!geom) measure();
       const pos = -display / STEP; /* front index, float */
+      ring.style.transform = "scale(" + geom.fit.toFixed(4) +
+        ") rotateY(" + display.toFixed(3) + "deg)";
       slides.forEach((el, j) => {
-        const p = mod(j - pos, N);                   /* slot position 0..4 */
-        const i0 = Math.floor(p) % N, i1 = (i0 + 1) % N;
-        const f = smoother(p - Math.floor(p));       /* buttery segment ease */
-        const A = SLOTS[i0], B = SLOTS[i1];
-        const x = (A.x + (B.x - A.x) * f) * geom.k;
-        const y = (A.y + (B.y - A.y) * f) * geom.k;
-        const scale = geom.fit * (A.s + (B.s - A.s) * f);
-        const rot = A.r + (B.r - A.r) * f;
-        const opacity = A.o + (B.o - A.o) * f;
-        el.style.transform = "translate3d(-50%,-50%,0) translate3d(" + x.toFixed(2) +
-          "px," + y.toFixed(2) + "px,0) rotate(" + rot.toFixed(2) +
-          "deg) scale(" + scale.toFixed(4) + ")";
-        el.style.zIndex = String(Math.round(A.z + (B.z - A.z) * f));
-        el.style.opacity = opacity.toFixed(3);
-        const vis = opacity < 0.01 ? "hidden" : "visible";
+        const cos = Math.cos((display + j * STEP) * Math.PI / 180);
+        el.style.setProperty("--shade", ((1 - cos) / 2 * 0.18).toFixed(3));
+        const vis = cos < -0.98 ? "hidden" : "visible";
         if (el.style.visibility !== vis) el.style.visibility = vis;
-        const pe = opacity < 0.5 ? "none" : "auto";
+        const pe = cos > 0.2 ? "auto" : "none";
         if (el.style.pointerEvents !== pe) el.style.pointerEvents = pe;
       });
       setActive(mod(Math.round(pos), N));
