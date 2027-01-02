@@ -41,7 +41,7 @@
     return (t.tags || []).includes(filter);
   }
 
-  /* ---- Home: coverflow spin carousel + filterable strip ---- */
+  /* ---- Home: merry-go-round spin carousel + filterable strip ---- */
   const hero = document.getElementById("heroPreviews");
   let carouselTimer = null;
   if (hero) {
@@ -111,46 +111,34 @@
       hero.dataset.activeSlide = active;
     };
     const render = () => {
-      /* COVERFLOW spin (user asked for a different spin style with NO
-         overlap): front card centre, flat and largest; side cards
-         smaller and angled back with rotateY; the fourth card exits
-         to the side and hides. Spacing is solved from the actual
-         projected card widths plus a clear gap, so no two card
-         rectangles intersect at any angle. Cards fully opaque. */
+      /* MERRY-GO-ROUND spin (user rejected coverflow, asked for another
+         spin style): cards stay upright and travel a wide circular
+         path — front centre big and low, left/right smaller and
+         separated with clear gaps, back small at the top. Depth
+         (cos) drives scale + vertical lift, so no two card
+         rectangles intersect at any angle (measured in tests).
+         Cards fully opaque, faces always front. */
       const cs = getComputedStyle(stage);
-      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 262;
-      const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 376;
-      const stageW = stage.clientWidth || 600;
-      const gap = stageW < 420 ? 10 : 16;
-      let sideScale = stageW < 420 ? 0.66 : 0.72;
-      let maxRotate = stageW < 420 ? 56 : 44;
-      const sideHalf = () => cardW * sideScale *
-        Math.cos(maxRotate * Math.PI / 180) / 2;
-      /* Shrink/angle the side cards until front + gap + side fits the
-         stage half-width (mobile), keeping the gap intact. */
-      while (cardW / 2 + gap + sideHalf() > stageW / 2 - 4 && sideScale > 0.42) {
-        sideScale -= 0.02; maxRotate += 2;
-      }
-      const spacing = cardW / 2 + gap + sideHalf();
+      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 236;
+      const stageW = stage.clientWidth || 640;
+      const R = Math.min(240, stageW * 0.375);       /* orbit radius */
+      const fit = Math.min(1, stageW * 0.38 / cardW); /* shrink card on narrow stages, gaps intact */
+      const yAmp = 60 + R * 0.49;                    /* front low, back high */
       const pos = -display / STEP; /* front index, float */
       slides.forEach((el, j) => {
-        let d = mod(j - pos, N); if (d >= N / 2) d -= N; /* -2..2 */
-        const ad = Math.abs(d), capped = Math.min(ad, 1);
-        const scale = ad <= 1
-          ? 1 - (1 - sideScale) * Math.pow(capped, 0.85)
-          : sideScale - 0.14 * (ad - 1);
-        const rotate = Math.sign(d) * maxRotate * Math.pow(capped, 0.7);
-        const x = ad <= 1 ? d * spacing
-          : Math.sign(d) * (spacing + (ad - 1) * spacing * 0.6);
-        const y = (1 - scale) * cardH / 2; /* bottoms aligned, shelf look */
+        const a = (j - pos) * STEP * Math.PI / 180;
+        const depth = Math.cos(a);                   /* 1 front, -1 back */
+        const sx = Math.sin(a);
+        const x = Math.sign(sx) * Math.pow(Math.abs(sx), 0.7) * R; /* centre-weighted: no empty middle mid-spin */
+        const scale = fit * (0.36 + 0.64 * Math.pow(Math.max(0, depth), 0.9));
+        const y = yAmp * depth - 25;
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) +
-          "px," + y.toFixed(1) + "px) rotateY(" + rotate.toFixed(2) +
-          "deg) scale(" + scale.toFixed(3) + ")";
-        el.style.zIndex = String(20 - Math.round(ad * 10));
+          "px," + y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
+        el.style.zIndex = String(20 + Math.round(depth * 10));
         el.style.opacity = "1";
-        el.style.visibility = ad > 1.45 ? "hidden" : "visible";
-        el.style.filter = "brightness(" + (0.97 + 0.03 * (1 - capped)).toFixed(3) +
-          ") saturate(" + (0.93 + 0.07 * (1 - capped)).toFixed(3) + ")";
+        el.style.visibility = "visible";
+        el.style.filter = "brightness(" + (0.97 + 0.03 * Math.max(0, depth)).toFixed(3) +
+          ") saturate(" + (0.93 + 0.07 * Math.max(0, depth)).toFixed(3) + ")";
       });
       setActive(mod(Math.round(pos), N));
       hero.dataset.angle = display.toFixed(3);
