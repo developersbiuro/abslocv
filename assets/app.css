@@ -1357,3 +1357,9 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cv.t-gulf .cv-head ul.plain li{color:#5c4a2c}
 .cv.t-gulf .chip{background:rgba(255,255,255,.5);border-color:#b89a6a;color:#3a2f18}
 .cv.t-us .cv-head{border-bottom:3px solid #1d3a5f}
+
+/* v3.1 final merges: gallery 4/2/1, print 15mm margins */
+.tpl-grid{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.tpl-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.tpl-grid{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:15mm}.cv{padding:0;zoom:.92}}

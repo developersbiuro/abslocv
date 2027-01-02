@@ -1152,7 +1152,7 @@
       document.head.appendChild(style);
     }
     style.textContent = "@media print { @page { size: " +
-      (s.pageSize === "Letter" ? "Letter" : "A4") + "; margin: 0; } }";
+      (s.pageSize === "Letter" ? "Letter" : "A4") + "; margin: 15mm; } }";
     const oldTitle = document.title;
     document.title = C.fileBaseName(s);
     const urdu = C.hasUrdu(JSON.stringify(s));
