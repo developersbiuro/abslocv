@@ -128,24 +128,26 @@
       const centreX = rect.left + rect.width / 2;
       const maxOrbit = Math.min(stage.clientWidth / 2 - sideHalf + 34,
         Math.min(centreX, window.innerWidth - centreX) - sideHalf - 6);
+      /* Horizontal egg reaches 1.20*orbitX on the wide left end,
+         so clamp against that extent to stay inside the viewport. */
       const orbitX = Math.max(56, Math.min(
-        parseFloat(cs.getPropertyValue("--orbit-x")) || 212, maxOrbit));
+        parseFloat(cs.getPropertyValue("--orbit-x")) || 212, maxOrbit / 1.20));
       const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 38;
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
         const depth = Math.cos(rad);            /* 1 front/bottom, -1 back/top */
-        /* EGG-shaped orbit: asymmetric ellipse, narrower at the top,
-           wider and rounder at the bottom. Horizontal radius grows
-           as a card travels into the lower half (factor 1+0.18*depth:
-           ~0.82 near the top, 1.0 at the sides, ~1.18 near the
-           bottom), so the widest bulge sits low like an egg.
-           Vertical uses depth+0.22*depth^2: front dips deeper
-           (1.22*orbitY) while the back rises less (0.78*orbitY),
-           giving a rounder bottom arc and a tighter top. Both are
-           smooth polynomials in cos — continuous, no jump/jitter.
+        /* HORIZONTAL EGG orbit (user sketch): egg lying on its side —
+           wide round LEFT end, tapered narrower RIGHT end, flat-ish
+           top, deeper curved bottom. Horizontal factor 1-0.20*sin:
+           left extreme (sin=-1) reaches 1.20*orbitX (wide round end),
+           right extreme (sin=+1) only 0.80*orbitX (tapered end).
+           Vertical depth+0.22*depth^2: front/bottom dips deeper
+           (1.22*orbitY) while back/top rises less (0.78*orbitY),
+           so the top stays flatter and the bottom curves deeper.
+           Smooth polynomials in sin/cos — continuous, no jump.
            Sketch arrangement preserved: front centre big, back peeks
            top-centre, sides separated, cards fully opaque. */
-        const x = Math.sin(rad) * orbitX * (1 + 0.18 * depth);
+        const x = Math.sin(rad) * orbitX * (1 - 0.20 * Math.sin(rad));
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
         const scale = 0.48 + 0.58 * Math.pow(t, 2.4); /* front 1.06 prominent centre; sides ~0.59 mostly separated left/right; back 0.48 peeks top-centre; sequence 1-2-3-4 */
         const eggY = (depth + 0.22 * depth * depth) * orbitY;
