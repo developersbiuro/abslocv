@@ -974,17 +974,24 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .site-foot .legal a{color:var(--footer-text)}
 @media(max-width:1000px){.site-foot .cols{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.site-foot .cols{grid-template-columns:1fr}}
-/* hero 4th page: blank Custom Made */
-.hero-face .thumb-wrap.custom-blank{display:block;height:100%;background:var(--paper);
-  border:3px dashed #2F827C;border-radius:10px;
-  box-shadow:0 24px 48px rgba(20,35,59,.30)}
-.custom-blank-inner{height:100%;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--paper-text)}
-.custom-plus{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
-  background:#2F827C;color:#FFFFFF;font-size:2.2rem;font-weight:700;line-height:1;
-  box-shadow:0 8px 20px rgba(47,130,124,.35)}
-.custom-blank-inner strong{font-size:1.45rem;letter-spacing:-.01em}
-.custom-blank-inner small{color:var(--paper-muted);font-weight:600;font-size:.95rem}
+/* hero 4th page: blank Custom Made — light premium paper, soft tint */
+.hero-face .thumb-wrap.custom-blank{display:block;height:100%;
+  background:linear-gradient(160deg,#FFFFFF 0%,#F4F8FB 55%,#EDF4F2 100%);
+  border:1.5px dashed rgba(47,130,124,.45);border-radius:10px;
+  box-shadow:0 18px 40px rgba(20,35,59,.16)}
+.custom-blank-inner{height:calc(100% - 24px);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--paper-text);
+  margin:12px;border:1px solid rgba(53,92,154,.10);border-radius:8px;
+  background:rgba(255,255,255,.55)}
+.custom-eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:#2F827C}
+.custom-plus{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  background:#E7F1EF;color:#256B64;font-size:1.55rem;font-weight:400;line-height:1;
+  border:1px solid rgba(47,130,124,.28);
+  box-shadow:0 4px 14px rgba(47,130,124,.14)}
+.custom-blank-inner strong{font-size:1.28rem;font-weight:650;letter-spacing:-.015em;color:#1E293B}
+.custom-rule{width:34px;height:2px;border-radius:99px;background:linear-gradient(90deg,#355C9A,#2F827C)}
+.custom-blank-inner small{color:var(--paper-muted);font-weight:500;font-size:.9rem}
 
 /* ---------- Custom Made template (AI / local preset design tokens) ---------- */
 .cv.t-custom{color:var(--cv-text,#2b3a4a)}

@@ -49,8 +49,10 @@
       .concat([{ id: "custom", name: "Custom Made", custom: true }]);
     const face = t => t.custom
       ? `<span class="thumb-wrap custom-blank"><span class="custom-blank-inner">
+           <span class="custom-eyebrow">AI Template Studio</span>
            <span class="custom-plus" aria-hidden="true">+</span>
-           <strong>Custom Made</strong><small>Start from blank</small></span></span>`
+           <strong>Custom Made</strong><span class="custom-rule" aria-hidden="true"></span>
+           <small>Start from blank</small></span></span>`
       : `<span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>`;
     hero.innerHTML = `<div class="hero-carousel" role="region" aria-roledescription="carousel"
         aria-label="Featured CV templates">
