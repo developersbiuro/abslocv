@@ -865,7 +865,7 @@ details.panel .body{padding:2px 20px 20px}
 .hero-face{position:absolute;inset:0;display:block}
 .hero-face .thumb-wrap{display:block;height:100%;overflow:hidden;background:#fff;
   border:1px solid var(--border);border-radius:10px;
-  box-shadow:0 24px 48px rgba(20,35,59,.22)}
+  box-shadow:0 14px 34px rgba(20,35,59,.11)}
 .carousel-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;z-index:5;display:flex;align-items:center;gap:2px;opacity:.75}
 .carousel-controls:hover,.carousel-controls:focus-within{opacity:1}
 .carousel-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);

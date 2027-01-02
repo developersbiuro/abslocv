@@ -137,11 +137,12 @@
           y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
         el.style.zIndex = String(10 + Math.round(depth * 10));
         /* Cards are solid paper: NEVER transparent (behind text showed
-           through the front card). Depth dimming uses brightness only,
-           which keeps the card fully opaque. */
+           through the front card). Depth cue is a clean soft dim only:
+           back card brightness 0.97 (was 0.8 — looked dark grey behind),
+           slight desaturate, fully opaque in both themes. */
         el.style.opacity = "1";
-        el.style.filter = "brightness(" + (0.8 + 0.2 * t).toFixed(3) +
-          ") saturate(" + (0.85 + 0.15 * t).toFixed(3) + ")";
+        el.style.filter = "brightness(" + (0.97 + 0.03 * t).toFixed(3) +
+          ") saturate(" + (0.93 + 0.07 * t).toFixed(3) + ")";
       });
       setActive(mod(Math.round(-display / STEP), N));
       hero.dataset.angle = display.toFixed(3);
