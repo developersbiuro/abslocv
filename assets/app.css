@@ -1081,12 +1081,13 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cone-card[data-template="modern"] .cv.t-modern aside .chip{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);color:#fff}
 .cone-card[data-template="modern"] .cv.t-modern aside ul.plain li,.cone-card[data-template="modern"] .cv.t-modern aside .entry .org{color:#E6F4F3}
 .cone-card[data-template="modern"] .cv.t-modern h2.sec{color:#0A5C5B;border-bottom:3px solid #0E7C7B}
-.cone-card[data-template="sales"] .cv.t-sales .cv-head{background:linear-gradient(120deg,#E86A10,#C2410C);padding:50px 44px 40px}
-.cone-card[data-template="sales"] .cv.t-sales h1.name{font-size:3rem;font-weight:850}
-.cone-card[data-template="sales"] .cv.t-sales .role{color:#FFE4C7;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.cone-card[data-template="sales"] .cv.t-sales aside{background:#FFF1E6;border-radius:14px;padding:10px 20px 20px;align-self:start}
-.cone-card[data-template="sales"] .cv.t-sales h2.sec{color:#9A3408;border-bottom:4px solid #E86A10}
-.cone-card[data-template="sales"] .cv.t-sales .chip{background:#FFE4C7;border-color:#F5B97E;color:#7A2E06}
+/* Marketing hero card uses the template's own professional purple
+   sidebar design (same as gallery). No orange override: it reset the
+   header padding-left, so the sidebar photo covered the name. */
+.cone-card[data-template="sales"] .cv.t-sales h1.name{font-size:2.35rem;font-weight:800;color:#2c1650}
+.cone-card[data-template="sales"] .cv.t-sales .role{color:#6d28a8;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.cone-card[data-template="sales"] .cv.t-sales main h2.sec{color:#4a2a8a;border-bottom:3px solid #8a3ffc}
+.cone-card[data-template="sales"] .cv.t-sales aside h2.sec{color:#fff;border-bottom:1px solid rgba(255,255,255,.4)}
 
 /* Hero standard-format templates: photo clearly visible at card size. */
 .cone-card .cv .photo{width:148px;height:148px;border-radius:50%;object-fit:cover;box-shadow:0 6px 18px rgba(15,35,60,.22)}
