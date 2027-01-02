@@ -118,16 +118,19 @@
       const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 374;
       const maxOrbit = Math.max(36, stage.clientWidth / 2 - cardW * 0.36 - 4);
       const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 188, maxOrbit);
+      const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 20;
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
         const depth = Math.cos(rad);            /* 1 front, -1 back */
         const x = Math.sin(rad) * orbitX;
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
         const scale = 0.6 + 0.4 * t;           /* back card mostly hidden behind front */
-        /* No vertical bobbing: compensate scale so every card's TOP edge
-           stays on one fixed line at every angle (scale is about the
-           centre, so a smaller card would otherwise sink/rise). */
-        const y = (scale - 1) * cardH / 2;
+        /* Slightly OVAL (elliptical) orbit: x = sin*orbitX, vertical =
+           cos*orbitY, so the front card sits a little lower and the back
+           card a little higher — cards travel a smooth ellipse, no jump.
+           Scale compensation keeps card tops on the ellipse itself
+           (scale about centre would otherwise add its own sink/rise). */
+        const y = (scale - 1) * cardH / 2 + depth * orbitY;
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
           y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
         el.style.zIndex = String(10 + Math.round(depth * 10));
