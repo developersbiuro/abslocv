@@ -110,35 +110,55 @@
       });
       hero.dataset.activeSlide = active;
     };
-    const render = () => {
-      /* MERRY-GO-ROUND spin (user rejected coverflow, asked for another
-         spin style): cards stay upright and travel a wide circular
-         path — front centre big and low, left/right smaller and
-         separated with clear gaps, back small at the top. Depth
-         (cos) drives scale + vertical lift, so no two card
-         rectangles intersect at any angle (measured in tests).
-         Cards fully opaque, faces always front. */
+    /* Geometry is measured once (and on resize), never per frame —
+       getComputedStyle/clientWidth inside the animation loop forces
+       layout work every frame and is a classic jitter source. */
+    let geom = null;
+    const measure = () => {
       const cs = getComputedStyle(stage);
       const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 236;
       const stageW = stage.clientWidth || 640;
-      const R = Math.min(240, stageW * 0.375);       /* orbit radius */
-      const fit = Math.min(1, stageW * 0.38 / cardW); /* shrink card on narrow stages, gaps intact */
-      const yAmp = 60 + R * 0.49;                    /* front low, back high */
+      const fit = Math.min(1, stageW * 0.42 / cardW); /* front card dominant */
+      const k = Math.max(0.55, Math.min(1, stageW / 500)); /* slot offsets scale */
+      geom = { fit, k };
+    };
+    /* Playful layered FAN, like the original hero (user: "koi maze
+       dar sa bnao jesa pehla tha"): three templates fanned/tilted in
+       layers, front big. The four cards smoothly cycle through the
+       fan slots — front -> right tilt -> left-back tilt -> hidden
+       behind -> front again. Layered overlap is intentional (fan
+       look) but cards are opaque, so no aar-paar transparency.
+       Soft/smooth/clean, not weird or over. Only transform +
+       opacity animated (compositor props) — no jitter. */
+    const SLOTS = [
+      { x: -28, y: 0,  s: 1.00, r: -2, o: 1,    z: 30 }, /* front, big */
+      { x: 138, y: 16, s: 0.80, r: 5,  o: 1,    z: 20 }, /* right, tilted */
+      { x: -148, y: 28, s: 0.66, r: -7, o: 0.95, z: 10 }, /* left-back, tilted */
+      { x: 0,   y: 36, s: 0.55, r: 0,  o: 0,    z: 5 }   /* hidden behind */
+    ];
+    const smoother = t => t * t * t * (t * (t * 6 - 15) + 10);
+    const render = () => {
+      if (!geom) measure();
       const pos = -display / STEP; /* front index, float */
       slides.forEach((el, j) => {
-        const a = (j - pos) * STEP * Math.PI / 180;
-        const depth = Math.cos(a);                   /* 1 front, -1 back */
-        const sx = Math.sin(a);
-        const x = Math.sign(sx) * Math.pow(Math.abs(sx), 0.7) * R; /* centre-weighted: no empty middle mid-spin */
-        const scale = fit * (0.36 + 0.64 * Math.pow(Math.max(0, depth), 0.9));
-        const y = yAmp * depth - 25;
-        el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) +
-          "px," + y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
-        el.style.zIndex = String(20 + Math.round(depth * 10));
-        el.style.opacity = "1";
-        el.style.visibility = "visible";
-        el.style.filter = "brightness(" + (0.97 + 0.03 * Math.max(0, depth)).toFixed(3) +
-          ") saturate(" + (0.93 + 0.07 * Math.max(0, depth)).toFixed(3) + ")";
+        const p = mod(j - pos, N);                   /* slot position 0..4 */
+        const i0 = Math.floor(p) % N, i1 = (i0 + 1) % N;
+        const f = smoother(p - Math.floor(p));       /* buttery segment ease */
+        const A = SLOTS[i0], B = SLOTS[i1];
+        const x = (A.x + (B.x - A.x) * f) * geom.k;
+        const y = (A.y + (B.y - A.y) * f) * geom.k;
+        const scale = geom.fit * (A.s + (B.s - A.s) * f);
+        const rot = A.r + (B.r - A.r) * f;
+        const opacity = A.o + (B.o - A.o) * f;
+        el.style.transform = "translate3d(-50%,-50%,0) translate3d(" + x.toFixed(2) +
+          "px," + y.toFixed(2) + "px,0) rotate(" + rot.toFixed(2) +
+          "deg) scale(" + scale.toFixed(4) + ")";
+        el.style.zIndex = String(Math.round(A.z + (B.z - A.z) * f));
+        el.style.opacity = opacity.toFixed(3);
+        const vis = opacity < 0.01 ? "hidden" : "visible";
+        if (el.style.visibility !== vis) el.style.visibility = vis;
+        const pe = opacity < 0.5 ? "none" : "auto";
+        if (el.style.pointerEvents !== pe) el.style.pointerEvents = pe;
       });
       setActive(mod(Math.round(pos), N));
       hero.dataset.angle = display.toFixed(3);
@@ -153,20 +173,30 @@
         (!hovering || now - lastMoveAt > 2500) &&
         (!focusWithin || now - lastMoveAt > 4000);
     };
+    /* One animation loop only. The old code also drove frame() from a
+       50ms interval, which spawned extra rAF loops that fought each
+       other (irregular dt = visible jitter). Now rAF is the single
+       driver; the interval below only revives a genuinely stalled
+       loop. Easing is a frame-rate-independent exponential (tau
+       85ms) so motion is buttery at 60Hz and 120Hz alike. */
+    let rafPending = false;
     const frame = now => {
-      rafId = null;
-      const dtReal = Math.max(0, now - (lastFrame || now));
-      const dt = Math.min(100, dtReal);
+      rafPending = false;
+      const dtReal = lastFrame ? Math.max(0, now - lastFrame) : 16.7;
       lastFrame = now;
-      /* Auto-spin uses real elapsed time (capped 2s) so throttled
-         timers/rAF cannot make it crawl or look stopped. */
-      if (autoRunning()) target -= AUTO_DEG_PER_SEC * Math.min(2000, dtReal) / 1000;
-      display += (target - display) * (1 - Math.exp(-dt / 60));
-      if (Math.abs(target - display) < 0.01) display = target;
+      /* Auto-spin uses real elapsed time, capped at 250ms so a stall
+         or tab switch can never make it jump. */
+      if (autoRunning()) target -= AUTO_DEG_PER_SEC * Math.min(250, dtReal) / 1000;
+      const dt = Math.min(50, dtReal);
+      display += (target - display) * (1 - Math.exp(-dt / 85));
+      if (Math.abs(target - display) < 0.005) display = target;
       render();
+      rafPending = true;
       rafId = requestAnimationFrame(frame);
     };
-    const kick = () => { if (!rafId) { lastFrame = 0; rafId = requestAnimationFrame(frame); } };
+    const kick = () => {
+      if (!rafPending) { rafPending = true; rafId = requestAnimationFrame(frame); }
+    };
     const scheduleSnap = (delay = 900) => {
       clearTimeout(snapTimer);
       snapTimer = setTimeout(() => {
@@ -296,9 +326,9 @@
       touch = null;
       autoResumeAt = performance.now() + 1500;
     }, { passive: true });
-    window.addEventListener("resize", render);
+    window.addEventListener("resize", () => { geom = null; render(); });
     window.__absloCarousel = { show,
-      refresh() { scaleThumbs(hero); render(); },
+      refresh() { scaleThumbs(hero); geom = null; render(); },
       setAngle(deg) { clearTimeout(snapTimer); autoResumeAt = performance.now() + 60000; target = display = deg; render(); },
       get active() { return active; },
       get angle() { return display; },
@@ -309,11 +339,18 @@
     hero.dataset.reducedMotion = reduced.matches ? "1" : "0";
     render();
     kick(); /* continuous auto-spin loop */
-    /* Robust ticker: rAF can stall (headless/occluded/Windows power
-       saving) and then auto-spin looks dead. A 50ms interval drives
-       the same frame logic as fallback; frame() is idempotent via
-       lastFrame dt, so double-driving cannot double-spin. */
-    setInterval(() => { if (!document.hidden) frame(performance.now()); }, 50);
+    /* Stall guard only: if rAF has not fired for 200ms (occluded /
+       power saving), cancel the stale request and restart the one
+       loop. It never drives frames itself, so no double-driving. */
+    setInterval(() => {
+      if (document.hidden) return;
+      if (performance.now() - lastFrame > 200) {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafPending = false;
+        lastFrame = 0;
+        kick();
+      }
+    }, 250);
   }
   const strip = document.getElementById("homeTplStrip");
   if (strip) {
