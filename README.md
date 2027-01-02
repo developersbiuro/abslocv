@@ -3,7 +3,7 @@
 Live domain: https://cv.abslorank.top/ · Repo: developersbiuro/abslocv (GitHub Pages)
 Sister site of AbsloPix, AbsloVid and AbsloCheck, by ABSLORANK.
 
-Everything is free: 16 templates, live preview, CV checker, cover letter,
+Everything is free: 40 templates, live preview, CV checker, cover letter,
 PDF/DOCX/TXT download. No sign-up, no watermark, no pay-to-download.
 CV data stays in the user's browser (localStorage) — there is no server database.
 Optional AI help (Gemini via a Cloudflare Worker) only improves wording,
