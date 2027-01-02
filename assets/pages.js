@@ -41,7 +41,7 @@
     return (t.tags || []).includes(filter);
   }
 
-  /* ---- Home: rotating prism spin carousel + filterable strip ---- */
+  /* ---- Home: professional document-frame showcase + strip ---- */
   const hero = document.getElementById("heroPreviews");
   let carouselTimer = null;
   if (hero) {
@@ -54,55 +54,64 @@
            <strong>Custom Made</strong><span class="custom-rule" aria-hidden="true"></span>
            <small>Start from blank</small></span></span>`
       : `<span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>`;
-    hero.innerHTML = `<div class="hero-carousel" role="region" aria-roledescription="carousel"
+    hero.innerHTML = `<div class="hero-showcase" role="region" aria-roledescription="carousel"
         aria-label="Featured CV templates">
-      <div class="hero-ring" id="heroRing">` +
+      <div class="doc-frame">
+        <div class="doc-frame-bar" aria-hidden="true">
+          <span class="doc-dots"><i></i><i></i><i></i></span>
+          <span class="doc-frame-title" id="docFrameTitle">${esc(picks[0].name)} template</span>
+          <span class="doc-frame-badge">Free</span>
+        </div>
+        <div class="doc-frame-body" id="docFrameBody">` +
       picks.map((t, i) =>
-        `<a class="hero-preview" href="${t.custom ? "/builder/?blank=custom" : "/builder/?template=" + t.id}" data-slide="${i}"
-           aria-label="${t.custom ? "Start from a blank custom CV" : "Use the " + esc(t.name) + " template"}">
-           <span class="hero-face">${face(t)}</span>
-           <span class="hero-preview-name">${esc(t.name)}</span></a>`).join("") +
+        `<a class="hero-slide${i === 0 ? " active" : ""}" href="${t.custom ? "/builder/?blank=custom" : "/builder/?template=" + t.id}" data-slide="${i}"
+           aria-label="${t.custom ? "Start from a blank custom CV" : "Use the " + esc(t.name) + " template"}"
+           aria-hidden="${i !== 0}" tabindex="${i === 0 ? 0 : -1}">${face(t)}</a>`).join("") +
       `</div>
+      </div>
       <div class="carousel-controls">
          <button type="button" class="carousel-btn" id="carouselPrev" aria-label="Previous template">&#8592;</button>
          <div class="carousel-dots" role="tablist" aria-label="Choose template">` +
       picks.map((t, i) =>
         `<button type="button" class="carousel-dot${i === 0 ? " active" : ""}" data-dot="${i}"
-           aria-label="Show ${esc(t.name)}" aria-current="${i === 0}"><span></span></button>`).join("") +
+           aria-label="Show ${esc(t.name)}" aria-current="${i === 0}"><span><i></i></span></button>`).join("") +
       `</div>
          <button type="button" class="carousel-btn" id="carouselNext" aria-label="Next template">&#8594;</button>
        </div></div>`;
     scaleThumbs(hero);
-    const slides = [...hero.querySelectorAll(".hero-preview")];
+    const slides = [...hero.querySelectorAll(".hero-slide")];
     const dots = [...hero.querySelectorAll(".carousel-dot")];
-    const stage = hero.querySelector(".hero-carousel");
-    const ring = hero.querySelector("#heroRing");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stage = hero.querySelector(".hero-showcase");
+    const title = hero.querySelector("#docFrameTitle");
     const N = slides.length;
-    /* Rotating PRISM spin (user: "or bnao spin wala"): the four
-       templates are faces of a 3D prism turning around its vertical
-       axis. Front face flat, big and readable; side faces angled
-       away with soft shading; back face hidden (backface-visibility)
-       so no mirrored text ever shows. Continuous auto-spin (full
-       360 in 15s) runs until the user hovers: hover stops it dead
-       at the current angle and mouse move / drag / horizontal wheel
-       then rotate it manually. Mouse travel: 2px = 1 degree. */
-    const DEG_PER_PX = 0.5;
-    const STEP = 90;
-    const AUTO_DEG_PER_SEC = 24; /* full 360 in exactly 15s (360/15) — always, even if OS reduced-motion is on (Windows animation-off made it crawl at 7deg/s and user repeatedly asked for full speed); hover/drag/wheel manual control unchanged */
-    let target = 0;          /* ring rotateY heading (degrees, float) */
-    let display = 0;         /* eased angle actually rendered */
-    let active = 0;
-    let hovering = false, focusWithin = false, drag = null, touch = null;
-    let lastMouseX = null, lastMoveAt = 0, autoResumeAt = 0;
-    let snapTimer = null, rafId = null, lastFrame = 0, suppressClick = false;
-    let velocity = 0, lastVelAt = 0;
-
+    /* Premium professional showcase: one large template in an elegant
+       document frame, soft crossfade + slight slide between slides.
+       Auto-advance every 3.75s (4 slides = 15s cycle), hover/focus
+       pauses, dots/arrows/drag/horizontal-wheel change manually.
+       No tilt, no overlap, no see-through. */
+    const INTERVAL = 3750;
+    let active = 0, hovering = false, focusWithin = false;
+    let drag = null, touch = null, suppressClick = false, wheelLock = 0;
     const mod = (a, n) => ((a % n) + n) % n;
-    const setActive = i => {
-      if (i === active && hero.dataset.activeSlide !== undefined) return;
-      active = i;
+    const paused = () => hovering || focusWithin || document.hidden;
+    const restartProgress = () => {
+      dots.forEach((d, j) => {
+        const fill = d.querySelector("i");
+        fill.style.animation = "none";
+        void fill.offsetWidth;
+        fill.style.animation = "";
+        fill.style.animationPlayState = (j === active && !paused()) ? "running" : "paused";
+      });
+    };
+    const show = (i, dir) => {
+      const next = mod(i, N);
+      if (next === active && hero.dataset.activeSlide !== undefined) { restartProgress(); return; }
+      const prev = active;
+      active = next;
       slides.forEach((el, j) => {
+        el.classList.toggle("active", j === active);
+        el.classList.toggle("leaving", j === prev && j !== active);
+        el.style.setProperty("--slide-dir", (dir === undefined ? 1 : dir) + "");
         el.setAttribute("aria-hidden", j !== active ? "true" : "false");
         el.tabIndex = j === active ? 0 : -1;
       });
@@ -110,235 +119,81 @@
         d.classList.toggle("active", j === active);
         d.setAttribute("aria-current", j === active ? "true" : "false");
       });
+      title.textContent = picks[active].name + (picks[active].custom ? "" : " template");
       hero.dataset.activeSlide = active;
+      restartProgress();
     };
-    /* Geometry is measured once (and on resize), never per frame —
-       getComputedStyle/clientWidth inside the animation loop forces
-       layout work every frame and is a classic jitter source. */
-    let geom = null;
-    const measure = () => {
-      const cs = getComputedStyle(stage);
-      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 252;
-      const stageW = stage.clientWidth || 640;
-      const fit = Math.min(1, stageW * 0.46 / cardW); /* front face dominant */
-      /* Prism apothem: a touch over half the card width so the four
-         faces meet at clean corners with a hairline gap. */
-      const radius = cardW * 0.57;
-      geom = { fit, radius };
-      /* Static face placement — only the ring rotates per frame. */
-      slides.forEach((el, j) => {
-        el.style.transform = "translate(-50%,-50%) rotateY(" + (j * STEP) +
-          "deg) translateZ(" + radius.toFixed(1) + "px)";
-      });
-    };
-    /* Rotating prism: ring rotateY is the only per-frame transform
-       (compositor prop, buttery). Side faces get a soft shade
-       overlay by facing angle; cards stay fully opaque (opacity < 1
-       would flatten preserve-3d), back face hidden by CSS. */
-    const render = () => {
-      if (!geom) measure();
-      const pos = -display / STEP; /* front index, float */
-      ring.style.transform = "scale(" + geom.fit.toFixed(4) +
-        ") rotateY(" + display.toFixed(3) + "deg)";
-      slides.forEach((el, j) => {
-        const cos = Math.cos((display + j * STEP) * Math.PI / 180);
-        el.style.setProperty("--shade", ((1 - cos) / 2 * 0.18).toFixed(3));
-        const vis = cos < -0.98 ? "hidden" : "visible";
-        if (el.style.visibility !== vis) el.style.visibility = vis;
-        const pe = cos > 0.2 ? "auto" : "none";
-        if (el.style.pointerEvents !== pe) el.style.pointerEvents = pe;
-      });
-      setActive(mod(Math.round(pos), N));
-      hero.dataset.angle = display.toFixed(3);
-      hero.dataset.position = pos.toFixed(4);
-    };
-    /* Hover/focus pause is temporary, never stuck: if the mouse sits
-       still over the hero (or focus stays after a click) auto-spin
-       resumes after a short idle, so it can never look dead. */
-    const autoRunning = () => {
-      const now = performance.now();
-      return !document.hidden && !drag && !touch && now >= autoResumeAt &&
-        (!hovering || now - lastMoveAt > 2500) &&
-        (!focusWithin || now - lastMoveAt > 4000);
-    };
-    /* One animation loop only. The old code also drove frame() from a
-       50ms interval, which spawned extra rAF loops that fought each
-       other (irregular dt = visible jitter). Now rAF is the single
-       driver; the interval below only revives a genuinely stalled
-       loop. Easing is a frame-rate-independent exponential (tau
-       85ms) so motion is buttery at 60Hz and 120Hz alike. */
-    let rafPending = false;
-    const frame = now => {
-      rafPending = false;
-      const dtReal = lastFrame ? Math.max(0, now - lastFrame) : 16.7;
-      lastFrame = now;
-      /* Auto-spin uses real elapsed time, capped at 250ms so a stall
-         or tab switch can never make it jump. */
-      if (autoRunning()) target -= AUTO_DEG_PER_SEC * Math.min(250, dtReal) / 1000;
-      const dt = Math.min(50, dtReal);
-      display += (target - display) * (1 - Math.exp(-dt / 85));
-      if (Math.abs(target - display) < 0.005) display = target;
-      render();
-      rafPending = true;
-      rafId = requestAnimationFrame(frame);
-    };
-    const kick = () => {
-      if (!rafPending) { rafPending = true; rafId = requestAnimationFrame(frame); }
-    };
-    const scheduleSnap = (delay = 900) => {
-      clearTimeout(snapTimer);
-      snapTimer = setTimeout(() => {
-        target = Math.round(target / STEP) * STEP;   /* settle on 0/90/180/270 */
-        kick();
-      }, delay);
-    };
-    const interact = () => { lastMoveAt = performance.now(); };
-    const trackVelocity = degDelta => {
-      const now = performance.now();
-      const dt = Math.max(1, now - (lastVelAt || now));
-      velocity = velocity * 0.6 + (degDelta / dt) * 0.4;
-      lastVelAt = now;
-    };
-    const goTo = i => {
-      const want = mod(-i * STEP, 360);
-      let delta = mod(want - target, 360);
-      if (delta > 180) delta -= 360;
-      target += delta;
-      autoResumeAt = performance.now() + 1200;
-      kick();
-    };
-    const show = i => goTo(mod(i, N));
-    const stepBy = d => {
-      target = Math.round(target / STEP) * STEP - d * STEP;
-      autoResumeAt = performance.now() + 1200;
-      kick();
+    const stepBy = d => { show(active + d, d); restartTimer(); };
+    const restartTimer = () => {
+      clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => { if (!paused()) show(active + 1, 1); }, INTERVAL);
+      restartProgress();
     };
     hero.querySelector("#carouselNext").addEventListener("click", () => stepBy(1));
     hero.querySelector("#carouselPrev").addEventListener("click", () => stepBy(-1));
-    dots.forEach(d => d.addEventListener("click", () => goTo(+d.dataset.dot)));
-    slides.forEach((el, j) => el.addEventListener("click", e => {
-      if (suppressClick) { e.preventDefault(); suppressClick = false; return; }
-      if (j !== active) { e.preventDefault(); goTo(j); }
+    dots.forEach(d => d.addEventListener("click", () => {
+      const i = +d.dataset.dot;
+      show(i, i >= active ? 1 : -1); restartTimer();
     }));
-    /* Hover spin: horizontal mouse movement rotates the ring in degrees,
-       in proportion. Move right = ring spins right, left = spins left. */
-    hero.addEventListener("pointermove", e => {
-      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      if (drag || e.buttons !== 0) { lastMouseX = e.clientX; return; }
-      if (e.target.closest(".carousel-controls")) { lastMouseX = e.clientX; return; }
-      if (lastMouseX === null) { lastMouseX = e.clientX; return; }
-      const dx = e.clientX - lastMouseX;
-      lastMouseX = e.clientX;
-      if (!dx) return;
-      target += dx * DEG_PER_PX;
-      trackVelocity(dx * DEG_PER_PX);
-      interact();
-      kick();
-    });
-    /* Drag: same degree drive, with a little inertia on release. */
+    slides.forEach(el => el.addEventListener("click", e => {
+      if (suppressClick) { e.preventDefault(); suppressClick = false; }
+    }));
+    hero.addEventListener("mouseenter", () => { hovering = true; restartProgress(); });
+    hero.addEventListener("mouseleave", () => { hovering = false; restartProgress(); });
+    hero.addEventListener("focusin", () => { focusWithin = true; restartProgress(); });
+    hero.addEventListener("focusout", () => { focusWithin = false; restartProgress(); });
+    document.addEventListener("visibilitychange", restartProgress);
+    /* Drag / swipe: horizontal movement past a threshold changes slide. */
     stage.addEventListener("pointerdown", e => {
-      if (e.pointerType === "touch" || e.button !== 0) return;
-      if (e.target.closest(".carousel-controls")) return;
-      drag = { x: e.clientX, startTarget: target, moved: false };
-      velocity = 0; lastVelAt = performance.now();
-      clearTimeout(snapTimer);
+      if (e.button !== 0 || e.target.closest(".carousel-controls")) return;
+      drag = { x: e.clientX, moved: false };
     });
     window.addEventListener("pointermove", e => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 6) { drag.moved = true; stage.classList.add("dragging"); }
-      if (drag.moved) {
-        const next = drag.startTarget + dx * DEG_PER_PX;
-        trackVelocity(next - target);
-        target = next;
-        interact();
-        kick();
-      }
+      if (Math.abs(dx) > 8) { drag.moved = true; stage.classList.add("dragging"); }
     });
-    const endDrag = () => {
+    const endDrag = e => {
       if (!drag) return;
-      if (drag.moved) {
+      const dx = e.clientX - drag.x;
+      if (drag.moved && Math.abs(dx) > 48) {
         suppressClick = true;
-        target += Math.max(-160, Math.min(160, velocity * 160)); /* inertia */
-        if (!hovering) scheduleSnap(250);
-      }
+        stepBy(dx < 0 ? 1 : -1);
+      } else if (drag.moved) suppressClick = true;
       drag = null;
       stage.classList.remove("dragging");
     };
     window.addEventListener("pointerup", endDrag);
-    window.addEventListener("pointercancel", endDrag);
+    window.addEventListener("pointercancel", () => { drag = null; stage.classList.remove("dragging"); });
     stage.addEventListener("dragstart", e => e.preventDefault());
-    /* Horizontal wheel / trackpad swipe (or Shift+wheel) rotates degrees.
-       Normal vertical scrolling is left alone. */
+    stage.addEventListener("touchstart", e => {
+      touch = { x: e.changedTouches[0].clientX };
+    }, { passive: true });
+    stage.addEventListener("touchend", e => {
+      if (!touch) return;
+      const dx = e.changedTouches[0].clientX - touch.x;
+      if (Math.abs(dx) > 48) stepBy(dx < 0 ? 1 : -1);
+      touch = null;
+    }, { passive: true });
+    /* Horizontal wheel / trackpad swipe (or Shift+wheel) changes slide;
+       normal vertical scrolling is left alone. */
     stage.addEventListener("wheel", e => {
       const raw = e.shiftKey ? e.deltaY : e.deltaX;
       if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       if (!raw) return;
       e.preventDefault();
-      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
-      target -= raw * unit * DEG_PER_PX;
-      interact();
-      kick();
+      const now = performance.now();
+      if (now < wheelLock) return;
+      wheelLock = now + 700;
+      stepBy(raw > 0 ? 1 : -1);
     }, { passive: false });
-    hero.addEventListener("mouseenter", e => {
-      hovering = true; lastMouseX = e.clientX; interact();
-      clearTimeout(snapTimer);
-      target = display; /* auto-spin stops immediately, hold this angle */
-    });
-    hero.addEventListener("mouseleave", () => {
-      hovering = false; lastMouseX = null;
-      autoResumeAt = performance.now() + 800; /* auto-spin resumes from here */
-    });
-    hero.addEventListener("focusin", () => { focusWithin = true; interact(); target = display; });
-    hero.addEventListener("focusout", () => {
-      focusWithin = false;
-      autoResumeAt = performance.now() + 800;
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) autoResumeAt = performance.now() + 800;
-    });
-    /* Touch swipe rotates the ring live, then snaps to the nearest 90. */
-    hero.addEventListener("touchstart", e => {
-      touch = { x: e.changedTouches[0].clientX, startTarget: display, moved: false };
-      target = display;
-      clearTimeout(snapTimer);
-    }, { passive: true });
-    hero.addEventListener("touchmove", e => {
-      if (!touch) return;
-      const dx = e.changedTouches[0].clientX - touch.x;
-      if (Math.abs(dx) > 8) touch.moved = true;
-      if (touch.moved) { target = touch.startTarget + dx * DEG_PER_PX; interact(); kick(); }
-    }, { passive: true });
-    hero.addEventListener("touchend", () => {
-      if (touch && touch.moved) scheduleSnap(250);
-      touch = null;
-      autoResumeAt = performance.now() + 1500;
-    }, { passive: true });
-    window.addEventListener("resize", () => { geom = null; render(); });
-    window.__absloCarousel = { show,
-      refresh() { scaleThumbs(hero); geom = null; render(); },
-      setAngle(deg) { clearTimeout(snapTimer); autoResumeAt = performance.now() + 60000; target = display = deg; render(); },
+    window.__absloCarousel = { show: i => { show(i, 1); restartTimer(); },
+      refresh() { scaleThumbs(hero); },
       get active() { return active; },
-      get angle() { return display; },
-      get position() { return -display / STEP; },
-      get target() { return -target / STEP; },
-      get running() { return autoRunning(); }, sensitivity: DEG_PER_PX,
-      get hovering() { return hovering; }, count: N };
-    hero.dataset.reducedMotion = reduced.matches ? "1" : "0";
-    render();
-    kick(); /* continuous auto-spin loop */
-    /* Stall guard only: if rAF has not fired for 200ms (occluded /
-       power saving), cancel the stale request and restart the one
-       loop. It never drives frames itself, so no double-driving. */
-    setInterval(() => {
-      if (document.hidden) return;
-      if (performance.now() - lastFrame > 200) {
-        if (rafId) cancelAnimationFrame(rafId);
-        rafPending = false;
-        lastFrame = 0;
-        kick();
-      }
-    }, 250);
+      get running() { return !paused(); },
+      get hovering() { return hovering; }, count: N, interval: INTERVAL };
+    hero.dataset.activeSlide = 0;
+    restartTimer();
   }
   const strip = document.getElementById("homeTplStrip");
   if (strip) {
