@@ -1062,3 +1062,28 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .ai-tpl-variant .v-meta .btn{width:100%;margin-top:auto}
 @media(max-width:900px){.ai-tpl-variants{grid-template-columns:1fr}
   .ai-tpl-variant .thumb-wrap{height:340px}.ai-tpl-variant .thumb-scale{transform:scale(.42)}}
+
+/* Hero cards: exaggerated colour blocks so each template is unmistakable
+   even at cone-card size (hero only; builder templates unchanged). */
+.cone-card[data-template="executive"] .cv.t-executive .cv-head{background:linear-gradient(160deg,#0B1D33,#16283F);padding:54px 44px 42px;border-bottom:10px solid #C9A44C}
+.cone-card[data-template="executive"] .cv.t-executive h1.name{font-family:Georgia,serif;font-size:3rem;letter-spacing:.01em}
+.cone-card[data-template="executive"] .cv.t-executive .role{color:#E3C878;font-size:1.05rem}
+.cone-card[data-template="executive"] .cv.t-executive h2.sec{background:#0B1D33;color:#E3C878;border:none;padding:9px 14px;border-radius:4px}
+.cone-card[data-template="modern"] .cv.t-modern{position:relative}
+.cone-card[data-template="modern"] .cv.t-modern .cv-head{margin-left:252px;background:#fff;color:#123B3A;padding:46px 40px 18px}
+.cone-card[data-template="modern"] .cv.t-modern h1.name{color:#0B4F4E;font-size:2.7rem}
+.cone-card[data-template="modern"] .cv.t-modern .role{color:#0E7C7B;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.cone-card[data-template="modern"] .cv.t-modern .contact{color:#476B6A}
+.cone-card[data-template="modern"] .cv.t-modern .cv-body{margin-left:252px;padding-left:40px}
+.cone-card[data-template="modern"] .cv.t-modern .cols{display:block}
+.cone-card[data-template="modern"] .cv.t-modern aside{position:absolute;left:0;top:0;width:252px;min-height:1123px;background:linear-gradient(180deg,#0E7C7B,#0A5C5B);color:#fff;padding:52px 30px}
+.cone-card[data-template="modern"] .cv.t-modern aside h2.sec{color:#fff;border-bottom:2px solid rgba(255,255,255,.55)}
+.cone-card[data-template="modern"] .cv.t-modern aside .chip{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);color:#fff}
+.cone-card[data-template="modern"] .cv.t-modern aside ul.plain li,.cone-card[data-template="modern"] .cv.t-modern aside .entry .org{color:#E6F4F3}
+.cone-card[data-template="modern"] .cv.t-modern h2.sec{color:#0A5C5B;border-bottom:3px solid #0E7C7B}
+.cone-card[data-template="sales"] .cv.t-sales .cv-head{background:linear-gradient(120deg,#E86A10,#C2410C);padding:50px 44px 40px}
+.cone-card[data-template="sales"] .cv.t-sales h1.name{font-size:3rem;font-weight:850}
+.cone-card[data-template="sales"] .cv.t-sales .role{color:#FFE4C7;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.cone-card[data-template="sales"] .cv.t-sales aside{background:#FFF1E6;border-radius:14px;padding:10px 20px 20px;align-self:start}
+.cone-card[data-template="sales"] .cv.t-sales h2.sec{color:#9A3408;border-bottom:4px solid #E86A10}
+.cone-card[data-template="sales"] .cv.t-sales .chip{background:#FFE4C7;border-color:#F5B97E;color:#7A2E06}

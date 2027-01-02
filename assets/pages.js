@@ -17,6 +17,40 @@
     }
     return s;
   }
+
+  /* Hero cards: deliberately different fictional people + content so the
+     three templates never read as "the same template" at small size. */
+  function heroSample(t) {
+    const s = sampleFor(t);
+    const people = {
+      executive: { name: "Sarah Mitchell", title: "Chief Operating Officer", city: "London", country: "United Kingdom",
+        email: "sarah.mitchell@example.com", linkedin: "linkedin.com/in/sarahmitchell",
+        summary: "Operations leader with 14 years scaling multi-site teams, budgets and service delivery across three countries.",
+        exp: [["Chief Operating Officer","Northgate Group"],["Operations Director","Helix Services"]],
+        skills: ["Strategy","P&L Management","Leadership","Governance","Change","Board Reporting"],
+        degree: "MBA", institute: "London Business School" },
+      modern: { name: "Daniel Carter", title: "Senior Product Designer", city: "Toronto", country: "Canada",
+        email: "daniel.carter@example.com", linkedin: "linkedin.com/in/danielcarter",
+        summary: "Product designer crafting clear web and mobile experiences, design systems and research-led interfaces.",
+        exp: [["Senior Product Designer","Brightlab Studio"],["UX Designer","AppWorks"]],
+        skills: ["UX Design","UI Systems","Figma","Prototyping","Research","Accessibility"],
+        degree: "B.Des Interaction Design", institute: "OCAD University" },
+      sales: { name: "Zara Ahmed", title: "Digital Marketing Manager", city: "Dubai", country: "UAE",
+        email: "zara.ahmed@example.com", linkedin: "linkedin.com/in/zaraahmed",
+        summary: "Growth marketer running paid, social and content campaigns that turn clicks into qualified pipeline.",
+        exp: [["Digital Marketing Manager","MediaHub"],["Growth Specialist","ShopSphere"]],
+        skills: ["Paid Ads","SEO","Social Media","Analytics","Content","Email Marketing"],
+        degree: "BS Marketing", institute: "University of Dubai" }
+    }[t.id];
+    if (!people) return s;
+    Object.assign(s.personal, people);
+    s.summary = people.summary;
+    s.lists.experience.forEach((e, i) => { if (people.exp[i]) { e.title = people.exp[i][0]; e.company = people.exp[i][1]; e.city = people.city; } });
+    s.lists.skills.forEach((sk, i) => { sk.name = people.skills[i] || sk.name; });
+    if (s.lists.education[0]) { s.lists.education[0].degree = people.degree; s.lists.education[0].institute = people.institute; s.lists.education[0].city = people.city; }
+    s.showPhoto = true;
+    return s;
+  }
   function scaleThumbs(scope) {
     scope.querySelectorAll("[data-thumb]").forEach(el => {
       const wrap = el.parentElement;
@@ -52,12 +86,12 @@
            <span class="custom-plus" aria-hidden="true">+</span>
            <strong>Custom Made</strong><span class="custom-rule" aria-hidden="true"></span>
            <small>Start from blank</small></span></span>`
-      : `<span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(sampleFor(t))}</span></span>`;
+      : `<span class="thumb-wrap"><span class="thumb-scale" data-thumb="${t.id}">${C.renderCV(heroSample(t))}</span></span>`;
     hero.innerHTML = `<div class="hero-showcase cone-showcase" role="region" aria-roledescription="carousel"
         aria-label="Featured CV templates">
       <div class="cone-stage" id="coneStage">` +
       picks.map((t, i) =>
-        `<a class="cone-card" href="${t.custom ? "/builder/?blank=custom" : "/builder/?template=" + t.id}" data-slide="${i}"
+        `<a class="cone-card" data-template="${t.id}" href="${t.custom ? "/builder/?blank=custom" : "/builder/?template=" + t.id}" data-slide="${i}"
            aria-label="${t.custom ? "Start from a blank custom CV" : "Use the " + esc(t.name) + " template"}">${face(t)}
            <span class="cone-card-name">${esc(t.name)}</span></a>`).join("") +
       `</div>
