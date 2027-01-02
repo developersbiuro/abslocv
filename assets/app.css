@@ -1425,3 +1425,8 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cv.t-operations aside ul.plain li{color:#33475a}
 .cv.t-operations aside h2.sec{color:#2c5c22}
 .cv.t-sales h1.name{color:#2c1650}.cv.t-sales .contact{color:#5c4a7a}
+/* v3.2.2 serious professional: no decorative icons/emoji in CV documents */
+.cv.t-cyber .cv-head::before,.cv.t-devops .cv-head::before,.cv.t-itsystems .cv-head::before{content:none}
+.cv.t-medical h2.sec::before,.cv.t-it h2.sec::before,.cv.t-cyber h2.sec::before{content:none}
+.cv.t-cyber .photo,.cv.t-devops .photo,.cv.t-itsystems .photo{display:block}
+.cv.t-cyber .photo-fallback,.cv.t-devops .photo-fallback,.cv.t-itsystems .photo-fallback{display:grid}
