@@ -133,17 +133,23 @@
       const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 38;
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
-        const depth = Math.cos(rad);            /* 1 front, -1 back */
-        const x = Math.sin(rad) * orbitX;
+        const depth = Math.cos(rad);            /* 1 front/bottom, -1 back/top */
+        /* EGG-shaped orbit: asymmetric ellipse, narrower at the top,
+           wider and rounder at the bottom. Horizontal radius grows
+           as a card travels into the lower half (factor 1+0.18*depth:
+           ~0.82 near the top, 1.0 at the sides, ~1.18 near the
+           bottom), so the widest bulge sits low like an egg.
+           Vertical uses depth+0.22*depth^2: front dips deeper
+           (1.22*orbitY) while the back rises less (0.78*orbitY),
+           giving a rounder bottom arc and a tighter top. Both are
+           smooth polynomials in cos — continuous, no jump/jitter.
+           Sketch arrangement preserved: front centre big, back peeks
+           top-centre, sides separated, cards fully opaque. */
+        const x = Math.sin(rad) * orbitX * (1 + 0.18 * depth);
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
         const scale = 0.48 + 0.58 * Math.pow(t, 2.4); /* front 1.06 prominent centre; sides ~0.59 mostly separated left/right; back 0.48 peeks top-centre; sequence 1-2-3-4 */
-        /* OVAL (elliptical) orbit, deeper downward arc: x = sin*orbitX,
-           vertical = cos*orbitY (38px desktop), so front cards dip
-           clearly lower forming the oval at the bottom and the back
-           card sits higher — cards travel a smooth ellipse, no jump.
-           Scale compensation keeps card tops on the ellipse itself
-           (scale about centre would otherwise add its own sink/rise). */
-        const y = (scale - 1) * cardH / 2 * 0.55 + depth * orbitY;
+        const eggY = (depth + 0.22 * depth * depth) * orbitY;
+        const y = (scale - 1) * cardH / 2 * 0.55 + eggY;
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
           y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
         el.style.zIndex = String(10 + Math.round(depth * 10));
