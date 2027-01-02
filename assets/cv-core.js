@@ -25,21 +25,21 @@
       desc: "Competency-led single column for career changers and functional CVs." },
     { id: "compact", name: "Compact One-Page", ats: true, cat: "ATS & Traditional", layout: "single", tags: ['ats', 'minimal'], accent: "#c2410c", dark: "#7a2e06", market: "Global",
       desc: "Tight spacing and small headings to fit one page without cramming." },
-    { id: "minimal", name: "Swiss Minimal", ats: true, cat: "Modern & Minimal", layout: "single", tags: ['minimal', 'ats'], accent: "#d92b2b", dark: "#111111", market: "Global",
+    { id: "minimal", name: "Swiss Minimal", ats: true, cat: "Modern & Minimal", layout: "single", tags: ['minimal', 'ats'], accent: "#2563EB", dark: "#111827", market: "Global",
       desc: "Black-and-white grid, no photo, generous whitespace." },
-    { id: "editorial", name: "Editorial Serif", ats: false, cat: "Modern & Minimal", layout: "single", tags: ['modern', 'creative'], accent: "#9a5a2b", dark: "#4a2c14", market: "Global",
+    { id: "editorial", name: "Editorial Serif", ats: false, cat: "Modern & Minimal", layout: "single", tags: ['modern', 'creative'], accent: "#536B58", dark: "#222222", market: "Global",
       desc: "Magazine serif, centred contact, quiet hairlines." },
     { id: "mono", name: "Mono Professional", ats: false, cat: "Modern & Minimal", layout: "cols2", tags: ['minimal', 'ats'], accent: "#1b2a44", dark: "#0d1626", market: "Global",
       desc: "Monospaced text-first layout, single column." },
-    { id: "modern", name: "Contemporary Minimal", ats: false, cat: "Modern & Minimal", layout: "cols2", tags: ['modern'], accent: "#0e7c7b", dark: "#0a4a4a", market: "Global",
+    { id: "modern", name: "Contemporary Minimal", ats: false, cat: "Modern & Minimal", layout: "cols2", tags: ['modern'], accent: "#E0A458", dark: "#293241", market: "Global",
       desc: "Slate header with skills sidebar for direct email applications." },
     { id: "modern-split", name: "Modern Split", ats: false, cat: "Modern & Minimal", layout: "cols2", tags: ['modern'], accent: "#1d4e89", dark: "#0f2c52", market: "Global",
       desc: "Split header band with right rail for skills and languages." },
     { id: "elegant-sidebar", name: "Elegant Sidebar", ats: false, cat: "Modern & Minimal", layout: "cols2", tags: ['modern', 'creative'], accent: "#7a5aa6", dark: "#241a33", market: "Global",
       desc: "Left tinted sidebar, refined serif name, calm spacing." },
-    { id: "executive", name: "Executive Prestige", ats: false, cat: "Executive & Corporate", layout: "single", tags: ['corporate', 'executive'], accent: "#c9a44c", dark: "#101c30", market: "Global",
+    { id: "executive", name: "Executive Prestige", ats: false, cat: "Executive & Corporate", layout: "single", tags: ['corporate', 'executive'], accent: "#C5A46D", dark: "#102A43", market: "Global",
       desc: "Dark centred header with gold rules for senior leadership." },
-    { id: "leader", name: "Leadership Pro", ats: false, cat: "Executive & Corporate", layout: "cols2", tags: ['corporate', 'executive'], accent: "#1d6fb8", dark: "#123a63", market: "Global",
+    { id: "leader", name: "Leadership Pro", ats: false, cat: "Executive & Corporate", layout: "cols2", tags: ['corporate', 'executive'], accent: "#183B56", dark: "#183B56", market: "Global",
       desc: "Boardroom layout, tinted sidebar, achievement focus." },
     { id: "board", name: "Board Director", ats: false, cat: "Executive & Corporate", layout: "single", tags: ['corporate', 'executive'], accent: "#8a6d1f", dark: "#2c2410", market: "Global",
       desc: "Formal serif, governance and board-appointment emphasis." },
@@ -61,7 +61,7 @@
       desc: "Structured single column for systems and support roles." },
     { id: "devops", name: "DevOps & Cloud", ats: false, cat: "Technology & Digital", layout: "cols2", tags: ['tech'], accent: "#7b4ac8", dark: "#2c1e52", market: "Global",
       desc: "Cloud/platform layout, stack sidebar, squared chips." },
-    { id: "sales", name: "Marketing & Growth", ats: false, cat: "Business & Creative", layout: "cols2", tags: ['creative', 'modern'], accent: "#8a3ffc", dark: "#3c1e6e", market: "Global",
+    { id: "sales", name: "Marketing & Growth", ats: false, cat: "Business & Creative", layout: "single", tags: ['creative', 'modern'], accent: "#D78A45", dark: "#253858", market: "Global",
       desc: "Warm header leading with campaigns and results." },
     { id: "sales-pro", name: "Sales Professional", ats: false, cat: "Business & Creative", layout: "single", tags: ['corporate'], accent: "#0e7c7b", dark: "#0a4a4a", market: "Global",
       desc: "Target-and-territory layout with achievement bullets." },
@@ -71,7 +71,7 @@
       desc: "Warm people-first layout, soft sidebar tint." },
     { id: "designer", name: "UX/UI Designer", ats: false, cat: "Business & Creative", layout: "cols2", tags: ['creative'], accent: "#e05299", dark: "#8a2c5c", market: "Global",
       desc: "Left portfolio sidebar, project-led main column." },
-    { id: "graphic", name: "Graphic & Brand", ats: false, cat: "Business & Creative", layout: "cols2", tags: ['creative'], accent: "#e8a812", dark: "#141414", market: "Global",
+    { id: "graphic", name: "Graphic & Brand", ats: false, cat: "Business & Creative", layout: "single", tags: ['creative'], accent: "#D89A34", dark: "#202020", market: "Global",
       desc: "Large light name, quiet rules, portfolio-forward." },
     { id: "medical", name: "Healthcare", ats: false, cat: "Industry & Career", layout: "cols2", tags: ['industry'], accent: "#0e9e8f", dark: "#0d5c52", market: "Global",
       desc: "Clean clinical layout; licences easy to scan." },
@@ -89,7 +89,7 @@
       desc: "US convention: no photo, Letter-friendly, results bullets." },
     { id: "uk", name: "United Kingdom CV", ats: false, cat: "Country-Specific", layout: "cols2", tags: ['international', 'ats'], accent: "#1d3a5f", dark: "#0f2440", market: "United Kingdom",
       desc: "UK convention: no photo, personal statement first." },
-    { id: "europass", name: "European CV", ats: false, cat: "Country-Specific", layout: "single", tags: ['international'], accent: "#b89a6a", dark: "#5c4a2c", market: "Europe",
+    { id: "europass", name: "European CV", ats: false, cat: "Country-Specific", layout: "single", tags: ['international'], accent: "#003399", dark: "#003399", market: "Europe",
       desc: "European structured layout with labelled sections." },
     { id: "gulf", name: "GCC Professional CV", ats: false, cat: "Country-Specific", layout: "gulf", tags: ['gulf', 'international'], accent: "#b89a6a", dark: "#6e5a34", market: "GCC",
       desc: "Photo sidebar and personal details for UAE, Saudi, Qatar." }
@@ -990,8 +990,8 @@
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
-  function docxParagraph(text, style, bold, size, color) {
-    const pStyle = style ? `<w:pStyle w:val="${style}"/>` : "";
+  function docxParagraph(text, style, bold, size, color, shade) {
+    const pStyle = (style ? `<w:pStyle w:val="${style}"/>` : "") + (shade ? `<w:shd w:val="clear" w:fill="${shade}"/>` : "");
     const rPr = (bold || size || color)
       ? `<w:rPr>${bold ? "<w:b/>" : ""}${color ? `<w:color w:val="${color}"/>` : ""}${size ? `<w:sz w:val="${size}"/>` : ""}</w:rPr>` : "";
     return `<w:p><w:pPr>${pStyle}</w:pPr><w:r>${rPr}<w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r></w:p>`;
@@ -1024,7 +1024,7 @@
         if (!html) return;
         const d = strip(html);
         const heading = d.querySelector("h2");
-        if (heading) body.push(docxParagraph(heading.textContent.toUpperCase(), "Heading1", true, 26, headCol));
+        if (heading) body.push(docxParagraph(heading.textContent.toUpperCase(), "Heading1", true, 26, headCol, "EEF2F7"));
         d.querySelectorAll(".entry, .summary, .chips, ul.plain, table.kv").forEach(node => {
           if (node.classList.contains("entry")) {
             const h3 = node.querySelector("h3");

@@ -1431,3 +1431,66 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cv.t-medical h2.sec::before,.cv.t-it h2.sec::before,.cv.t-cyber h2.sec::before{content:none}
 .cv.t-cyber .photo,.cv.t-devops .photo,.cv.t-itsystems .photo{display:block}
 .cv.t-cyber .photo-fallback,.cv.t-devops .photo-fallback,.cv.t-itsystems .photo-fallback{display:grid}
+
+/* ---------- v3.3 FINAL MASTER BLUEPRINT Part 6 exact tokens ----------
+   Supersedes reference-image colours where they conflict. */
+.cv.t-ats-essential{--accent:#333333;--accent-dark:#333333;font-family:Arial,sans-serif}.cv.t-ats-essential h1.name{font-size:28pt;color:#333333}
+.cv.t-classic-chron{--accent:#123A63;--accent-dark:#123A63;font-family:Georgia,serif}.cv.t-classic-chron h1.name{font-size:27pt;color:#123A63}
+.cv.t-ats-modern{--accent:#174A7E;--accent-dark:#174A7E;font-family:Inter,Arial,sans-serif}.cv.t-ats-modern h1.name{font-size:27pt;color:#174A7E}
+.cv.t-hybrid{--accent:#243B53;--accent-dark:#243B53;font-family:Calibri,Arial,sans-serif;--side:278px}.cv.t-hybrid h1.name{font-size:26pt;color:#243B53}
+.cv.t-skills-focus{--accent:#1E4976;--accent-dark:#1E4976;font-family:Arial,sans-serif}.cv.t-skills-focus h1.name{font-size:26pt;color:#1E4976}
+.cv.t-compact{--accent:#202A35;--accent-dark:#202A35;font-family:Arial,sans-serif}.cv.t-compact h1.name{font-size:24pt;color:#202A35}
+.cv.t-minimal{--accent:#2563EB;--accent-dark:#111827;font-family:Inter,Arial,sans-serif}.cv.t-minimal h1.name{font-size:30pt;color:#111827}
+.cv.t-editorial{--accent:#536B58;--accent-dark:#222222;font-family:Georgia,serif}.cv.t-editorial h1.name{font-size:32pt;color:#222222}
+.cv.t-mono{--accent:#171717;--accent-dark:#171717;font-family:"IBM Plex Mono",Consolas,monospace}.cv.t-mono h1.name{font-size:25pt}
+.cv.t-modern{--accent:#E0A458;--accent-dark:#293241;font-family:Inter,Arial,sans-serif}.cv.t-modern h1.name{font-size:28pt;color:#293241}
+.cv.t-modern-split{--accent:#17324D;--accent-dark:#17324D;--side:254px;font-family:Inter,Arial,sans-serif}.cv.t-modern-split h1.name{font-size:26pt;color:#17324D}
+.cv.t-elegant-sidebar{--accent:#B89B65;--accent-dark:#202B3C;--side:238px;font-family:Georgia,serif}.cv.t-elegant-sidebar h1.name{font-size:26pt;color:#202B3C}
+.cv.t-executive{--accent:#C5A46D;--accent-dark:#102A43}.cv.t-executive .cv-head{background:#102A43}.cv.t-executive h1.name{font-size:28pt}
+.cv.t-leader{--accent:#183B56;--accent-dark:#183B56}.cv.t-leader .cv-head{background:#183B56}.cv.t-leader h1.name{font-size:27pt}
+.cv.t-board{--accent:#A78B58;--accent-dark:#17212B;font-family:Georgia,serif}.cv.t-board h1.name{font-size:27pt;color:#17212B}
+.cv.t-consulting{--accent:#16324F;--accent-dark:#16324F;font-family:Arial,sans-serif}.cv.t-consulting h1.name{font-size:26pt;color:#16324F}
+.cv.t-finance{--accent:#1F2937;--accent-dark:#1F2937;font-family:Georgia,serif}.cv.t-finance h1.name{font-size:26pt;color:#1F2937}
+.cv.t-classic{--accent:#142B45;--accent-dark:#142B45}.cv.t-classic h1.name{font-size:26pt;color:#142B45}
+.cv.t-it{--accent:#36A3A5;--accent-dark:#142536;--side:270px;font-family:"IBM Plex Sans",Arial,sans-serif}.cv.t-it h1.name{font-size:26pt}
+.cv.t-data{--accent:#7288C5;--accent-dark:#243B67;font-family:Inter,Arial,sans-serif}.cv.t-data h1.name{font-size:26pt;color:#243B67}
+.cv.t-cyber{--accent:#4B9B8A;--accent-dark:#172A3A;--side:246px}.cv.t-cyber h1.name{font-size:26pt}
+.cv.t-product{--accent:#3D78A5;--accent-dark:#172F4B}.cv.t-product .cv-head{background:#172F4B;color:#fff}.cv.t-product h1.name{font-size:26pt;color:#fff}
+.cv.t-itsystems{--accent:#233746;--accent-dark:#233746;font-family:Arial,sans-serif}.cv.t-itsystems h1.name{font-size:26pt}
+.cv.t-devops{--accent:#3D9A9A;--accent-dark:#182B3A;--side:254px}.cv.t-devops h1.name{font-size:26pt}
+.cv.t-sales{--accent:#D78A45;--accent-dark:#253858;font-family:Inter,Arial,sans-serif}
+.cv.t-sales .cv-head{background:#fff;color:#253858;padding-left:var(--cv-pad);min-height:0}
+.cv.t-sales .photo{position:static;width:118px;height:118px}
+.cv.t-sales h1.name{font-size:28pt;color:#253858}
+.cv.t-sales .role{color:#B96A2B}.cv.t-sales .contact{color:#4A5A74}
+.cv.t-sales main h2.sec,.cv.t-sales h2.sec{color:#253858;border-bottom:3px solid #D78A45}
+.cv.t-sales .chip{background:#FBF0E4;border-color:#EBC9A3;color:#7A4A1E}
+.cv.t-sales-pro{--accent:#193B59;--accent-dark:#193B59;--side:278px}.cv.t-sales-pro h1.name{font-size:26pt;color:#193B59}
+.cv.t-operations{--accent:#284B43;--accent-dark:#284B43;font-family:Inter,Arial,sans-serif}.cv.t-operations h1.name{font-size:26pt;color:#284B43}
+.cv.t-hr{--accent:#30475E;--accent-dark:#30475E;font-family:Lato,Arial,sans-serif}.cv.t-hr h1.name{font-size:26pt;color:#30475E}
+.cv.t-designer{--accent:#7964A8;--accent-dark:#7964A8;--side:238px}
+.cv.t-designer.cols-2 aside{background:#F4F1F8;color:#3A3152}
+.cv.t-designer aside h2.sec{color:#4A3A6E;border-bottom-color:#C9BCE0}
+.cv.t-designer aside .chip{background:#fff;border-color:#C9BCE0;color:#4A3A6E}
+.cv.t-designer aside ul.plain li{color:#4A4266}
+.cv.t-designer h1.name{font-size:27pt;color:#3A3152}
+.cv.t-graphic{--accent:#D89A34;--accent-dark:#202020;font-family:Helvetica,Arial,sans-serif}
+.cv.t-graphic .cv-head{background:#fff;color:#202020;padding-left:var(--cv-pad);min-height:0}
+.cv.t-graphic .photo{position:static;width:118px;height:118px;border-radius:8px}
+.cv.t-graphic h1.name{font-size:30pt;color:#202020}
+.cv.t-graphic h2.sec{color:#202020;border-bottom:3px solid #D89A34}
+.cv.t-graphic .chip{background:#FBF3E2;border-color:#E8CF9E;color:#6E5210}
+.cv.t-medical{--accent:#145C59;--accent-dark:#145C59;--side:238px}.cv.t-medical h1.name{font-size:26pt;color:#145C59}
+.cv.t-engineering{--accent:#243B53;--accent-dark:#243B53;--side:254px}.cv.t-engineering h1.name{font-size:26pt}
+.cv.t-education{--accent:#40345B;--accent-dark:#40345B;font-family:Georgia,serif}.cv.t-education h1.name{font-size:26pt;color:#40345B}
+.cv.t-legal{--accent:#9B835D;--accent-dark:#202A35;font-family:Georgia,serif}.cv.t-legal h1.name{font-size:27pt;color:#202A35}
+.cv.t-teacher{--accent:#293A55;--accent-dark:#293A55;font-family:Georgia,serif}.cv.t-teacher h1.name{font-size:27pt;color:#293A55}
+.cv.t-fresh{--accent:#235C65;--accent-dark:#235C65;font-family:Inter,Arial,sans-serif}.cv.t-fresh h1.name{font-size:26pt}
+.cv.t-us{--accent:#202A35;--accent-dark:#202A35;font-family:Arial,sans-serif}.cv.t-us h1.name{font-size:26pt;color:#202A35}
+.cv.t-uk{--accent:#183B56;--accent-dark:#183B56;font-family:Arial,sans-serif}.cv.t-uk h1.name{font-size:26pt}
+.cv.t-europass{--accent:#003399;--accent-dark:#003399;font-family:Arial,sans-serif}.cv.t-europass h1.name{font-size:26pt;color:#003399}
+.cv.t-europass h2.sec{background:#003399}
+.cv.t-gulf{--accent:#B59A70;--accent-dark:#17324D;--side:238px}.cv.t-gulf h1.name{font-size:26pt}
+/* hero Marketing card follows blueprint single-column design */
+.cone-card[data-template="sales"] .cv.t-sales h1.name{font-size:28pt;color:#253858}
+.cone-card[data-template="sales"] .cv.t-sales .role{color:#B96A2B}
