@@ -18,37 +18,73 @@
     return s;
   }
 
-  /* Hero cards: deliberately different fictional people + content so the
-     three templates never read as "the same template" at small size. */
+  /* Illustrated professional portrait (no real person) as an inline SVG
+     data URI, so hero templates show a proper photo in the header. */
+  function portrait(o) {
+    const hair = o.long
+      ? `<path d="M62 108c-6-44 8-76 38-76s44 32 38 76l-4 34H66z" fill="${o.hair}"/>`
+      : `<path d="M66 78c0-26 15-42 34-42s34 16 34 42c0 4-2 6-5 4-4-14-13-20-29-20s-25 6-29 20c-3 2-5 0-5-4z" fill="${o.hair}"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">` +
+      `<rect width="200" height="200" fill="${o.bg}"/>` +
+      `<circle cx="100" cy="86" r="62" fill="${o.ring}"/>` + hair +
+      `<ellipse cx="100" cy="86" rx="30" ry="34" fill="${o.skin}"/>` +
+      (o.long ? `<path d="M70 84c-2-30 12-46 30-46s32 16 30 46c-6-18-16-26-30-26s-24 8-30 26z" fill="${o.hair}"/>` : "") +
+      `<circle cx="89" cy="86" r="3" fill="#26303a"/><circle cx="111" cy="86" r="3" fill="#26303a"/>` +
+      `<path d="M90 102q10 7 20 0" stroke="#8a5a44" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+      `<path d="M100 116c-34 0-58 16-64 44l-3 40h134l-3-40c-6-28-30-44-64-44z" fill="${o.suit}"/>` +
+      `<path d="M84 122l16 30 16-30-16-6z" fill="#ffffff"/>` +
+      (o.tie ? `<path d="M100 128l-5 8 5 26 5-26z" fill="${o.tie}"/>` : "") +
+      `</svg>`;
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
+  /* Hero cards: standard-format CVs (header with photo, summary,
+     experience, education, skills) with deliberately different fictional
+     people so the three templates never read as "the same template". */
   function heroSample(t) {
     const s = sampleFor(t);
     const people = {
       executive: { name: "Sarah Mitchell", title: "Chief Operating Officer", city: "London", country: "United Kingdom",
-        email: "sarah.mitchell@example.com", linkedin: "linkedin.com/in/sarahmitchell",
+        email: "sarah.mitchell@example.com", phone: "+44 20 7946 0958", whatsapp: "", linkedin: "linkedin.com/in/sarahmitchell",
+        photo: portrait({bg:"#DCE6F2",ring:"#B9CBE4",skin:"#F2C9A4",hair:"#4A2F22",suit:"#16283F",long:true}),
         summary: "Operations leader with 14 years scaling multi-site teams, budgets and service delivery across three countries.",
         exp: [["Chief Operating Officer","Northgate Group"],["Operations Director","Helix Services"]],
         skills: ["Strategy","P&L Management","Leadership","Governance","Change","Board Reporting"],
-        degree: "MBA", institute: "London Business School" },
+        degree: "MBA", institute: "London Business School", board: "", major: "Strategy & Operations", grade: "Distinction",
+        duties: ["Lead 240 staff across six sites with a £38m operating budget\nCut service costs 18% while lifting client retention to 94%","Ran regional operations for 12 enterprise accounts\nIntroduced monthly performance reviews across all teams"],
+        langs: [["English","Native"],["French","Professional"]], cert: ["Chartered Manager (CMI)","CMI","2023"] },
       modern: { name: "Daniel Carter", title: "Senior Product Designer", city: "Toronto", country: "Canada",
-        email: "daniel.carter@example.com", linkedin: "linkedin.com/in/danielcarter",
+        email: "daniel.carter@example.com", phone: "+1 416 555 0142", whatsapp: "", linkedin: "linkedin.com/in/danielcarter",
+        photo: portrait({bg:"#D9EFEA",ring:"#A9D8CE",skin:"#E8B48C",hair:"#1F2328",suit:"#0A5C5B",tie:"#0E7C7B"}),
         summary: "Product designer crafting clear web and mobile experiences, design systems and research-led interfaces.",
         exp: [["Senior Product Designer","Brightlab Studio"],["UX Designer","AppWorks"]],
         skills: ["UX Design","UI Systems","Figma","Prototyping","Research","Accessibility"],
-        degree: "B.Des Interaction Design", institute: "OCAD University" },
+        degree: "B.Des Interaction Design", institute: "OCAD University", board: "", major: "Interaction Design", grade: "First Class Honours",
+        duties: ["Own design system used by 40+ product engineers\nRaised onboarding completion from 41% to 68%","Designed mobile apps for retail and fintech clients\nRan weekly usability tests with real customers"],
+        langs: [["English","Native"],["Spanish","Conversational"]], cert: ["NN/g UX Certification","Nielsen Norman Group","2024"] },
       sales: { name: "Zara Ahmed", title: "Digital Marketing Manager", city: "Dubai", country: "UAE",
-        email: "zara.ahmed@example.com", linkedin: "linkedin.com/in/zaraahmed",
+        email: "zara.ahmed@example.com", phone: "+971 50 555 0134", whatsapp: "", linkedin: "linkedin.com/in/zaraahmed",
+        photo: portrait({bg:"#FDE8D3",ring:"#F7C894",skin:"#C98A5E",hair:"#201612",suit:"#9A3408",long:true}),
         summary: "Growth marketer running paid, social and content campaigns that turn clicks into qualified pipeline.",
         exp: [["Digital Marketing Manager","MediaHub"],["Growth Specialist","ShopSphere"]],
         skills: ["Paid Ads","SEO","Social Media","Analytics","Content","Email Marketing"],
-        degree: "BS Marketing", institute: "University of Dubai" }
+        degree: "BS Marketing", institute: "University of Dubai", board: "", major: "Digital Marketing", grade: "3.7 CGPA",
+        duties: ["Manage paid campaigns across Google, Meta and TikTok\nGrew qualified leads 2.4x in twelve months","Built email journeys for 90,000 subscribers\nLifted landing-page conversion by 31%"],
+        langs: [["English","Professional"],["Arabic","Native"],["Urdu","Native"]], cert: ["Google Ads Certification","Google","2025"] }
     }[t.id];
     if (!people) return s;
     Object.assign(s.personal, people);
     s.summary = people.summary;
-    s.lists.experience.forEach((e, i) => { if (people.exp[i]) { e.title = people.exp[i][0]; e.company = people.exp[i][1]; e.city = people.city; } });
+    s.lists.experience.forEach((e, i) => { if (people.exp[i]) { e.title = people.exp[i][0]; e.company = people.exp[i][1]; e.city = people.city; e.duties = people.duties[i] || ""; e.achievements = ""; } });
     s.lists.skills.forEach((sk, i) => { sk.name = people.skills[i] || sk.name; });
-    if (s.lists.education[0]) { s.lists.education[0].degree = people.degree; s.lists.education[0].institute = people.institute; s.lists.education[0].city = people.city; }
+    if (s.lists.education[0]) { const ed = s.lists.education[0]; ed.degree = people.degree; ed.institute = people.institute; ed.city = people.city; ed.board = people.board; ed.major = people.major; ed.grade = people.grade; }
+    s.lists.languages = people.langs.map(([name, level]) => ({ name, level }));
+    s.lists.certifications = [{ name: people.cert[0], issuer: people.cert[1], year: people.cert[2] }];
     s.showPhoto = true;
+    /* Standard CV format: summary, experience, education, skills first. */
+    s.sectionsOrder = ["summary", "experience", "education", "skills", "certifications", "languages"];
+    s.hiddenSections = ["personalExtra", "projects", "internships", "volunteer"];
+    s.lists.projects = [];
     return s;
   }
   function scaleThumbs(scope) {

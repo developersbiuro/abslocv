@@ -1087,3 +1087,10 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cone-card[data-template="sales"] .cv.t-sales aside{background:#FFF1E6;border-radius:14px;padding:10px 20px 20px;align-self:start}
 .cone-card[data-template="sales"] .cv.t-sales h2.sec{color:#9A3408;border-bottom:4px solid #E86A10}
 .cone-card[data-template="sales"] .cv.t-sales .chip{background:#FFE4C7;border-color:#F5B97E;color:#7A2E06}
+
+/* Hero standard-format templates: photo clearly visible at card size. */
+.cone-card .cv .photo{width:148px;height:148px;border-radius:50%;object-fit:cover;box-shadow:0 6px 18px rgba(15,35,60,.22)}
+.cone-card[data-template="executive"] .cv.t-executive .photo{width:148px;height:148px;border:5px solid #C9A44C}
+.cone-card[data-template="modern"] .cv.t-modern .photo{border:5px solid #0E7C7B}
+.cone-card[data-template="sales"] .cv.t-sales .photo{border:5px solid rgba(255,255,255,.75)}
+.cone-card .cv .head-flex{align-items:center;gap:34px}
