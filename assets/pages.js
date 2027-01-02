@@ -489,7 +489,7 @@
   /* ---- Home: cone-spin template showcase + strip ---- */
   const hero = document.getElementById("heroPreviews");
   if (hero) {
-    const picks = ["executive", "elegant-sidebar", "graphic"] /* 3 of the new 40: Executive Prestige navy/gold, Elegant Sidebar purple sidebar, Graphic & Brand yellow/black */.map(id => C.TEMPLATES.find(t => t.id === id))
+    const picks = ["leader", "editorial", "sales"] /* 3 premium picks from the 40: Leadership Pro navy sidebar, Editorial Serif serif single-column, Marketing & Growth purple sidebar */.map(id => C.TEMPLATES.find(t => t.id === id))
       .concat([{ id: "custom", name: "Custom Made", custom: true }]);
     const face = t => t.custom
       ? `<span class="thumb-wrap custom-blank"><span class="custom-blank-inner">
