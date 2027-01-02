@@ -118,22 +118,32 @@
       const cs = getComputedStyle(stage);
       const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 280;
       const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 374;
-      const maxOrbit = Math.max(36, stage.clientWidth / 2 - cardW * 0.36 - 4);
-      const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 72, maxOrbit);
-      const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 34;
+      /* Sketch layout: wide elliptical orbit so side cards sit mostly
+         clear of the single front card (only a small edge overlap),
+         back card peeks top-centre. Clamp only enough to keep side
+         cards inside the viewport on narrow screens. */
+      const sideScale = 0.48 + 0.58 * Math.pow(0.5, 2.4);
+      const sideHalf = cardW * sideScale / 2;
+      const rect = stage.getBoundingClientRect();
+      const centreX = rect.left + rect.width / 2;
+      const maxOrbit = Math.min(stage.clientWidth / 2 - sideHalf + 34,
+        Math.min(centreX, window.innerWidth - centreX) - sideHalf - 6);
+      const orbitX = Math.max(56, Math.min(
+        parseFloat(cs.getPropertyValue("--orbit-x")) || 212, maxOrbit));
+      const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 38;
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
         const depth = Math.cos(rad);            /* 1 front, -1 back */
         const x = Math.sin(rad) * orbitX;
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
-        const scale = 0.62 + 0.46 * Math.pow(t, 1.5); /* ONE front card prominent (1.08); side cards tucked behind, only edge peeks; sequence 1-2-3-4 */
+        const scale = 0.48 + 0.58 * Math.pow(t, 2.4); /* front 1.06 prominent centre; sides ~0.59 mostly separated left/right; back 0.48 peeks top-centre; sequence 1-2-3-4 */
         /* OVAL (elliptical) orbit, deeper downward arc: x = sin*orbitX,
-           vertical = cos*orbitY (34px desktop), so front cards dip
+           vertical = cos*orbitY (38px desktop), so front cards dip
            clearly lower forming the oval at the bottom and the back
            card sits higher — cards travel a smooth ellipse, no jump.
            Scale compensation keeps card tops on the ellipse itself
            (scale about centre would otherwise add its own sink/rise). */
-        const y = (scale - 1) * cardH / 2 + depth * orbitY;
+        const y = (scale - 1) * cardH / 2 * 0.55 + depth * orbitY;
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
           y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
         el.style.zIndex = String(10 + Math.round(depth * 10));
