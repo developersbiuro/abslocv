@@ -41,11 +41,11 @@
     return (t.tags || []).includes(filter);
   }
 
-  /* ---- Home: TRUE 360-degree 3D ring carousel + filterable strip ---- */
+  /* ---- Home: coverflow spin carousel + filterable strip ---- */
   const hero = document.getElementById("heroPreviews");
   let carouselTimer = null;
   if (hero) {
-    const picks = ["modern", "classic", "fresh"].map(id => C.TEMPLATES.find(t => t.id === id))
+    const picks = ["executive", "modern", "sales"] /* distinctly different professional styles: navy/gold executive, teal two-column, orange sales */.map(id => C.TEMPLATES.find(t => t.id === id))
       .concat([{ id: "custom", name: "Custom Made", custom: true }]);
     const face = t => t.custom
       ? `<span class="thumb-wrap custom-blank"><span class="custom-blank-inner">
@@ -111,59 +111,50 @@
       hero.dataset.activeSlide = active;
     };
     const render = () => {
-      /* Billboard orbit: cards travel round the circle (front -> side ->
-         back -> front) but each face always points at the viewer — no
-         rotateY on the card, so text is never edge-on or mirrored.
-         Position/depth come from sin/cos of the orbit angle. */
+      /* COVERFLOW spin (user asked for a different spin style with NO
+         overlap): front card centre, flat and largest; side cards
+         smaller and angled back with rotateY; the fourth card exits
+         to the side and hides. Spacing is solved from the actual
+         projected card widths plus a clear gap, so no two card
+         rectangles intersect at any angle. Cards fully opaque. */
       const cs = getComputedStyle(stage);
-      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 280;
-      const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 374;
-      /* Centre-anchored composition: orbit is close (160px desktop)
-         and x is compressed near the front (see below), so the front /
-         transitioning card always occupies the centre — no empty-centre
-         moment mid-spin. Clamp keeps side cards inside the viewport. */
-      const sideScale = 0.44 + 0.62 * Math.pow(0.5, 3);
-      const sideHalf = cardW * sideScale / 2;
-      const rect = stage.getBoundingClientRect();
-      const centreX = rect.left + rect.width / 2;
-      const maxOrbit = Math.min(stage.clientWidth / 2 - sideHalf + 54,
-        Math.min(centreX, window.innerWidth - centreX) - sideHalf - 6);
-      /* Horizontal egg reaches 1.10*orbitX on the wide left end,
-         so clamp against that extent to stay inside the viewport. */
-      const orbitX = Math.max(52, Math.min(
-        parseFloat(cs.getPropertyValue("--orbit-x")) || 160, maxOrbit / 1.10));
-      const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 38;
+      const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 262;
+      const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 376;
+      const stageW = stage.clientWidth || 600;
+      const gap = stageW < 420 ? 10 : 16;
+      let sideScale = stageW < 420 ? 0.66 : 0.72;
+      let maxRotate = stageW < 420 ? 56 : 44;
+      const sideHalf = () => cardW * sideScale *
+        Math.cos(maxRotate * Math.PI / 180) / 2;
+      /* Shrink/angle the side cards until front + gap + side fits the
+         stage half-width (mobile), keeping the gap intact. */
+      while (cardW / 2 + gap + sideHalf() > stageW / 2 - 4 && sideScale > 0.42) {
+        sideScale -= 0.02; maxRotate += 2;
+      }
+      const spacing = cardW / 2 + gap + sideHalf();
+      const pos = -display / STEP; /* front index, float */
       slides.forEach((el, j) => {
-        const rad = (display + j * STEP) * Math.PI / 180;
-        const depth = Math.cos(rad);            /* 1 front/bottom, -1 back/top */
-        /* HORIZONTAL EGG orbit, centre-anchored: wide round LEFT end,
-           tapered RIGHT end (factor 1-0.10*sin: left 1.10*orbitX,
-           right 0.90*orbitX), flat-ish top, deeper bottom dip
-           (depth+0.22*depth^2). The |sin|^1.35 compression keeps a
-           transitioning card near the centre longer, so at 45deg the
-           two crossing cards still cover the centre — never an empty
-           middle with cards stranded far left/right. No centre shift:
-           front card sits exactly centre, largest. Cards opaque. */
-        const sn = Math.sin(rad);
-        const x = Math.sign(sn) * Math.pow(Math.abs(sn), 1.35) * orbitX * (1 - 0.10 * sn);
-        const t = (depth + 1) / 2;              /* 1 front, 0 back */
-        const scale = 0.44 + 0.62 * Math.pow(t, 3); /* front 1.06 centre-prominent; sides ~0.52 smaller behind; back 0.44 peeks top-centre */
-        const eggY = (depth + 0.22 * depth * depth) * orbitY;
-        const y = (scale - 1) * cardH / 2 * 0.55 + eggY;
-        el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
-          y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
-        el.style.zIndex = String(10 + Math.round(depth * 10));
-        /* Cards are solid paper: NEVER transparent (behind text showed
-           through the front card). Depth cue is a clean soft dim only:
-           back card brightness 0.97 (was 0.8 — looked dark grey behind),
-           slight desaturate, fully opaque in both themes. */
+        let d = mod(j - pos, N); if (d >= N / 2) d -= N; /* -2..2 */
+        const ad = Math.abs(d), capped = Math.min(ad, 1);
+        const scale = ad <= 1
+          ? 1 - (1 - sideScale) * Math.pow(capped, 0.85)
+          : sideScale - 0.14 * (ad - 1);
+        const rotate = Math.sign(d) * maxRotate * Math.pow(capped, 0.7);
+        const x = ad <= 1 ? d * spacing
+          : Math.sign(d) * (spacing + (ad - 1) * spacing * 0.6);
+        const y = (1 - scale) * cardH / 2; /* bottoms aligned, shelf look */
+        el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) +
+          "px," + y.toFixed(1) + "px) rotateY(" + rotate.toFixed(2) +
+          "deg) scale(" + scale.toFixed(3) + ")";
+        el.style.zIndex = String(20 - Math.round(ad * 10));
         el.style.opacity = "1";
-        el.style.filter = "brightness(" + (0.97 + 0.03 * t).toFixed(3) +
-          ") saturate(" + (0.93 + 0.07 * t).toFixed(3) + ")";
+        el.style.visibility = ad > 1.45 ? "hidden" : "visible";
+        el.style.filter = "brightness(" + (0.97 + 0.03 * (1 - capped)).toFixed(3) +
+          ") saturate(" + (0.93 + 0.07 * (1 - capped)).toFixed(3) + ")";
       });
-      setActive(mod(Math.round(-display / STEP), N));
+      setActive(mod(Math.round(pos), N));
       hero.dataset.angle = display.toFixed(3);
-      hero.dataset.position = (-display / STEP).toFixed(4);
+      hero.dataset.position = pos.toFixed(4);
     };
     /* Hover/focus pause is temporary, never stuck: if the mouse sits
        still over the hero (or focus stays after a click) auto-spin

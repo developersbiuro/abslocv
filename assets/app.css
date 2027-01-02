@@ -847,14 +847,14 @@ details.panel .body{padding:2px 20px 20px}
 
 /* ---------- v2.6 International Career Studio: home ---------- */
 .eyebrow.teal{background:var(--soft-teal);color:var(--teal-text)}
-/* hero: 360-degree billboard orbit. Three templates travel round a circle
-   at 0deg / 120deg / 240deg (football-style spin) but each face always
-   points at the viewer — JS positions cards with sin/cos translate+scale
-   only, never rotateY, so text is always front and readable. */
+/* hero: COVERFLOW spin — front card centre flat and largest, side cards
+   smaller and angled back (rotateY) with clear gaps, fourth card exits
+   and hides. JS solves spacing from projected widths + gap so no two
+   card rectangles ever intersect. */
 .hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y;
-  --card-w:286px;--card-h:410px;--orbit-x:160px;--orbit-y:34px}
+  overflow:hidden;--card-w:262px;--card-h:376px}
 .hero-carousel.dragging{cursor:grabbing}
-.hero-ring{position:absolute;inset:0}
+.hero-ring{position:absolute;inset:0;perspective:1100px}
 .hero-carousel .hero-preview{position:absolute;left:50%;top:47%;
   width:var(--card-w);height:var(--card-h);transform-origin:center;
   will-change:transform,filter;
@@ -866,7 +866,7 @@ details.panel .body{padding:2px 20px 20px}
 .hero-face .thumb-wrap{display:block;height:100%;overflow:hidden;background:#fff;
   border:1px solid var(--border);border-radius:10px;
   box-shadow:0 14px 34px rgba(20,35,59,.11)}
-.carousel-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;z-index:5;display:flex;align-items:center;gap:2px;opacity:.75}
+.carousel-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:2px;z-index:5;display:flex;align-items:center;gap:2px;opacity:.75}
 .carousel-controls:hover,.carousel-controls:focus-within{opacity:1}
 .carousel-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
   background:var(--surface);color:var(--muted);display:grid;place-items:center;
@@ -877,11 +877,11 @@ details.panel .body{padding:2px 20px 20px}
 .carousel-dot span{display:block;width:8px;height:8px;border-radius:99px;background:var(--border-input);
   transition:width .35s,background .35s}
 .carousel-dot.active span{width:22px;background:var(--primary)}
-@media(max-width:1020px){.hero-stage{min-height:560px}
-  .hero-carousel{--card-w:256px;--card-h:366px;--orbit-x:134px;--orbit-y:28px}}
-@media(max-width:520px){.hero-stage{min-height:500px}
-  .hero-carousel{--card-w:216px;--card-h:310px;--orbit-x:88px;--orbit-y:20px}
-  .carousel-controls{bottom:-10px}}
+@media(max-width:1020px){.hero-stage{min-height:540px}
+  .hero-carousel{--card-w:240px;--card-h:344px}}
+@media(max-width:520px){.hero-stage{min-height:470px}
+  .hero-carousel{--card-w:196px;--card-h:282px}
+  .carousel-controls{bottom:0}}
 @media(prefers-reduced-motion:reduce){.carousel-dot span{transition:none}}
 /* gallery white preview areas, filter scroll mobile */
 .tpl-card .thumb-wrap{background:#FFFFFF}
