@@ -13,39 +13,58 @@
 
   /* ---------------- Templates ---------------- */
   const TEMPLATES = [
-    { id: "ats", name: "ATS Single Column", ats: true, cat: "ATS-Friendly", layout: "single", tags: ["ats", "corporate"], accent: "#333333", dark: "#111111",
-      desc: "Safest for Rozee, Indeed and LinkedIn portals. One column, no photo, plain headings software can read." },
-    { id: "classic", name: "Classic Corporate", ats: true, cat: "ATS-Friendly", layout: "single", tags: ["ats", "corporate"], accent: "#123a63", dark: "#0b2a4a",
-      desc: "Traditional corporate layout with a serif name. Single column, portal-safe." },
-    { id: "modern", name: "Modern Two-Column", ats: false, cat: "Corporate", layout: "cols2", tags: ["creative"], accent: "#0e7c7b", dark: "#0b2a4a",
-      desc: "Colour header with a skills sidebar. Great for emailing a person; portals may scramble two columns." },
-    { id: "executive", name: "Executive", ats: false, cat: "Corporate", layout: "single", tags: ["corporate"], accent: "#8a6d1f", dark: "#14202e",
-      desc: "Dark centred header with gold rules for senior and management roles." },
-    { id: "fresh", name: "Fresh Graduate", ats: false, cat: "ATS-Friendly", layout: "cols2", tags: ["fresh"], accent: "#0e7c7b", dark: "#0b2a4a",
-      desc: "Friendly layout that puts education, projects and skills first when experience is short." },
-    { id: "it", name: "IT / Developer", ats: false, cat: "Industry", layout: "cols2", tags: ["creative"], accent: "#0e7c7b", dark: "#0d1b2a",
-      desc: "Mono-spaced, dark header, skills-forward. Built for developers and IT roles." },
-    { id: "teacher", name: "Teacher / Academic", ats: true, cat: "Industry", layout: "single", tags: ["ats", "corporate"], accent: "#5a4a7a", dark: "#33284d",
-      desc: "Serif academic layout with room for publications, research and conferences." },
-    { id: "medical", name: "Medical", ats: false, cat: "Industry", layout: "cols2", tags: ["corporate"], accent: "#0e7c7b", dark: "#0a4a4a",
-      desc: "Clean clinical layout; licences and certifications are easy to scan." },
-    { id: "engineering", name: "Engineering", ats: false, cat: "Industry", layout: "cols2", tags: ["corporate"], accent: "#33546e", dark: "#22374c",
-      desc: "Structured, squared-off layout for engineers and technicians." },
-    { id: "finance", name: "Accounting / Finance", ats: true, cat: "Corporate", layout: "single", tags: ["ats", "corporate"], accent: "#22374c", dark: "#16283a",
-      desc: "Sober serif layout with aligned dates for accounting and finance roles." },
-    { id: "sales", name: "Sales / Marketing", ats: false, cat: "Industry", layout: "cols2", tags: ["creative"], accent: "#c2610e", dark: "#7a3c08",
-      desc: "Warm colour header that leads with achievements and numbers." },
-    { id: "creative", name: "Creative (Restrained)", ats: false, cat: "Industry", layout: "single", tags: ["creative"], accent: "#0e7c7b", dark: "#1d2733",
+    { id: "executive", name: "Executive Prestige", ats: false, cat: "Corporate & Executive", layout: "single", tags: ["corporate"], accent: "#8a6d1f", dark: "#14202e",
+      desc: "Dark centred header with gold rules for senior and leadership roles." },
+    { id: "classic", name: "Corporate Classic", ats: true, cat: "Corporate & Executive", layout: "single", tags: ["corporate"], accent: "#123a63", dark: "#0b2a4a",
+      desc: "Traditional single-column corporate layout, portal-safe with standard headings." },
+    { id: "consulting", name: "Consulting Pro", ats: true, cat: "Corporate & Executive", layout: "single", tags: ["corporate"], accent: "#1f4e5f", dark: "#14333f",
+      desc: "Section labels in a left rail, evidence-led entries. Single column, ATS-safe." },
+    { id: "leader", name: "Business Leader", ats: false, cat: "Corporate & Executive", layout: "cols2", tags: ["corporate"], accent: "#274156", dark: "#16283a",
+      desc: "Boardroom layout with a tinted profile sidebar and achievement focus." },
+    { id: "minimal", name: "Swiss Minimal", ats: true, cat: "Modern & Minimal", layout: "single", tags: ["minimal"], accent: "#111111", dark: "#111111",
+      desc: "Plain black and white grid, no photo. Prints perfectly and parses cleanly." },
+    { id: "modern", name: "Modern Slate", ats: false, cat: "Modern & Minimal", layout: "cols2", tags: ["modern"], accent: "#0e7c7b", dark: "#0b2a4a",
+      desc: "Slate header with a skills sidebar. Best emailed to a person, not a portal." },
+    { id: "editorial", name: "Editorial Serif", ats: false, cat: "Modern & Minimal", layout: "single", tags: ["modern"], accent: "#7a4a2b", dark: "#3a2a1c",
+      desc: "Magazine-style serif name, centred contact, quiet hairline rules." },
+    { id: "mono", name: "Mono Professional", ats: true, cat: "Modern & Minimal", layout: "single", tags: ["minimal"], accent: "#222222", dark: "#111111",
+      desc: "Monospaced, text-first and unadorned. Single column, ATS-safe." },
+    { id: "it", name: "Developer Pro", ats: false, cat: "Technology & Creative", layout: "cols2", tags: ["tech"], accent: "#0e7c7b", dark: "#0d1b2a",
+      desc: "Dark header, skills-forward sidebar for developers and IT roles." },
+    { id: "designer", name: "Product Designer", ats: false, cat: "Technology & Creative", layout: "cols2", tags: ["creative"], accent: "#6d4ac8", dark: "#2c1e52",
+      desc: "Left portfolio sidebar, generous whitespace, project-led main column." },
+    { id: "sales", name: "Marketing Studio", ats: false, cat: "Technology & Creative", layout: "cols2", tags: ["creative"], accent: "#c2610e", dark: "#7a3c08",
+      desc: "Warm colour header that leads with campaigns, numbers and results." },
+    { id: "creative", name: "Creative Director", ats: false, cat: "Technology & Creative", layout: "single", tags: ["creative"], accent: "#0e7c7b", dark: "#1d2733",
       desc: "Large light name and quiet rules. Creative without looking unprofessional." },
-    { id: "gulf", name: "Gulf Job Style", ats: false, cat: "Regional", layout: "gulf", tags: ["gulf"], accent: "#0e7c7b", dark: "#0b2a4a",
-      desc: "Photo sidebar with personal details, as commonly expected for UAE, Saudi and Qatar applications." },
-    { id: "biodata", name: "Pakistani Bio-Data", ats: false, cat: "Regional", layout: "single", tags: ["pakistan"], accent: "#444444", dark: "#111111",
-      desc: "Traditional bio-data tables: father's name, CNIC, date of birth and declaration." },
-    { id: "europass", name: "Europass-Inspired", ats: false, cat: "Regional", layout: "single", tags: ["corporate"], accent: "#123a63", dark: "#0b2a4a",
-      desc: "European-style section bands and personal-information table. Original layout, not an official Europass document." },
-    { id: "minimal", name: "Minimal Black & White", ats: true, cat: "ATS-Friendly", layout: "single", tags: ["ats"], accent: "#111111", dark: "#111111",
-      desc: "Plain black and white, no photo. Prints perfectly on any printer and parses cleanly." }
+    { id: "medical", name: "Healthcare Professional", ats: false, cat: "Industry", layout: "cols2", tags: ["industry"], accent: "#0e7c7b", dark: "#0a4a4a",
+      desc: "Clean clinical layout; licences and certifications are easy to scan." },
+    { id: "teacher", name: "Academic Scholar", ats: true, cat: "Industry", layout: "single", tags: ["industry"], accent: "#5a4a7a", dark: "#33284d",
+      desc: "Serif single column with room for publications and research. ATS-safe." },
+    { id: "engineering", name: "Engineering Specialist", ats: false, cat: "Industry", layout: "cols2", tags: ["industry"], accent: "#33546e", dark: "#22374c",
+      desc: "Structured, squared-off layout for engineers and technicians." },
+    { id: "finance", name: "Finance Professional", ats: true, cat: "Industry", layout: "single", tags: ["industry"], accent: "#22374c", dark: "#16283a",
+      desc: "Sober single column with aligned dates for accounting and finance. ATS-safe." },
+    { id: "ats", name: "International Standard", ats: true, cat: "International & Regional", layout: "single", tags: ["international"], accent: "#333333", dark: "#111111",
+      desc: "Safest for Rozee, Indeed and LinkedIn portals. One column, no photo." },
+    { id: "uk", name: "UK Professional", ats: true, cat: "International & Regional", layout: "single", tags: ["international"], accent: "#1d3a5f", dark: "#12263f",
+      desc: "UK convention: no photo, personal statement first, single column. ATS-safe." },
+    { id: "gulf", name: "Gulf Professional", ats: false, cat: "International & Regional", layout: "gulf", tags: ["gulf"], accent: "#0e7c7b", dark: "#0b2a4a",
+      desc: "Photo sidebar with personal details, as expected for UAE, Saudi and Qatar." },
+    { id: "biodata", name: "Pakistan Bio-Data", ats: false, cat: "International & Regional", layout: "single", tags: ["pakistan"], accent: "#444444", dark: "#111111",
+      desc: "Traditional bio-data tables: father's name, CNIC, date of birth, declaration." },
+    { id: "fresh", name: "Graduate Launch", ats: false, cat: "Career Stage", layout: "cols2", tags: ["fresh"], accent: "#0e7c7b", dark: "#0b2a4a",
+      desc: "Education, projects and skills first when experience is still short." },
+    { id: "experienced", name: "Experienced Professional", ats: true, cat: "Career Stage", layout: "single", tags: ["career"], accent: "#2e4a62", dark: "#1a2f42",
+      desc: "Achievement-led single column for 5+ years of experience. ATS-safe." },
+    { id: "research", name: "Research & Publications", ats: true, cat: "Career Stage", layout: "single", tags: ["career"], accent: "#4a3a5f", dark: "#2c2138",
+      desc: "Publication-list typography for researchers and academics. ATS-safe." },
+    { id: "operations", name: "Project & Operations", ats: false, cat: "Career Stage", layout: "cols2", tags: ["career"], accent: "#8a5a1f", dark: "#4a3410",
+      desc: "Delivery-focused layout with a tools-and-methods sidebar." }
   ];
+  /* Saved CVs using a retired template id keep working. */
+  const TEMPLATE_ALIASES = { europass: "ats" };
+  const templateById = id => TEMPLATES.find(t => t.id === (TEMPLATE_ALIASES[id] || id));
   const FONTS = [
     { id: "sans", name: "Modern Sans", stack: '"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif' },
     { id: "serif", name: "Classic Serif", stack: 'Georgia,"Times New Roman",serif' },
@@ -504,7 +523,7 @@
       ? { id: "custom", name: cd.name, ats: false, cat: "Custom Made",
           layout: cd.layout.startsWith("sidebar") ? "cols2" : "single",
           accent: cd.accent, dark: cd.headingColor, desc: "Your custom-made design." }
-      : (TEMPLATES.find(t => t.id === s.template) || TEMPLATES[2]);
+      : (templateById(s.template) || TEMPLATES[2]);
     const font = FONTS.find(f => f.id === s.font) || FONTS[0];
     const p = s.personal;
     const contactBits = [[p.callingCode, p.phone].filter(Boolean).join(" "), p.email,
@@ -702,10 +721,10 @@
     else if (pageInfo) add("ok", "Fits on " + pageInfo.pages + (pageInfo.pages === 1 ? " page" : " pages"), "", "design");
     const tpl = s.template === "custom"
       ? { id: "custom", ats: false, name: (s.customDesign && s.customDesign.name) || "Custom Made" }
-      : TEMPLATES.find(t => t.id === s.template);
+      : templateById(s.template);
     if (tpl && !tpl.ats)
       add("warn", "Template is design-led, not ATS-first",
-        "Two columns and photos can be scrambled by job portals. For Rozee/Indeed/LinkedIn, switch to ATS Single Column or Minimal.", "design");
+        "Two columns and photos can be scrambled by job portals. For Rozee/Indeed/LinkedIn, switch to International Standard or Swiss Minimal.", "design");
     else add("ok", "ATS-friendly template", "", "design");
     if (hasUrdu(JSON.stringify(s.personal) + s.summary))
       add("warn", "Urdu-script text detected", "Check the PDF carefully after download — some printers and portals handle Urdu script poorly.", "personal");
@@ -953,8 +972,9 @@
       const p = s.personal;
       const cd = (s.template === "custom" && s.customDesign)
         ? validateCustomDesign(s.customDesign, s.customDesign.source) : null;
-      const headCol = cd ? cd.headingColor.slice(1).toUpperCase() : null;
-      const accentCol = cd ? cd.accent.slice(1).toUpperCase() : null;
+      const tplD = templateById(s.template) || TEMPLATES[0];
+      const headCol = cd ? cd.headingColor.slice(1).toUpperCase() : (s.accentDark || tplD.dark).slice(1).toUpperCase();
+      const accentCol = cd ? cd.accent.slice(1).toUpperCase() : (s.accent || tplD.accent).slice(1).toUpperCase();
       body.push(docxParagraph(p.name || "Your Name", "Title", true, 40, headCol));
       if (p.title) body.push(docxParagraph(p.title, null, true, 26, accentCol));
       const contact = [p.phone, p.email, p.whatsapp,
@@ -972,7 +992,7 @@
         if (!html) return;
         const d = strip(html);
         const heading = d.querySelector("h2");
-        if (heading) body.push(docxParagraph(heading.textContent.toUpperCase(), "Heading1", true, 26));
+        if (heading) body.push(docxParagraph(heading.textContent.toUpperCase(), "Heading1", true, 26, headCol));
         d.querySelectorAll(".entry, .summary, .chips, ul.plain, table.kv").forEach(node => {
           if (node.classList.contains("entry")) {
             const h3 = node.querySelector("h3");
@@ -1004,10 +1024,11 @@
 <w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>`;
     const cdStyles = (s && s.template === "custom" && s.customDesign)
       ? validateCustomDesign(s.customDesign, s.customDesign.source) : null;
-    const docxFont = cdStyles
-      ? ({ sans: "Calibri", serif: "Georgia", humanist: "Trebuchet MS", mono: "Consolas" }[cdStyles.font] || "Calibri")
-      : "Calibri";
-    const docxHeading = cdStyles ? cdStyles.headingColor.slice(1).toUpperCase() : "0B2A4A";
+    const tplS = s ? templateById(s.template) : null;
+    const docxFont = ({ sans: "Calibri", serif: "Georgia", humanist: "Trebuchet MS", mono: "Consolas" }
+      [(cdStyles && cdStyles.font) || (s && s.font) || (tplS && tplS.id === "mono" ? "mono" : "sans")] || "Calibri");
+    const docxHeading = cdStyles ? cdStyles.headingColor.slice(1).toUpperCase()
+      : ((s && (s.accentDark || (tplS && tplS.dark))) || "#0B2A4A").slice(1).toUpperCase();
     const docxText = cdStyles ? cdStyles.textColor.slice(1).toUpperCase() : null;
     const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
@@ -1184,7 +1205,7 @@
   }
 
   window.AbsloCV = {
-    esc, uid, lines, hasUrdu, TEMPLATES, FONTS, SECTION_DEFS, LIST_FIELDS, EDU_LEVELS,
+    esc, uid, lines, hasUrdu, TEMPLATES, templateById, FONTS, SECTION_DEFS, LIST_FIELDS, EDU_LEVELS,
     ASIDE_SECTIONS, blankItem, blankCV, sampleCV, loadStore, saveStore, activeCV,
     normalizeCV, renderCV, sectionHtml, sectionTitle, cvPlainText, fileBaseName,
     checkCV, parseDateLoose, scrubText, personalIdentifiers, buildPlaceholders, restorePlaceholders,

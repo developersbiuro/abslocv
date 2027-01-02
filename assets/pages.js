@@ -8,6 +8,8 @@
   function sampleFor(t) {
     const s = JSON.parse(JSON.stringify(sample));
     s.template = t.id; s.accent = t.accent; s.accentDark = t.dark;
+    if (!t.ats && typeof portrait === "function") { s.showPhoto = true;
+      s.personal.photo = portrait({bg:"#DCE6F2",ring:"#B9CBE4",skin:"#E8B48C",hair:"#2A2118",suit:"#274156"}); }
     if (t.id === "biodata" || t.id === "gulf") {
       s.showExtra = true;
       s.extra = { fatherName: "Muhammad Raza", cnic: "35202-1234567-1",
@@ -107,7 +109,7 @@
     if (filter === "all") return true;
     if (filter === "ats") return t.ats;
     if (filter === "design") return !t.ats;
-    if (["ATS-Friendly","Corporate","Industry","Regional"].includes(filter)) return t.cat === filter;
+    if (t.cat === filter) return true;
     return (t.tags || []).includes(filter);
   }
 
@@ -319,7 +321,7 @@
       gallery.innerHTML = list.length ? list.map(tplCard).join("") :
         '<p class="empty-note">No templates match. Try another filter or search.</p>';
       const c = document.getElementById("tplCount");
-      if (c) c.textContent = list.length + " of 16 templates";
+      if (c) c.textContent = list.length + " of " + C.TEMPLATES.length + " templates";
       scaleThumbs(gallery);
     };
     renderGallery();

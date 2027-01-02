@@ -1094,3 +1094,83 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cone-card[data-template="modern"] .cv.t-modern .photo{border:5px solid #0E7C7B}
 .cone-card[data-template="sales"] .cv.t-sales .photo{border:5px solid rgba(255,255,255,.75)}
 .cone-card .cv .head-flex{align-items:center;gap:34px}
+
+/* ---------- v2.9: 24-template system (below-hero only; hero untouched) ---------- */
+/* ATS-validated templates never show a photo */
+.cv.t-classic .photo,.cv.t-classic .photo-fallback,.cv.t-consulting .photo,.cv.t-consulting .photo-fallback,
+.cv.t-mono .photo,.cv.t-mono .photo-fallback,.cv.t-teacher .photo,.cv.t-teacher .photo-fallback,
+.cv.t-finance .photo,.cv.t-finance .photo-fallback,.cv.t-uk .photo,.cv.t-uk .photo-fallback,
+.cv.t-experienced .photo,.cv.t-experienced .photo-fallback,.cv.t-research .photo,.cv.t-research .photo-fallback{display:none}
+/* Consulting Pro: left section-label rail */
+.cv.t-consulting .cv-head{border-bottom:1px solid #c8d4dc;padding-bottom:14px}
+.cv.t-consulting h1.name{font-size:1.9rem;letter-spacing:.01em}
+.cv.t-consulting section{padding-left:174px}
+.cv.t-consulting h2.sec{float:left;width:148px;margin-left:-174px;border-bottom:none;border-top:2px solid var(--accent);padding-top:8px;font-size:.74rem}
+.cv.t-consulting .entry .dates{color:var(--accent);text-transform:uppercase;font-size:.76rem;letter-spacing:.06em}
+/* Business Leader: tinted right sidebar, squared photo */
+.cv.t-leader .cv-head{background:linear-gradient(120deg,#16283a,#274156);color:#fff}
+.cv.t-leader .role{color:#d8b96a}.cv.t-leader .photo,.cv.t-leader .photo-fallback{border-radius:10px}
+.cv.t-leader.cols-2 aside{background:#eef2f6;border-radius:10px;padding:18px}
+.cv.t-leader h2.sec{border-bottom:1px solid #c8d4dc}
+/* Editorial Serif */
+.cv.t-editorial{font-family:Georgia,"Times New Roman",serif}
+.cv.t-editorial .cv-head{text-align:center;padding-top:38px}
+.cv.t-editorial .head-flex{flex-direction:column;gap:8px}
+.cv.t-editorial h1.name{font-size:2.6rem;font-weight:500;letter-spacing:.02em}
+.cv.t-editorial .role{font-style:italic;font-weight:400;color:#7a4a2b}
+.cv.t-editorial .contact{justify-content:center}
+.cv.t-editorial h2.sec{border-bottom:1px solid #d8c9b8;color:#3a2a1c;letter-spacing:.24em;text-align:center}
+.cv.t-editorial .photo,.cv.t-editorial .photo-fallback{width:88px;height:88px}
+/* Mono Professional */
+.cv.t-mono{font-family:"Consolas","SF Mono",Menlo,monospace}
+.cv.t-mono h1.name{font-size:1.7rem;text-transform:uppercase;letter-spacing:.04em}
+.cv.t-mono .cv-head{border-bottom:2px solid #111;padding-bottom:12px}
+.cv.t-mono h2.sec{border-bottom:1px dashed #999;color:#111}
+.cv.t-mono .chip{background:none;border:1px solid #bbb;border-radius:2px}
+.cv.t-mono .entry .org{color:#111;text-decoration:underline}
+/* Product Designer: left sidebar */
+.cv.t-designer.cols-2 .cols{grid-template-columns:230px 1fr}
+.cv.t-designer.cols-2 aside{order:-1;background:#f1edfb;border-radius:14px;padding:18px}
+.cv.t-designer .cv-head{padding-bottom:8px}
+.cv.t-designer h1.name{font-size:2.3rem;letter-spacing:-.02em}
+.cv.t-designer .photo,.cv.t-designer .photo-fallback{border-radius:18px}
+.cv.t-designer h2.sec{border-bottom:none;color:#6d4ac8}
+.cv.t-designer .chip{background:#fff;border-color:#d9cff5}
+/* UK Professional */
+.cv.t-uk .cv-head{border-bottom:3px solid #1d3a5f;padding-bottom:12px}
+.cv.t-uk h1.name{font-size:1.95rem}
+.cv.t-uk .contact{font-size:.86rem;color:#43536a}
+.cv.t-uk h2.sec{color:#1d3a5f;border-bottom:1px solid #b9c6d2;letter-spacing:.1em}
+.cv.t-uk .summary{font-size:1.02em}
+/* Experienced Professional: date-led, strong rules */
+.cv.t-experienced .cv-head{display:block;border-top:6px solid var(--accent);padding-top:22px}
+.cv.t-experienced h1.name{text-transform:uppercase;font-size:1.85rem;letter-spacing:.03em}
+.cv.t-experienced h2.sec{background:#eef2f6;border-bottom:none;padding:6px 10px;color:#1a2f42}
+.cv.t-experienced .entry{border-left:3px solid #d5dfe8;padding-left:14px}
+/* Research & Publications: hanging-indent list feel */
+.cv.t-research{font-family:Georgia,"Times New Roman",serif}
+.cv.t-research .cv-head{text-align:center;border-bottom:1px solid #999}
+.cv.t-research .head-flex{flex-direction:column;gap:6px}
+.cv.t-research .contact{justify-content:center}
+.cv.t-research h2.sec{color:#2c2138;border-bottom:1px solid #c9bcd8;text-transform:none;letter-spacing:.02em;font-size:1rem}
+.cv.t-research .entry{padding-left:22px;text-indent:-22px}
+.cv.t-research .entry ul{text-indent:0}
+/* Project & Operations */
+.cv.t-operations .cv-head{background:#f6efe3;border-bottom:3px solid #8a5a1f}
+.cv.t-operations.cols-2 aside{background:#faf6ec;border:1px solid #e7dcc4;border-radius:10px;padding:18px}
+.cv.t-operations h2.sec{border-bottom:2px solid #d8c49a;color:#4a3410}
+.cv.t-operations .photo,.cv.t-operations .photo-fallback{border-radius:12px}
+/* Distinctness refresh for retained designs (hero three untouched) */
+.cv.t-minimal h1.name{font-weight:800;letter-spacing:-.03em}
+.cv.t-minimal h2.sec{border-bottom:3px solid #111;color:#111}
+.cv.t-creative h1.name{font-size:2.9rem;font-weight:300}
+.cv.t-teacher h2.sec{border-bottom:1px solid #b9c6d2;letter-spacing:.18em}
+.cv.t-finance .entry .dates{font-variant-numeric:tabular-nums;color:#22374c}
+/* Gallery: larger previews, equal cards, button pinned */
+.tpl-grid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1100px){.tpl-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.tpl-grid{grid-template-columns:1fr}}
+.tpl-card{display:flex;flex-direction:column;height:100%}
+.tpl-card .thumb-wrap{aspect-ratio:794/1000;overflow:hidden}
+.tpl-card .tpl-meta{display:flex;flex-direction:column;flex:1}
+.tpl-card .tpl-meta .btn{margin-top:auto;align-self:flex-start}

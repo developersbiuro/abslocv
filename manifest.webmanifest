@@ -1,7 +1,7 @@
 {
   "name": "AbsloCV \u2014 Free CV Maker",
   "short_name": "AbsloCV",
-  "description": "Free CV maker with 16 templates. No sign-up, no watermark.",
+  "description": "Free CV maker with 24 templates. No sign-up, no watermark.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -519,7 +519,7 @@
     </div>`;
   }
   function designStep() {
-    const tpl = C.TEMPLATES.find(t => t.id === s.template) ||
+    const tpl = C.templateById(s.template) ||
       (s.template === "custom" && s.customDesign
         ? { id: "custom", name: s.customDesign.name, desc: "Your Custom Made design. Regenerate with AI or tweak colours below — your CV data stays." }
         : C.TEMPLATES[2]);
@@ -1759,8 +1759,8 @@
   }
   if (params.get("blank") === "custom" && !s.customDesign) step = 7; /* Design: AI template panel */
   const wanted = params.get("template");
-  if (wanted && C.TEMPLATES.some(t => t.id === wanted) && s.template !== wanted) {
-    const tpl = C.TEMPLATES.find(t => t.id === wanted);
+  if (wanted && C.templateById(wanted) && s.template !== wanted) {
+    const tpl = C.templateById(wanted);
     s.template = tpl.id; s.accent = tpl.accent; s.accentDark = tpl.dark;
   }
   const previewPdfBtn = $("btnPreviewPdf");

@@ -53,7 +53,7 @@
       photo: "Practice varies: common in Germany and some EU countries, uncommon in others. Follow the job ad.",
       personal: "Nationality/work-authorisation only if relevant and you choose to add it.",
       spelling: "Match the job ad language; British spelling for English CVs in Europe.",
-      templates: ["europass", "ats", "classic", "teacher"] });
+      templates: ["ats", "uk", "classic", "teacher"] });
     if (country === "Australia") return Object.assign(base, {
       term: "Resume / CV", paper: "A4", label: "Australian CV",
       photo: "Photos are generally not expected in Australia.",
