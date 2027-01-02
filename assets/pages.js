@@ -119,14 +119,14 @@
       const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 280;
       const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 374;
       const maxOrbit = Math.max(36, stage.clientWidth / 2 - cardW * 0.36 - 4);
-      const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 188, maxOrbit);
+      const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 72, maxOrbit);
       const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 34;
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
         const depth = Math.cos(rad);            /* 1 front, -1 back */
         const x = Math.sin(rad) * orbitX;
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
-        const scale = 0.6 + 0.4 * t;           /* back card mostly hidden behind front */
+        const scale = 0.62 + 0.46 * Math.pow(t, 1.5); /* ONE front card prominent (1.08); side cards tucked behind, only edge peeks; sequence 1-2-3-4 */
         /* OVAL (elliptical) orbit, deeper downward arc: x = sin*orbitX,
            vertical = cos*orbitY (34px desktop), so front cards dip
            clearly lower forming the oval at the bottom and the back

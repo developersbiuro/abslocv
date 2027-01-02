@@ -205,7 +205,7 @@ details.panel .body{padding:2px 20px 20px}
 .trust-row li{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:.94rem}
 .trust-row .tick{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
   background:var(--soft-teal);color:var(--teal-text);flex:none}
-.hero-stage{position:relative;min-height:548px}
+.hero-stage{position:relative;min-height:596px}
 .hero-stage::before{content:"";position:absolute;inset:8% 0 0 6%;border-radius:28px;
   background:var(--surface-2);border:1px solid var(--border)}
 .hero-preview{position:absolute;display:block;text-decoration:none;color:var(--text);
@@ -852,7 +852,7 @@ details.panel .body{padding:2px 20px 20px}
    points at the viewer — JS positions cards with sin/cos translate+scale
    only, never rotateY, so text is always front and readable. */
 .hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y;
-  --card-w:256px;--card-h:374px;--orbit-x:188px;--orbit-y:34px}
+  --card-w:320px;--card-h:442px;--orbit-x:78px;--orbit-y:34px}
 .hero-carousel.dragging{cursor:grabbing}
 .hero-ring{position:absolute;inset:0}
 .hero-carousel .hero-preview{position:absolute;left:50%;top:47%;
@@ -877,10 +877,10 @@ details.panel .body{padding:2px 20px 20px}
 .carousel-dot span{display:block;width:8px;height:8px;border-radius:99px;background:var(--border-input);
   transition:width .35s,background .35s}
 .carousel-dot.active span{width:22px;background:var(--primary)}
-@media(max-width:1020px){.hero-stage{min-height:496px}
-  .hero-carousel{--card-w:232px;--card-h:339px;--orbit-x:168px;--orbit-y:26px}}
-@media(max-width:520px){.hero-stage{min-height:456px}
-  .hero-carousel{--card-w:182px;--card-h:266px;--orbit-x:104px;--orbit-y:20px}
+@media(max-width:1020px){.hero-stage{min-height:548px}
+  .hero-carousel{--card-w:288px;--card-h:398px;--orbit-x:68px;--orbit-y:26px}}
+@media(max-width:520px){.hero-stage{min-height:508px}
+  .hero-carousel{--card-w:228px;--card-h:322px;--orbit-x:46px;--orbit-y:20px}
   .carousel-controls{bottom:-10px}}
 @media(prefers-reduced-motion:reduce){.carousel-dot span{transition:none}}
 /* gallery white preview areas, filter scroll mobile */
