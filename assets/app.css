@@ -1253,3 +1253,107 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cv.t-europass .cv-head{background:#eef3f8;border-bottom:3px solid #355c9a}
 .cv.t-europass h2.sec{background:#355c9a;color:#fff;padding:5px 12px;border-bottom:none;border-radius:4px}
 .cv.t-europass .entry{border-left:3px solid #d3dee8;padding-left:16px}
+
+/* ---------- v3.1: reference-sheet reproduction (templates 05-40) ---------- */
+/* Left dark sidebar with photo in sidebar (reference pattern) */
+.cv.t-mono,.cv.t-modern-split,.cv.t-elegant-sidebar,.cv.t-cyber,.cv.t-it,.cv.t-devops,
+.cv.t-sales,.cv.t-graphic,.cv.t-engineering,.cv.t-uk,.cv.t-classic,.cv.t-itsystems{--side:238px}
+.cv.t-mono .cv-head,.cv.t-modern-split .cv-head,.cv.t-elegant-sidebar .cv-head,.cv.t-cyber .cv-head,
+.cv.t-it .cv-head,.cv.t-devops .cv-head,.cv.t-sales .cv-head,.cv.t-graphic .cv-head,
+.cv.t-engineering .cv-head,.cv.t-uk .cv-head,.cv.t-classic .cv-head,.cv.t-itsystems .cv-head{
+  background:linear-gradient(90deg,var(--accent-dark) var(--side),#fff var(--side));padding-left:calc(var(--side) + 34px);min-height:168px}
+.cv.t-mono .photo,.cv.t-modern-split .photo,.cv.t-elegant-sidebar .photo,.cv.t-cyber .photo,
+.cv.t-it .photo,.cv.t-devops .photo,.cv.t-sales .photo,.cv.t-graphic .photo,.cv.t-engineering .photo,
+.cv.t-uk .photo,.cv.t-classic .photo,.cv.t-itsystems .photo,
+.cv.t-mono .photo-fallback,.cv.t-modern-split .photo-fallback,.cv.t-elegant-sidebar .photo-fallback,
+.cv.t-cyber .photo-fallback,.cv.t-it .photo-fallback,.cv.t-devops .photo-fallback,.cv.t-sales .photo-fallback,
+.cv.t-graphic .photo-fallback,.cv.t-engineering .photo-fallback,.cv.t-uk .photo-fallback,
+.cv.t-classic .photo-fallback,.cv.t-itsystems .photo-fallback{
+  position:absolute;left:calc((var(--side) - 118px)/2);top:26px;width:118px;height:118px;display:grid}
+.cv.t-mono .cv-head,.cv.t-modern-split .cv-head,.cv.t-elegant-sidebar .cv-head,.cv.t-cyber .cv-head,
+.cv.t-it .cv-head,.cv.t-devops .cv-head,.cv.t-sales .cv-head,.cv.t-graphic .cv-head,
+.cv.t-engineering .cv-head,.cv.t-uk .cv-head,.cv.t-classic .cv-head,.cv.t-itsystems .cv-head{position:relative}
+.cv.t-mono.cols-2 .cols,.cv.t-modern-split.cols-2 .cols,.cv.t-elegant-sidebar.cols-2 .cols,
+.cv.t-cyber.cols-2 .cols,.cv.t-it.cols-2 .cols,.cv.t-devops.cols-2 .cols,.cv.t-sales.cols-2 .cols,
+.cv.t-graphic.cols-2 .cols,.cv.t-engineering.cols-2 .cols,.cv.t-uk.cols-2 .cols,
+.cv.t-classic.cols-2 .cols,.cv.t-itsystems.cols-2 .cols{grid-template-columns:var(--side) 1fr;gap:0;margin:0 calc(-1 * var(--cv-pad))}
+.cv.t-mono.cols-2 aside,.cv.t-modern-split.cols-2 aside,.cv.t-elegant-sidebar.cols-2 aside,
+.cv.t-cyber.cols-2 aside,.cv.t-it.cols-2 aside,.cv.t-devops.cols-2 aside,.cv.t-sales.cols-2 aside,
+.cv.t-graphic.cols-2 aside,.cv.t-engineering.cols-2 aside,.cv.t-uk.cols-2 aside,
+.cv.t-classic.cols-2 aside,.cv.t-itsystems.cols-2 aside{
+  order:-1;background:var(--accent-dark);color:#e8eef6;padding:22px 26px;border-radius:0;margin:0}
+.cv.t-mono.cols-2 main,.cv.t-modern-split.cols-2 main,.cv.t-elegant-sidebar.cols-2 main,
+.cv.t-cyber.cols-2 main,.cv.t-it.cols-2 main,.cv.t-devops.cols-2 main,.cv.t-sales.cols-2 main,
+.cv.t-graphic.cols-2 main,.cv.t-engineering.cols-2 main,.cv.t-uk.cols-2 main,
+.cv.t-classic.cols-2 main,.cv.t-itsystems.cols-2 main{padding:0 34px}
+.cv.t-mono aside h2.sec,.cv.t-modern-split aside h2.sec,.cv.t-elegant-sidebar aside h2.sec,
+.cv.t-cyber aside h2.sec,.cv.t-it aside h2.sec,.cv.t-devops aside h2.sec,.cv.t-sales aside h2.sec,
+.cv.t-graphic aside h2.sec,.cv.t-engineering aside h2.sec,.cv.t-uk aside h2.sec,
+.cv.t-classic aside h2.sec,.cv.t-itsystems aside h2.sec{color:#fff;border-bottom:1px solid rgba(255,255,255,.4)}
+.cv.t-mono aside .chip,.cv.t-modern-split aside .chip,.cv.t-elegant-sidebar aside .chip,
+.cv.t-cyber aside .chip,.cv.t-it aside .chip,.cv.t-devops aside .chip,.cv.t-sales aside .chip,
+.cv.t-graphic aside .chip,.cv.t-engineering aside .chip,.cv.t-uk aside .chip,
+.cv.t-classic aside .chip,.cv.t-itsystems aside .chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.cv.t-mono aside ul.plain li,.cv.t-cyber aside ul.plain li,.cv.t-it aside ul.plain li,
+.cv.t-devops aside ul.plain li,.cv.t-sales aside ul.plain li,.cv.t-graphic aside ul.plain li,
+.cv.t-engineering aside ul.plain li,.cv.t-uk aside ul.plain li,.cv.t-classic aside ul.plain li,
+.cv.t-itsystems aside ul.plain li,.cv.t-modern-split aside ul.plain li,.cv.t-elegant-sidebar aside ul.plain li{color:#dbe6f2}
+/* specific reference colours */
+.cv.t-graphic{--accent-dark:#f2b705}.cv.t-graphic aside{color:#141414}
+.cv.t-graphic aside h2.sec{color:#141414;border-bottom-color:rgba(0,0,0,.35)}
+.cv.t-graphic aside .chip{background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.25);color:#141414}
+.cv.t-graphic aside ul.plain li{color:#2c2c2c}.cv.t-graphic .photo{border-radius:6px}
+.cv.t-sales{--accent-dark:#4a2a8a}.cv.t-cyber .cv-head::before{content:"🛡";position:absolute;left:78px;top:34px;font-size:52px;color:#fff}
+.cv.t-cyber .photo,.cv.t-cyber .photo-fallback{display:none}
+.cv.t-devops .cv-head::before{content:"☁";position:absolute;left:82px;top:40px;font-size:52px;color:#fff}
+.cv.t-devops .photo,.cv.t-devops .photo-fallback{display:none}
+.cv.t-itsystems .cv-head::before{content:"⚙";position:absolute;left:86px;top:42px;font-size:46px;color:#fff}
+.cv.t-itsystems .photo,.cv.t-itsystems .photo-fallback{display:none}
+.cv.t-mono{font-family:"Segoe UI",system-ui,sans-serif}.cv.t-mono h1.name{text-transform:none}
+.cv.t-elegant-sidebar{font-family:"Segoe UI",system-ui,sans-serif}
+/* 05 Skills Focus: blue, left bar, skill bars */
+.cv.t-skills-focus .cv-head{border-top:none;border-left:14px solid #1d4e89;background:#f4f8fc}
+.cv.t-skills-focus h1.name{color:#123a63;text-transform:none}
+.cv.t-skills-focus .chip{display:block;background:linear-gradient(90deg,#1d4e89 72%,#dbe6f2 72%);color:#fff;border:none;border-radius:3px;margin-bottom:6px}
+/* 06 Compact / 07 Swiss / 08 Editorial / 10 Contemporary: light single */
+.cv.t-compact .cv-head{border-bottom:2px solid #1d4e89}.cv.t-compact h1.name{color:#123a63}
+.cv.t-minimal h1.name{color:#1d3a5f}.cv.t-minimal .role{color:#5b8db8}
+.cv.t-editorial .cv-head{text-align:left}.cv.t-editorial .head-flex{flex-direction:row}
+.cv.t-editorial .contact{justify-content:flex-start}.cv.t-editorial h1.name{font-size:2.2rem;color:#2c2410}
+.cv.t-modern .cv-head{background:#fff;color:#1c2733;border-bottom:2px solid #dbe6f2}
+.cv.t-modern .role{color:#2a7f9e}.cv.t-modern .contact{color:#43536a}
+.cv.t-modern.cols-2 aside{background:#eef4f8;border-radius:10px;padding:18px}
+/* 13-18 executive row */
+.cv.t-executive .cv-head{background:#fff;color:#1c2733;text-align:left;border-bottom:3px solid #c9a44c}
+.cv.t-executive .head-flex{flex-direction:row}.cv.t-executive .contact{justify-content:flex-start;color:#43536a}
+.cv.t-executive h1.name{font-family:Georgia,serif;color:#101c30}.cv.t-executive .role{color:#8a6d1f}
+.cv.t-leader .cv-head{background:#fff;color:#1c2733}.cv.t-leader .role{color:#1d4e89}
+.cv.t-board .cv-head{text-align:left}.cv.t-board .head-flex{flex-direction:row}
+.cv.t-board .contact{justify-content:flex-start}.cv.t-board h1.name{text-transform:none}
+.cv.t-consulting .cv-head{background:#eef4fa}.cv.t-consulting h1.name{color:#173a5c}
+.cv.t-finance .chip{background:linear-gradient(90deg,#2a6db0 65%,#dbe6f2 65%);color:#fff;border:none;border-radius:3px}
+.cv.t-classic .cv-head{background:linear-gradient(90deg,#0f2c52 var(--side),#123a63 var(--side));color:#fff}
+.cv.t-classic .role{color:#c9d9f2}.cv.t-classic .contact{color:#e3ecfa}
+/* 20 Data, 22 Product, 26 Sales, 27 Ops, 28 HR */
+.cv.t-data .cv-head{background:#eef4fa;color:#1c2733}.cv.t-data .role{color:#2c5a7c}.cv.t-data .contact{color:#43536a}
+.cv.t-product .cv-head{background:#fff}.cv.t-operations .cv-head{background:#eef7ea;border-bottom:3px solid #5a9e4b}
+.cv.t-operations.cols-2 aside{background:#f2f8ee}.cv.t-hr .cv-head{background:#fff;border-bottom:2px solid #d5dde6}
+.cv.t-sales-pro .cv-head{background:#eef4fa}
+/* 29 UX pink, 31 Healthcare teal cross, 33/39/40 beige, 34 legal gold, 35 academic, 36 graduate */
+.cv.t-designer.cols-2 aside{background:#fdeef6}.cv.t-designer h2.sec{color:#c24a8a}
+.cv.t-designer .cv-head{background:#fff5fa}.cv.t-designer .role{color:#c24a8a}
+.cv.t-medical .cv-head{background:#e6f6f3}.cv.t-medical h2.sec::before{content:"✚ ";color:#1a9e8f}
+.cv.t-education .cv-head{background:#f7f1e3;border-bottom:3px solid #b89a6a}
+.cv.t-education.cols-2 aside{background:#faf5ea}.cv.t-education h2.sec{color:#5c4a2c}
+.cv.t-legal .cv-head{border-left:6px solid #c9a44c;text-align:left}.cv.t-legal .head-flex{flex-direction:row}
+.cv.t-legal .contact{justify-content:flex-start}
+.cv.t-teacher .cv-head{background:#eef2f8}.cv.t-teacher h1.name{color:#0f2440}
+.cv.t-fresh .cv-head{background:#123a63;color:#fff;border-top:none}.cv.t-fresh .role{color:#c9d9f2}
+.cv.t-fresh .contact{color:#e3ecfa}.cv.t-fresh h2.sec{background:#eef4fa}
+.cv.t-europass .cv-head{background:#f7f1e3;border-bottom:3px solid #b89a6a}
+.cv.t-europass h2.sec{background:#8a6d3c}
+.cv.t-gulf .cv-head{background:#e8dcc2;color:#3a2f18}.cv.t-gulf .role{color:#6e5a34}
+.cv.t-gulf .contact{color:#5c4a2c}.cv.t-gulf .cv-head h2.sec{color:#3a2f18;border-bottom-color:#b89a6a}
+.cv.t-gulf .cv-head ul.plain li{color:#5c4a2c}
+.cv.t-gulf .chip{background:rgba(255,255,255,.5);border-color:#b89a6a;color:#3a2f18}
+.cv.t-us .cv-head{border-bottom:3px solid #1d3a5f}
