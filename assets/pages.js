@@ -118,38 +118,36 @@
       const cs = getComputedStyle(stage);
       const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 280;
       const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 374;
-      /* Sketch layout: wide elliptical orbit so side cards sit mostly
-         clear of the single front card (only a small edge overlap),
-         back card peeks top-centre. Clamp only enough to keep side
-         cards inside the viewport on narrow screens. */
-      const sideScale = 0.40 + 0.66 * Math.pow(0.5, 2.6);
+      /* Centre-anchored composition: orbit is close (160px desktop)
+         and x is compressed near the front (see below), so the front /
+         transitioning card always occupies the centre — no empty-centre
+         moment mid-spin. Clamp keeps side cards inside the viewport. */
+      const sideScale = 0.44 + 0.62 * Math.pow(0.5, 3);
       const sideHalf = cardW * sideScale / 2;
       const rect = stage.getBoundingClientRect();
       const centreX = rect.left + rect.width / 2;
       const maxOrbit = Math.min(stage.clientWidth / 2 - sideHalf + 54,
         Math.min(centreX, window.innerWidth - centreX) - sideHalf - 6);
-      /* Horizontal egg reaches 1.20*orbitX on the wide left end,
+      /* Horizontal egg reaches 1.10*orbitX on the wide left end,
          so clamp against that extent to stay inside the viewport. */
-      const orbitX = Math.max(56, Math.min(
-        parseFloat(cs.getPropertyValue("--orbit-x")) || 212, maxOrbit / 1.16));
+      const orbitX = Math.max(52, Math.min(
+        parseFloat(cs.getPropertyValue("--orbit-x")) || 160, maxOrbit / 1.10));
       const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 38;
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
         const depth = Math.cos(rad);            /* 1 front/bottom, -1 back/top */
-        /* HORIZONTAL EGG orbit (user sketch): egg lying on its side —
-           wide round LEFT end, tapered narrower RIGHT end, flat-ish
-           top, deeper curved bottom. Horizontal factor 1-0.20*sin:
-           left extreme (sin=-1) reaches 1.16*orbitX (wide round end),
-           right extreme (sin=+1) only 0.84*orbitX (tapered end).
-           Vertical depth+0.22*depth^2: front/bottom dips deeper
-           (1.22*orbitY) while back/top rises less (0.78*orbitY),
-           so the top stays flatter and the bottom curves deeper.
-           Smooth polynomials in sin/cos — continuous, no jump.
-           Sketch arrangement preserved: front centre big, back peeks
-           top-centre, sides separated, cards fully opaque. */
-        const x = Math.sin(rad) * orbitX * (1 - 0.16 * Math.sin(rad)) + orbitX * 0.12; /* egg centre shifted right so wide left end fits; front stays centre-prominent, sides separated no overlap */
+        /* HORIZONTAL EGG orbit, centre-anchored: wide round LEFT end,
+           tapered RIGHT end (factor 1-0.10*sin: left 1.10*orbitX,
+           right 0.90*orbitX), flat-ish top, deeper bottom dip
+           (depth+0.22*depth^2). The |sin|^1.35 compression keeps a
+           transitioning card near the centre longer, so at 45deg the
+           two crossing cards still cover the centre — never an empty
+           middle with cards stranded far left/right. No centre shift:
+           front card sits exactly centre, largest. Cards opaque. */
+        const sn = Math.sin(rad);
+        const x = Math.sign(sn) * Math.pow(Math.abs(sn), 1.35) * orbitX * (1 - 0.10 * sn);
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
-        const scale = 0.40 + 0.66 * Math.pow(t, 2.6); /* front 1.06 ONLY card at front, prominent centre; sides ~0.51 smaller and separated (no overlap); back 0.40 peeks top-centre; sequence 1-2-3-4 one by one */
+        const scale = 0.44 + 0.62 * Math.pow(t, 3); /* front 1.06 centre-prominent; sides ~0.52 smaller behind; back 0.44 peeks top-centre */
         const eggY = (depth + 0.22 * depth * depth) * orbitY;
         const y = (scale - 1) * cardH / 2 * 0.55 + eggY;
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
