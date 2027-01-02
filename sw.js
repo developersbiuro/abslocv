@@ -1,7 +1,7 @@
-/* AbsloCV service worker — cache version 2.8.3.
+/* AbsloCV service worker — cache version 2.8.4.
    Bump VERSION in src/build.py on every deploy so visitors get fresh files. */
-const CACHE = "abslocv-v2.8.3";
-const PRECACHE = ["/", "/templates/", "/builder/", "/cover-letter/", "/cv-checker/", "/assets/app.css?v=2.8.3", "/assets/config.js?v=2.8.3", "/assets/theme-init.js?v=2.8.3", "/assets/app.js?v=2.8.3", "/assets/education-data.js?v=2.8.3", "/assets/global.js?v=2.8.3", "/assets/cv-core.js?v=2.8.3", "/assets/ai.js?v=2.8.3", "/assets/builder.js?v=2.8.3", "/assets/cover.js?v=2.8.3", "/assets/pages.js?v=2.8.3", "/favicon.svg"];
+const CACHE = "abslocv-v2.8.4";
+const PRECACHE = ["/", "/templates/", "/builder/", "/cover-letter/", "/cv-checker/", "/assets/app.css?v=2.8.4", "/assets/config.js?v=2.8.4", "/assets/theme-init.js?v=2.8.4", "/assets/app.js?v=2.8.4", "/assets/education-data.js?v=2.8.4", "/assets/global.js?v=2.8.4", "/assets/cv-core.js?v=2.8.4", "/assets/ai.js?v=2.8.4", "/assets/builder.js?v=2.8.4", "/assets/cover.js?v=2.8.4", "/assets/pages.js?v=2.8.4", "/favicon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });

@@ -85,7 +85,7 @@
        Mouse travel drives degrees: 2px = 1 degree. */
     const DEG_PER_PX = 0.5;
     const STEP = 90;
-    const AUTO_DEG_PER_SEC = 36; /* full 360 in exactly 10s — always, even if OS reduced-motion is on (Windows animation-off made it crawl at 7deg/s and user repeatedly asked for full speed); hover/drag/wheel manual control unchanged */
+    const AUTO_DEG_PER_SEC = 27.6923077; /* full 360 in exactly 13s (360/13) — always, even if OS reduced-motion is on (Windows animation-off made it crawl at 7deg/s and user repeatedly asked for full speed); hover/drag/wheel manual control unchanged */
     let target = 0;          /* ring rotateY heading (degrees, float) */
     let display = 0;         /* eased angle actually rendered */
     let active = 0;
