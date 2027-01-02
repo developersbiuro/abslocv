@@ -456,49 +456,10 @@
      experience, education, skills) with deliberately different fictional
      people so the three templates never read as "the same template". */
   function heroSample(t) {
+    /* Hero cards use the same detailed, role-matched sample content as
+       the gallery previews of the new 40 templates, photo included. */
     const s = sampleFor(t);
-    const people = {
-      executive: { name: "Sarah Mitchell", title: "Chief Operating Officer", city: "London", country: "United Kingdom",
-        email: "sarah.mitchell@example.com", phone: "+44 20 7946 0958", whatsapp: "", linkedin: "linkedin.com/in/sarahmitchell",
-        photo: portrait({bg:"#DCE6F2",ring:"#B9CBE4",skin:"#F2C9A4",hair:"#4A2F22",suit:"#16283F",long:true}),
-        summary: "Operations leader with 14 years scaling multi-site teams, budgets and service delivery across three countries.",
-        exp: [["Chief Operating Officer","Northgate Group"],["Operations Director","Helix Services"]],
-        skills: ["Strategy","P&L Management","Leadership","Governance","Change","Board Reporting"],
-        degree: "MBA", institute: "London Business School", board: "", major: "Strategy & Operations", grade: "Distinction",
-        duties: ["Lead 240 staff across six sites with a £38m operating budget\nCut service costs 18% while lifting client retention to 94%","Ran regional operations for 12 enterprise accounts\nIntroduced monthly performance reviews across all teams"],
-        langs: [["English","Native"],["French","Professional"]], cert: ["Chartered Manager (CMI)","CMI","2023"] },
-      modern: { name: "Daniel Carter", title: "Senior Product Designer", city: "Toronto", country: "Canada",
-        email: "daniel.carter@example.com", phone: "+1 416 555 0142", whatsapp: "", linkedin: "linkedin.com/in/danielcarter",
-        photo: portrait({bg:"#D9EFEA",ring:"#A9D8CE",skin:"#E8B48C",hair:"#1F2328",suit:"#0A5C5B",tie:"#0E7C7B"}),
-        summary: "Product designer crafting clear web and mobile experiences, design systems and research-led interfaces.",
-        exp: [["Senior Product Designer","Brightlab Studio"],["UX Designer","AppWorks"]],
-        skills: ["UX Design","UI Systems","Figma","Prototyping","Research","Accessibility"],
-        degree: "B.Des Interaction Design", institute: "OCAD University", board: "", major: "Interaction Design", grade: "First Class Honours",
-        duties: ["Own design system used by 40+ product engineers\nRaised onboarding completion from 41% to 68%","Designed mobile apps for retail and fintech clients\nRan weekly usability tests with real customers"],
-        langs: [["English","Native"],["Spanish","Conversational"]], cert: ["NN/g UX Certification","Nielsen Norman Group","2024"] },
-      sales: { name: "Zara Ahmed", title: "Digital Marketing Manager", city: "Dubai", country: "UAE",
-        email: "zara.ahmed@example.com", phone: "+971 50 555 0134", whatsapp: "", linkedin: "linkedin.com/in/zaraahmed",
-        photo: portrait({bg:"#FDE8D3",ring:"#F7C894",skin:"#C98A5E",hair:"#201612",suit:"#9A3408",long:true}),
-        summary: "Growth marketer running paid, social and content campaigns that turn clicks into qualified pipeline.",
-        exp: [["Digital Marketing Manager","MediaHub"],["Growth Specialist","ShopSphere"]],
-        skills: ["Paid Ads","SEO","Social Media","Analytics","Content","Email Marketing"],
-        degree: "BS Marketing", institute: "University of Dubai", board: "", major: "Digital Marketing", grade: "3.7 CGPA",
-        duties: ["Manage paid campaigns across Google, Meta and TikTok\nGrew qualified leads 2.4x in twelve months","Built email journeys for 90,000 subscribers\nLifted landing-page conversion by 31%"],
-        langs: [["English","Professional"],["Arabic","Native"],["Urdu","Native"]], cert: ["Google Ads Certification","Google","2025"] }
-    }[t.id];
-    if (!people) return s;
-    Object.assign(s.personal, people);
-    s.summary = people.summary;
-    s.lists.experience.forEach((e, i) => { if (people.exp[i]) { e.title = people.exp[i][0]; e.company = people.exp[i][1]; e.city = people.city; e.duties = people.duties[i] || ""; e.achievements = ""; } });
-    s.lists.skills.forEach((sk, i) => { sk.name = people.skills[i] || sk.name; });
-    if (s.lists.education[0]) { const ed = s.lists.education[0]; ed.degree = people.degree; ed.institute = people.institute; ed.city = people.city; ed.board = people.board; ed.major = people.major; ed.grade = people.grade; }
-    s.lists.languages = people.langs.map(([name, level]) => ({ name, level }));
-    s.lists.certifications = [{ name: people.cert[0], issuer: people.cert[1], year: people.cert[2] }];
     s.showPhoto = true;
-    /* Standard CV format: summary, experience, education, skills first. */
-    s.sectionsOrder = ["summary", "experience", "education", "skills", "certifications", "languages"];
-    s.hiddenSections = ["personalExtra", "projects", "internships", "volunteer"];
-    s.lists.projects = [];
     return s;
   }
   function scaleThumbs(scope) {
@@ -528,7 +489,7 @@
   /* ---- Home: cone-spin template showcase + strip ---- */
   const hero = document.getElementById("heroPreviews");
   if (hero) {
-    const picks = ["executive", "modern", "sales"] /* distinctly different professional styles: navy/gold executive, teal two-column, orange sales */.map(id => C.TEMPLATES.find(t => t.id === id))
+    const picks = ["executive", "elegant-sidebar", "graphic"] /* 3 of the new 40: Executive Prestige navy/gold, Elegant Sidebar purple sidebar, Graphic & Brand yellow/black */.map(id => C.TEMPLATES.find(t => t.id === id))
       .concat([{ id: "custom", name: "Custom Made", custom: true }]);
     const face = t => t.custom
       ? `<span class="thumb-wrap custom-blank"><span class="custom-blank-inner">
