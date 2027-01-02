@@ -122,16 +122,16 @@
          clear of the single front card (only a small edge overlap),
          back card peeks top-centre. Clamp only enough to keep side
          cards inside the viewport on narrow screens. */
-      const sideScale = 0.48 + 0.58 * Math.pow(0.5, 2.4);
+      const sideScale = 0.40 + 0.66 * Math.pow(0.5, 2.6);
       const sideHalf = cardW * sideScale / 2;
       const rect = stage.getBoundingClientRect();
       const centreX = rect.left + rect.width / 2;
-      const maxOrbit = Math.min(stage.clientWidth / 2 - sideHalf + 34,
+      const maxOrbit = Math.min(stage.clientWidth / 2 - sideHalf + 54,
         Math.min(centreX, window.innerWidth - centreX) - sideHalf - 6);
       /* Horizontal egg reaches 1.20*orbitX on the wide left end,
          so clamp against that extent to stay inside the viewport. */
       const orbitX = Math.max(56, Math.min(
-        parseFloat(cs.getPropertyValue("--orbit-x")) || 212, maxOrbit / 1.20));
+        parseFloat(cs.getPropertyValue("--orbit-x")) || 212, maxOrbit / 1.16));
       const orbitY = parseFloat(cs.getPropertyValue("--orbit-y")) || 38;
       slides.forEach((el, j) => {
         const rad = (display + j * STEP) * Math.PI / 180;
@@ -139,17 +139,17 @@
         /* HORIZONTAL EGG orbit (user sketch): egg lying on its side —
            wide round LEFT end, tapered narrower RIGHT end, flat-ish
            top, deeper curved bottom. Horizontal factor 1-0.20*sin:
-           left extreme (sin=-1) reaches 1.20*orbitX (wide round end),
-           right extreme (sin=+1) only 0.80*orbitX (tapered end).
+           left extreme (sin=-1) reaches 1.16*orbitX (wide round end),
+           right extreme (sin=+1) only 0.84*orbitX (tapered end).
            Vertical depth+0.22*depth^2: front/bottom dips deeper
            (1.22*orbitY) while back/top rises less (0.78*orbitY),
            so the top stays flatter and the bottom curves deeper.
            Smooth polynomials in sin/cos — continuous, no jump.
            Sketch arrangement preserved: front centre big, back peeks
            top-centre, sides separated, cards fully opaque. */
-        const x = Math.sin(rad) * orbitX * (1 - 0.20 * Math.sin(rad));
+        const x = Math.sin(rad) * orbitX * (1 - 0.16 * Math.sin(rad)) + orbitX * 0.12; /* egg centre shifted right so wide left end fits; front stays centre-prominent, sides separated no overlap */
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
-        const scale = 0.48 + 0.58 * Math.pow(t, 2.4); /* front 1.06 prominent centre; sides ~0.59 mostly separated left/right; back 0.48 peeks top-centre; sequence 1-2-3-4 */
+        const scale = 0.40 + 0.66 * Math.pow(t, 2.6); /* front 1.06 ONLY card at front, prominent centre; sides ~0.51 smaller and separated (no overlap); back 0.40 peeks top-centre; sequence 1-2-3-4 one by one */
         const eggY = (depth + 0.22 * depth * depth) * orbitY;
         const y = (scale - 1) * cardH / 2 * 0.55 + eggY;
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +

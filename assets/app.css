@@ -852,7 +852,7 @@ details.panel .body{padding:2px 20px 20px}
    points at the viewer — JS positions cards with sin/cos translate+scale
    only, never rotateY, so text is always front and readable. */
 .hero-carousel{position:absolute;inset:0;cursor:grab;touch-action:pan-y;
-  --card-w:300px;--card-h:428px;--orbit-x:220px;--orbit-y:38px}
+  --card-w:270px;--card-h:386px;--orbit-x:248px;--orbit-y:38px}
 .hero-carousel.dragging{cursor:grabbing}
 .hero-ring{position:absolute;inset:0}
 .hero-carousel .hero-preview{position:absolute;left:50%;top:47%;
@@ -878,7 +878,7 @@ details.panel .body{padding:2px 20px 20px}
   transition:width .35s,background .35s}
 .carousel-dot.active span{width:22px;background:var(--primary)}
 @media(max-width:1020px){.hero-stage{min-height:560px}
-  .hero-carousel{--card-w:272px;--card-h:388px;--orbit-x:178px;--orbit-y:32px}}
+  .hero-carousel{--card-w:248px;--card-h:354px;--orbit-x:196px;--orbit-y:32px}}
 @media(max-width:520px){.hero-stage{min-height:500px}
   .hero-carousel{--card-w:214px;--card-h:306px;--orbit-x:104px;--orbit-y:24px}
   .carousel-controls{bottom:-10px}}
