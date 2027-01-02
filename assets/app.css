@@ -1414,3 +1414,14 @@ html[data-theme="dark"] .country-section{background:var(--surface-2)}
 .cv.t-finance,.cv.t-classic-chron{font-family:Georgia,"Times New Roman",serif}
 .cv.t-leader h1.name{color:#fff}.cv.t-leader .contact{color:#dbe6f2}
 .cv.t-fresh h1.name{color:#fff}
+/* v3.2.1 contrast fixes: graphic yellow sidebar (inline --accent-dark is
+   near-black, so set the sidebar surfaces explicitly), operations aside */
+.cv.t-graphic .cv-head{background:linear-gradient(90deg,#f2b705 var(--side),#fff var(--side))}
+.cv.t-graphic.cols-2 aside{background:#f2b705;color:#141414}
+.cv.t-graphic aside h2.sec{color:#141414;border-bottom-color:rgba(0,0,0,.4)}
+.cv.t-graphic aside .chip{background:rgba(0,0,0,.10);border-color:rgba(0,0,0,.35);color:#141414}
+.cv.t-graphic aside ul.plain li{color:#241f08}
+.cv.t-operations aside .chip{background:#e3f0da;border-color:#a9cc96;color:#2c5c22}
+.cv.t-operations aside ul.plain li{color:#33475a}
+.cv.t-operations aside h2.sec{color:#2c5c22}
+.cv.t-sales h1.name{color:#2c1650}.cv.t-sales .contact{color:#5c4a7a}
