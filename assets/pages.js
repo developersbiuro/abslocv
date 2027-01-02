@@ -8,9 +8,36 @@
   function sampleFor(t) {
     const s = JSON.parse(JSON.stringify(sample));
     s.template = t.id; s.accent = t.accent; s.accentDark = t.dark;
+    const CAREERS = {
+      "ats-essential":["James Wilson","Operations Manager"],"classic-chron":["Margaret Chen","Finance Manager"],
+      "ats-modern":["Liam O'Connor","Business Analyst"],"hybrid":["Priya Nair","Project Coordinator"],
+      "skills-focus":["Tom Becker","Customer Success Lead"],"compact":["Emma Davis","Office Administrator"],
+      minimal:["Noah Kim","Architect"],editorial:["Sofia Rossi","Editor"],mono:["Alex Novak","Technical Writer"],
+      modern:["Daniel Carter","Senior Product Designer"],"modern-split":["Mia Thompson","Brand Strategist"],
+      "elegant-sidebar":["Isabella Moreau","Interior Designer"],executive:["Sarah Mitchell","Chief Operating Officer"],
+      leader:["David Osei","Managing Director"],board:["Helen Grant","Non-Executive Director"],
+      consulting:["Raj Patel","Management Consultant"],finance:["Anna Kowalski","Senior Accountant"],
+      classic:["Michael Brown","Operations Supervisor"],it:["Yuki Tanaka","Software Engineer"],
+      data:["Fatima Al-Sayed","Data Scientist"],cyber:["Marcus Reid","Cybersecurity Analyst"],
+      product:["Lena Fischer","Product Manager"],itsystems:["Carlos Mendez","Systems Administrator"],
+      devops:["Aisha Bello","DevOps Engineer"],sales:["Zara Ahmed","Digital Marketing Manager"],
+      "sales-pro":["Jack Murphy","Regional Sales Manager"],operations:["Nina Petrova","Operations Manager"],
+      hr:["Grace Adeyemi","HR Business Partner"],designer:["Oliver Smith","UX/UI Designer"],
+      graphic:["Chloe Dubois","Graphic Designer"],medical:["Dr. Hana Kim","Registered Nurse"],
+      engineering:["Ahmed Hassan","Mechanical Engineer"],education:["Lucy Evans","Primary School Teacher"],
+      legal:["Victoria Lane","Compliance Officer"],teacher:["Prof. Ivan Sokolov","Associate Professor"],
+      fresh:["Ben Carter","Graduate Trainee"],us:["Jennifer Lee","Marketing Manager"],
+      uk:["Charlotte Hughes","Project Manager"],europass:["Mateo Garcia","Civil Engineer"],
+      gulf:["Omar Farouk","Site Engineer"]};
+    const car = CAREERS[t.id];
+    if (car) { s.personal.name = car[0]; s.personal.title = car[1];
+      s.personal.email = car[0].toLowerCase().replace(/[^a-z ]/g,"").replace(/\s+/g,".") + "@example.com"; }
     if (!t.ats && typeof portrait === "function") { s.showPhoto = true;
-      s.personal.photo = portrait({bg:"#DCE6F2",ring:"#B9CBE4",skin:"#E8B48C",hair:"#2A2118",suit:"#274156"}); }
-    if (t.id === "biodata" || t.id === "gulf") {
+      const skins=["#F2C9A4","#E8B48C","#C98A5E","#8A5A3B"], hairs=["#2A2118","#4A2F22","#1F2328","#6B6B6B"];
+      const h=[...t.id].reduce((a,c)=>a+c.charCodeAt(0),0);
+      s.personal.photo = portrait({bg:"#DCE6F2",ring:"#B9CBE4",skin:skins[h%4],hair:hairs[h%4],
+        suit:t.dark,long:h%2===0,tie:h%3===0?t.accent:""}); }
+    if (t.id === "gulf") {
       s.showExtra = true;
       s.extra = { fatherName: "Muhammad Raza", cnic: "35202-1234567-1",
         dob: "12 March 1998", gender: "Male", marital: "Single",
@@ -101,7 +128,7 @@
       <div class="tpl-meta">
         <p class="tpl-name">${esc(t.name)}</p>
         <p class="tpl-desc">${esc(t.desc)}</p>
-        <span class="tpl-tags"><span class="badge ${t.ats ? "ats" : "design"}">${t.ats ? "ATS-friendly" : "Design-led"}</span>${t.cat ? `<span class="badge cat">${esc(t.cat)}</span>` : ""}${(t.tags||[]).filter(x=>x!=="ats").map(x=>`<span class="badge cat">${esc(x[0].toUpperCase()+x.slice(1))}</span>`).join("")}</span>
+        <span class="tpl-tags"><span class="badge ${t.ats ? "ats" : "design"}">${t.ats ? "ATS-friendly" : "Design-led"}</span>${t.cat ? `<span class="badge cat">${esc(t.cat)}</span>` : ""}${t.market && t.market!=="Global" ? `<span class="badge cat">${esc(t.market)}</span>` : ""}${(t.tags||[]).filter(x=>x!=="ats").map(x=>`<span class="badge cat">${esc(x[0].toUpperCase()+x.slice(1))}</span>`).join("")}</span>
         <a class="btn small primary" href="/builder/?template=${t.id}">Use This Template</a>
       </div></article>`;
   }
