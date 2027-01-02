@@ -856,7 +856,8 @@ details.panel .body{padding:2px 20px 20px}
 .hero-carousel.dragging{cursor:grabbing}
 .hero-ring{position:absolute;inset:0}
 .hero-carousel .hero-preview{position:absolute;left:50%;top:47%;
-  width:var(--card-w);height:var(--card-h);will-change:transform,filter;
+  width:var(--card-w);height:var(--card-h);transform-origin:center;
+  will-change:transform,filter;
   background:#fff;border-radius:10px;opacity:1;
   transition:none; /* JS rAF drives transform; CSS transition would fight it */
   -webkit-user-drag:none;user-select:none;-webkit-user-select:none}

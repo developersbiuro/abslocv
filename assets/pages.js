@@ -115,6 +115,7 @@
          Position/depth come from sin/cos of the orbit angle. */
       const cs = getComputedStyle(stage);
       const cardW = parseFloat(cs.getPropertyValue("--card-w")) || 280;
+      const cardH = parseFloat(cs.getPropertyValue("--card-h")) || 374;
       const maxOrbit = Math.max(36, stage.clientWidth / 2 - cardW * 0.36 - 4);
       const orbitX = Math.min(parseFloat(cs.getPropertyValue("--orbit-x")) || 188, maxOrbit);
       slides.forEach((el, j) => {
@@ -123,7 +124,10 @@
         const x = Math.sin(rad) * orbitX;
         const t = (depth + 1) / 2;              /* 1 front, 0 back */
         const scale = 0.6 + 0.4 * t;           /* back card mostly hidden behind front */
-        const y = (1 - t) * 14;                 /* back cards sit slightly lower */
+        /* No vertical bobbing: compensate scale so every card's TOP edge
+           stays on one fixed line at every angle (scale is about the
+           centre, so a smaller card would otherwise sink/rise). */
+        const y = (scale - 1) * cardH / 2;
         el.style.transform = "translate(-50%,-50%) translate(" + x.toFixed(1) + "px," +
           y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
         el.style.zIndex = String(10 + Math.round(depth * 10));
